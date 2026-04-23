@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Loader2, Stethoscope, MapPin, IndianRupee, ArrowRight } from "lucide-react";
 
 const DoctorPublic = () => {
@@ -66,9 +67,12 @@ const DoctorPublic = () => {
         </Link>
         <Card className="p-8 lg:p-10">
           <div className="flex items-start gap-5">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-hero text-primary-foreground grid place-items-center shadow-soft shrink-0">
-              <Stethoscope className="w-7 h-7" />
-            </div>
+            <Avatar className="w-20 h-20 lg:w-24 lg:h-24 ring-2 ring-border shadow-soft shrink-0">
+              {doctor.photo_url && <AvatarImage src={doctor.photo_url} alt={`Dr. ${doctor.profile?.full_name}`} className="object-cover" />}
+              <AvatarFallback className="bg-gradient-hero text-primary-foreground">
+                <Stethoscope className="w-7 h-7" />
+              </AvatarFallback>
+            </Avatar>
             <div className="flex-1 min-w-0">
               <h1 className="font-display text-3xl lg:text-4xl font-semibold tracking-tight">
                 Dr. {doctor.profile?.full_name}
