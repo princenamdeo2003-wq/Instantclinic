@@ -7,8 +7,8 @@ import { useAuth } from "@/hooks/useAuth";
 const nav = [
   { label: "Services", href: "#services" },
   { label: "How it works", href: "#how" },
-  { label: "Doctors", href: "#doctors" },
   { label: "Pricing", href: "#pricing" },
+  { label: "Awareness", href: "#awareness" },
 ];
 
 const Header = () => {
@@ -41,11 +41,22 @@ const Header = () => {
           ))}
         </nav>
 
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden md:flex items-center gap-2">
           {user ? (
-            <Button variant="hero" size="sm" className="rounded-full px-5" onClick={() => navigate(dashHref)}>
-              <LayoutDashboard className="w-4 h-4" /> Dashboard
-            </Button>
+            <>
+              {roles.includes("patient") && (
+                <Button variant="ghost" size="sm" onClick={() => navigate("/patient")}>Patient</Button>
+              )}
+              {roles.includes("doctor") && (
+                <Button variant="ghost" size="sm" onClick={() => navigate("/doctor")}>Doctor</Button>
+              )}
+              {roles.includes("admin") && (
+                <Button variant="ghost" size="sm" onClick={() => navigate("/admin")}>Admin</Button>
+              )}
+              <Button variant="hero" size="sm" className="rounded-full px-5" onClick={() => navigate(dashHref)}>
+                <LayoutDashboard className="w-4 h-4" /> Dashboard
+              </Button>
+            </>
           ) : (
             <>
               <Button variant="ghost" size="sm" onClick={() => navigate("/auth")}>Sign in</Button>
@@ -66,7 +77,18 @@ const Header = () => {
               <a key={n.label} href={n.href} className="py-2 text-sm font-medium" onClick={() => setOpen(false)}>{n.label}</a>
             ))}
             {user ? (
-              <Button variant="hero" className="rounded-full mt-2" onClick={() => { setOpen(false); navigate(dashHref); }}>Open dashboard</Button>
+              <>
+                {roles.includes("patient") && (
+                  <Button variant="soft" className="rounded-full" onClick={() => { setOpen(false); navigate("/patient"); }}>Patient dashboard</Button>
+                )}
+                {roles.includes("doctor") && (
+                  <Button variant="soft" className="rounded-full" onClick={() => { setOpen(false); navigate("/doctor"); }}>Doctor dashboard</Button>
+                )}
+                {roles.includes("admin") && (
+                  <Button variant="soft" className="rounded-full" onClick={() => { setOpen(false); navigate("/admin"); }}>Admin console</Button>
+                )}
+                <Button variant="hero" className="rounded-full mt-1" onClick={() => { setOpen(false); navigate(dashHref); }}>Open dashboard</Button>
+              </>
             ) : (
               <Button variant="hero" className="rounded-full mt-2" onClick={() => { setOpen(false); navigate("/auth"); }}>Get started</Button>
             )}
