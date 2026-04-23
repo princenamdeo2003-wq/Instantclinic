@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Loader2, Video, Calendar, FileText, Stethoscope, MapPin } from "lucide-react";
 import { toast } from "sonner";
@@ -164,12 +165,19 @@ const DoctorsTab = () => {
       {doctors.length === 0 && <Card className="p-8 col-span-full text-center text-muted-foreground">No doctors available yet. Check back soon.</Card>}
       {doctors.map((d) => (
         <Card key={d.id} className="p-6 flex flex-col">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-hero text-primary-foreground grid place-items-center mb-4">
-            <Stethoscope className="w-5 h-5" />
+          <div className="flex items-center gap-4 mb-4">
+            <Avatar className="w-14 h-14 ring-2 ring-border">
+              {d.photo_url && <AvatarImage src={d.photo_url} alt={d.profile?.full_name} className="object-cover" />}
+              <AvatarFallback className="bg-gradient-hero text-primary-foreground">
+                <Stethoscope className="w-5 h-5" />
+              </AvatarFallback>
+            </Avatar>
+            <div className="min-w-0">
+              <h3 className="font-display text-lg font-semibold truncate">Dr. {d.profile?.full_name}</h3>
+              {d.specialty && <div className="text-sm text-primary mt-0.5 truncate">{d.specialty}</div>}
+            </div>
           </div>
-          <h3 className="font-display text-lg font-semibold">Dr. {d.profile?.full_name}</h3>
-          {d.specialty && <div className="text-sm text-primary mt-0.5">{d.specialty}</div>}
-          <div className="text-xs text-muted-foreground mt-1">{d.qualifications}</div>
+          <div className="text-xs text-muted-foreground">{d.qualifications}</div>
           {d.address && (
             <div className="text-xs text-muted-foreground mt-2 flex items-start gap-1">
               <MapPin className="w-3 h-3 mt-0.5 shrink-0" /> {d.address}
