@@ -16,12 +16,16 @@ const CTA = () => (
             Join over 500,000 patients getting better, faster care with Instant Clinic.
           </p>
           <div className="mt-9 flex flex-wrap justify-center gap-3">
-            <Button variant="accent" size="lg">
-              Start a visit <ArrowRight className="w-4 h-4" />
-            </Button>
-            <Button variant="outline" size="lg" className="bg-transparent border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
-              Talk to sales
-            </Button>
+            <a href="/auth">
+              <Button variant="accent" size="lg">
+                Start a visit <ArrowRight className="w-4 h-4" />
+              </Button>
+            </a>
+            <a href="/auth">
+              <Button variant="outline" size="lg" className="bg-transparent border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
+                Sign in
+              </Button>
+            </a>
           </div>
         </div>
       </div>

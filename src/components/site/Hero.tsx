@@ -29,12 +29,16 @@ const Hero = () => {
           </p>
 
           <div className="mt-9 flex flex-wrap gap-3">
-            <Button variant="hero" size="lg">
-              Start a visit <ArrowRight className="w-4 h-4" />
-            </Button>
-            <Button variant="soft" size="lg">
-              <Video className="w-4 h-4" /> How it works
-            </Button>
+            <a href="/auth">
+              <Button variant="hero" size="lg">
+                Start a visit <ArrowRight className="w-4 h-4" />
+              </Button>
+            </a>
+            <a href="#how">
+              <Button variant="soft" size="lg">
+                <Video className="w-4 h-4" /> How it works
+              </Button>
+            </a>
           </div>
 
           <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 text-sm text-muted-foreground">
