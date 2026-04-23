@@ -75,6 +75,7 @@ export type Database = {
           consultation_fee: number | null
           created_at: string
           id: string
+          photo_url: string | null
           qualifications: string
           registration_no: string
           specialty: string | null
@@ -88,6 +89,7 @@ export type Database = {
           consultation_fee?: number | null
           created_at?: string
           id?: string
+          photo_url?: string | null
           qualifications: string
           registration_no: string
           specialty?: string | null
@@ -101,6 +103,7 @@ export type Database = {
           consultation_fee?: number | null
           created_at?: string
           id?: string
+          photo_url?: string | null
           qualifications?: string
           registration_no?: string
           specialty?: string | null
