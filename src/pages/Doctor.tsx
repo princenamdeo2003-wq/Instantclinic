@@ -15,11 +15,13 @@ import { toast } from "sonner";
 import { generateJitsiLink } from "@/lib/jitsi";
 import { format } from "date-fns";
 import { DoctorShareCard } from "@/components/DoctorShareCard";
+import { DoctorPhotoUpload } from "@/components/DoctorPhotoUpload";
 
 type DoctorRow = {
   id: string; user_id: string; registration_no: string; qualifications: string;
   specialty: string | null; address: string | null; bio: string | null;
   consultation_fee: number | null; status: "pending" | "approved" | "suspended";
+  photo_url: string | null;
 };
 
 const ProfileTab = () => {
@@ -86,6 +88,12 @@ const ProfileTab = () => {
       <div className="lg:col-span-2">
         <Card className="p-6 lg:p-8">
           <form onSubmit={save} className="space-y-5">
+            <DoctorPhotoUpload
+              userId={user!.id}
+              doctorId={doctor?.id ?? null}
+              photoUrl={doctor?.photo_url ?? null}
+              onChange={(url) => setDoctor((d) => (d ? { ...d, photo_url: url } : d))}
+            />
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="full_name">Full name</Label>
