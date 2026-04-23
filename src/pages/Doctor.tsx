@@ -14,6 +14,7 @@ import { Loader2, Video, FileText, CheckCircle2, Clock } from "lucide-react";
 import { toast } from "sonner";
 import { generateJitsiLink } from "@/lib/jitsi";
 import { format } from "date-fns";
+import { DoctorShareCard } from "@/components/DoctorShareCard";
 
 type DoctorRow = {
   id: string; user_id: string; registration_no: string; qualifications: string;
@@ -128,7 +129,7 @@ const ProfileTab = () => {
         </Card>
       </div>
 
-      <div>
+      <div className="space-y-6">
         <Card className="p-6">
           <div className="text-sm text-muted-foreground mb-2">Account status</div>
           {!doctor ? (
@@ -147,6 +148,14 @@ const ProfileTab = () => {
             {doctor?.status === "suspended" && "Your profile is suspended. Please contact the admin."}
           </p>
         </Card>
+
+        {doctor?.status === "approved" && (
+          <DoctorShareCard
+            doctorId={doctor.id}
+            doctorName={profile.full_name || "Doctor"}
+            specialty={doctor.specialty}
+          />
+        )}
       </div>
     </div>
   );
