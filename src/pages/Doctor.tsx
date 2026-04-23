@@ -118,7 +118,7 @@ const ProfileTab = () => {
               <Textarea id="bio" name="bio" defaultValue={doctor?.bio ?? ""} rows={3} maxLength={1000} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="consultation_fee">Consultation fee ($)</Label>
+              <Label htmlFor="consultation_fee">Consultation fee (₹)</Label>
               <Input id="consultation_fee" name="consultation_fee" type="number" min="0" step="0.01" defaultValue={doctor?.consultation_fee ?? 0} />
             </div>
             <Button type="submit" variant="hero" size="lg" disabled={saving}>

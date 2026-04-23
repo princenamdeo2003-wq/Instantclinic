@@ -140,7 +140,7 @@ const DoctorsTab = () => {
           <div className="flex items-center justify-between mt-5 pt-4 border-t">
             <div className="text-sm">
               <span className="text-muted-foreground">Fee </span>
-              <span className="font-semibold">${Number(d.consultation_fee || 0).toFixed(0)}</span>
+              <span className="font-semibold">₹{Number(d.consultation_fee || 0).toLocaleString("en-IN")}</span>
             </div>
             <Dialog open={bookOpen === d.id} onOpenChange={(o) => setBookOpen(o ? d.id : null)}>
               <DialogTrigger asChild>

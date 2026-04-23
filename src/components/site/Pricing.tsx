@@ -4,7 +4,7 @@ import { Check } from "lucide-react";
 const plans = [
   {
     name: "Pay per visit",
-    price: "$39",
+    price: "₹499",
     cadence: "/ visit",
     desc: "Perfect for the occasional appointment.",
     features: ["24/7 urgent care", "Prescriptions included", "No subscription"],
@@ -13,7 +13,7 @@ const plans = [
   },
   {
     name: "Family",
-    price: "$29",
+    price: "₹1,499",
     cadence: "/ month",
     desc: "Unlimited visits for everyone at home.",
     features: ["Up to 6 family members", "Mental health visits", "Specialist referrals", "Priority booking"],
@@ -22,7 +22,7 @@ const plans = [
   },
   {
     name: "Individual",
-    price: "$15",
+    price: "₹599",
     cadence: "/ month",
     desc: "Always-on care for one person.",
     features: ["Unlimited urgent care", "Prescription refills", "Lab orders included"],
