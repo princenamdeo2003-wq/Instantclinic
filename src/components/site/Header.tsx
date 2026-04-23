@@ -1,6 +1,8 @@
 import { Button } from "@/components/ui/button";
-import { Stethoscope, Menu } from "lucide-react";
+import { Stethoscope, Menu, LayoutDashboard } from "lucide-react";
 import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
 
 const nav = [
   { label: "Services", href: "#services" },
@@ -11,17 +13,25 @@ const nav = [
 
 const Header = () => {
   const [open, setOpen] = useState(false);
+  const { user, roles } = useAuth();
+  const navigate = useNavigate();
+
+  const dashHref = roles.includes("admin") ? "/admin"
+    : roles.includes("doctor") ? "/doctor"
+    : roles.includes("patient") ? "/patient"
+    : "/onboarding";
+
   return (
     <header className="fixed top-0 inset-x-0 z-50 backdrop-blur-md bg-background/75 border-b border-border/50">
       <div className="container flex h-18 items-center justify-between py-4">
-        <a href="#" className="flex items-center gap-2.5 group">
+        <Link to="/" className="flex items-center gap-2.5 group">
           <span className="grid place-items-center w-10 h-10 rounded-xl bg-gradient-hero text-primary-foreground shadow-soft group-hover:shadow-glow transition-smooth">
             <Stethoscope className="w-5 h-5" />
           </span>
           <span className="font-display text-xl font-semibold tracking-tight">
             Instant<span className="text-primary">Clinic</span>
           </span>
-        </a>
+        </Link>
 
         <nav className="hidden md:flex items-center gap-8">
           {nav.map((n) => (
@@ -32,8 +42,16 @@ const Header = () => {
         </nav>
 
         <div className="hidden md:flex items-center gap-3">
-          <Button variant="ghost" size="sm">Sign in</Button>
-          <Button variant="hero" size="sm" className="rounded-full px-5">Book a visit</Button>
+          {user ? (
+            <Button variant="hero" size="sm" className="rounded-full px-5" onClick={() => navigate(dashHref)}>
+              <LayoutDashboard className="w-4 h-4" /> Dashboard
+            </Button>
+          ) : (
+            <>
+              <Button variant="ghost" size="sm" onClick={() => navigate("/auth")}>Sign in</Button>
+              <Button variant="hero" size="sm" className="rounded-full px-5" onClick={() => navigate("/auth")}>Get started</Button>
+            </>
+          )}
         </div>
 
         <button onClick={() => setOpen(!open)} className="md:hidden p-2 rounded-lg hover:bg-secondary" aria-label="Menu">
@@ -47,7 +65,11 @@ const Header = () => {
             {nav.map((n) => (
               <a key={n.label} href={n.href} className="py-2 text-sm font-medium" onClick={() => setOpen(false)}>{n.label}</a>
             ))}
-            <Button variant="hero" className="rounded-full mt-2">Book a visit</Button>
+            {user ? (
+              <Button variant="hero" className="rounded-full mt-2" onClick={() => { setOpen(false); navigate(dashHref); }}>Open dashboard</Button>
+            ) : (
+              <Button variant="hero" className="rounded-full mt-2" onClick={() => { setOpen(false); navigate("/auth"); }}>Get started</Button>
+            )}
           </div>
         </div>
       )}
