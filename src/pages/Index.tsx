@@ -27,7 +27,8 @@ const Index = () => {
     <main className="min-h-screen bg-background">
       <Header />
       <Hero />
-      <Services />
+        <Services />
+        <FeaturedDoctors />
       <HowItWorks />
       <Stats />
       <Pricing />
