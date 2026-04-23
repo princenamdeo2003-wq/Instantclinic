@@ -17,12 +17,23 @@ const Admin = () => {
 
   const load = async () => {
     setLoading(true);
-    const [{ data: docs }, { count: pCount }, { count: aCount }] = await Promise.all([
-      supabase.from("doctors").select("*, profile:profiles!inner(full_name, email, phone)").order("created_at", { ascending: false }),
+    const [{ data: docs, error: docErr }, { count: pCount }, { count: aCount }] = await Promise.all([
+      supabase.from("doctors").select("*").order("created_at", { ascending: false }),
       supabase.from("patients").select("*", { count: "exact", head: true }),
       supabase.from("appointments").select("*", { count: "exact", head: true }),
     ]);
-    const list = docs ?? [];
+    if (docErr) toast.error(docErr.message);
+    const docsList = docs ?? [];
+    const userIds = Array.from(new Set(docsList.map((d) => d.user_id)));
+    let profilesMap: Record<string, any> = {};
+    if (userIds.length) {
+      const { data: profs } = await supabase
+        .from("profiles")
+        .select("user_id, full_name, email, phone")
+        .in("user_id", userIds);
+      (profs ?? []).forEach((p) => { profilesMap[p.user_id] = p; });
+    }
+    const list = docsList.map((d) => ({ ...d, profile: profilesMap[d.user_id] }));
     setDoctors(list);
     setStats({
       pending: list.filter((d) => d.status === "pending").length,
