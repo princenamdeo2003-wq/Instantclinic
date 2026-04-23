@@ -14,17 +14,25 @@ const DoctorPublic = () => {
   useEffect(() => {
     if (!id) return;
     (async () => {
-      const { data } = await supabase
+      const { data: doc } = await supabase
         .from("doctors")
-        .select("*, profile:profiles!inner(full_name)")
+        .select("*")
         .eq("id", id)
         .eq("status", "approved")
         .maybeSingle();
-      setDoctor(data);
-      setLoading(false);
-      if (data?.profile?.full_name) {
-        document.title = `Dr. ${data.profile.full_name} — Instant Clinic`;
+      if (doc) {
+        const { data: prof } = await supabase
+          .from("profiles")
+          .select("full_name")
+          .eq("user_id", doc.user_id)
+          .maybeSingle();
+        const merged = { ...doc, profile: prof };
+        setDoctor(merged);
+        if (prof?.full_name) {
+          document.title = `Dr. ${prof.full_name} — Instant Clinic`;
+        }
       }
+      setLoading(false);
     })();
   }, [id]);
 
