@@ -29,9 +29,14 @@ const Hero = () => {
           </p>
 
           <div className="mt-9 flex flex-wrap gap-3">
-            <a href="/auth">
+            <a href="/auth?role=patient">
               <Button variant="hero" size="lg">
-                Start a visit <ArrowRight className="w-4 h-4" />
+                Sign up as patient <ArrowRight className="w-4 h-4" />
+              </Button>
+            </a>
+            <a href="/auth?role=doctor">
+              <Button variant="accent" size="lg">
+                Join as doctor
               </Button>
             </a>
             <a href="#how">

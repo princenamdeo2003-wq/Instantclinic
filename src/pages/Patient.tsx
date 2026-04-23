@@ -44,19 +44,58 @@ const ProfileTab = () => {
     if (!user) return;
     setSaving(true);
     const fd = new FormData(e.currentTarget);
-    await supabase.from("profiles").update({
-      full_name: String(fd.get("full_name") || "").trim(),
+
+    const fullName = String(fd.get("full_name") || "").trim();
+    if (!fullName) {
+      setSaving(false);
+      return toast.error("Please enter your full name");
+    }
+
+    // 1) Update the profile (created automatically on signup)
+    const { error: profErr } = await supabase.from("profiles").update({
+      full_name: fullName,
       phone: String(fd.get("phone") || "").trim() || null,
     }).eq("user_id", user.id);
+    if (profErr) {
+      setSaving(false);
+      return toast.error(profErr.message);
+    }
+
+    // 2) Insert or update patient row (no unique constraint on user_id, so handle manually)
     const patPayload = {
       date_of_birth: String(fd.get("date_of_birth") || "") || null,
       gender: String(fd.get("gender") || "").trim() || null,
       address: String(fd.get("address") || "").trim() || null,
       medical_history: String(fd.get("medical_history") || "").trim() || null,
     };
-    const { error } = await supabase.from("patients").upsert({ user_id: user.id, ...patPayload }, { onConflict: "user_id" });
+
+    const { data: existing, error: selErr } = await supabase
+      .from("patients")
+      .select("id")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (selErr) {
+      setSaving(false);
+      return toast.error(selErr.message);
+    }
+
+    let patErr: any = null;
+    if (existing) {
+      const { error } = await supabase
+        .from("patients")
+        .update(patPayload)
+        .eq("id", existing.id);
+      patErr = error;
+    } else {
+      const { error } = await supabase
+        .from("patients")
+        .insert({ user_id: user.id, ...patPayload });
+      patErr = error;
+    }
+
     setSaving(false);
-    if (error) toast.error(error.message); else toast.success("Profile saved");
+    if (patErr) toast.error(patErr.message);
+    else toast.success("Profile saved successfully");
   };
 
   if (loading) return <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />;
