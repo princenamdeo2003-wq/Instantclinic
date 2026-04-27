@@ -60,6 +60,8 @@ export const PatientRecords = ({ patientId }: { patientId: string | null }) => {
   const [docs, setDocs] = useState<Doc[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploadOpen, setUploadOpen] = useState(false);
+  const [viewer, setViewer] = useState<{ doc: Doc; url: string } | null>(null);
+  const [viewerLoading, setViewerLoading] = useState<string | null>(null);
 
   const load = async () => {
     if (!patientId) { setLoading(false); return; }
