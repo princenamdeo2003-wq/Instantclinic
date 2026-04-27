@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
-import { resolveMime, getExt, isAllowed, friendlyUploadError } from "@/lib/uploads";
+import { resolveMime, getExt, isAllowed, friendlyUploadError, isLikelyPdf, MIN_PDF_BYTES } from "@/lib/uploads";
 
 type Kind = "old_prescription" | "lab_report" | "medicine_photo" | "other";
 type Doc = {
