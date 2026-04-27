@@ -441,21 +441,43 @@ const AppointmentsTab = () => {
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [items, setItems] = useState<any[]>([]);
+  const [patientId, setPatientId] = useState<string | null>(null);
+
+  const load = async (pid?: string) => {
+    const id = pid ?? patientId;
+    if (!id) return;
+    const { data } = await supabase
+      .from("appointments")
+      .select("*, doctor:doctors(specialty, profile:profiles!inner(full_name))")
+      .eq("patient_id", id)
+      .order("scheduled_at", { ascending: false });
+    setItems(data ?? []);
+  };
 
   useEffect(() => {
     (async () => {
       if (!user) return;
       const { data: pat } = await supabase.from("patients").select("id").eq("user_id", user.id).maybeSingle();
       if (!pat) { setLoading(false); return; }
-      const { data } = await supabase
-        .from("appointments")
-        .select("*, doctor:doctors(specialty, profile:profiles!inner(full_name))")
-        .eq("patient_id", pat.id)
-        .order("scheduled_at", { ascending: false });
-      setItems(data ?? []);
+      setPatientId(pat.id);
+      await load(pat.id);
       setLoading(false);
     })();
   }, [user]);
+
+  // Realtime: refresh on any appointment change for this patient
+  useEffect(() => {
+    if (!patientId) return;
+    const ch = supabase
+      .channel(`appts-patient-${patientId}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "appointments", filter: `patient_id=eq.${patientId}` },
+        () => load(patientId),
+      )
+      .subscribe();
+    return () => { supabase.removeChannel(ch); };
+  }, [patientId]);
 
   if (loading) return <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />;
 
