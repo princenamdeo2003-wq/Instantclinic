@@ -179,6 +179,7 @@ export type Database = {
       prescriptions: {
         Row: {
           appointment_id: string | null
+          attachment_url: string | null
           created_at: string
           diagnosis: string | null
           doctor_id: string
@@ -190,6 +191,7 @@ export type Database = {
         }
         Insert: {
           appointment_id?: string | null
+          attachment_url?: string | null
           created_at?: string
           diagnosis?: string | null
           doctor_id: string
@@ -201,6 +203,7 @@ export type Database = {
         }
         Update: {
           appointment_id?: string | null
+          attachment_url?: string | null
           created_at?: string
           diagnosis?: string | null
           doctor_id?: string
