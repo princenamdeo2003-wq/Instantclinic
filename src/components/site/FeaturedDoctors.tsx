@@ -66,6 +66,51 @@ function tokenizeLocation(input: string): string[] {
   return Array.from(expanded);
 }
 
+// Levenshtein distance (iterative, two-row). Small strings only — bail out if size differs too much.
+function editDistance(a: string, b: string, max: number): number {
+  if (a === b) return 0;
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  const m = a.length, n = b.length;
+  if (m === 0) return n;
+  if (n === 0) return m;
+  let prev = new Array(n + 1);
+  let curr = new Array(n + 1);
+  for (let j = 0; j <= n; j++) prev[j] = j;
+  for (let i = 1; i <= m; i++) {
+    curr[0] = i;
+    let rowMin = curr[0];
+    for (let j = 1; j <= n; j++) {
+      const cost = a.charCodeAt(i - 1) === b.charCodeAt(j - 1) ? 0 : 1;
+      curr[j] = Math.min(curr[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost);
+      if (curr[j] < rowMin) rowMin = curr[j];
+    }
+    if (rowMin > max) return max + 1; // early exit
+    [prev, curr] = [curr, prev];
+  }
+  return prev[n];
+}
+
+// Allowed typos scale with token length: 0 for ≤3 chars, 1 for 4–6, 2 for 7+.
+function fuzzyTolerance(len: number): number {
+  if (len <= 3) return 0;
+  if (len <= 6) return 1;
+  return 2;
+}
+
+function tokenMatches(query: string, candidates: string[]): boolean {
+  if (candidates.includes(query)) return true;
+  for (const c of candidates) {
+    if (c.includes(query) || query.includes(c)) return true;
+  }
+  const tol = fuzzyTolerance(query.length);
+  if (tol === 0) return false;
+  for (const c of candidates) {
+    if (Math.abs(c.length - query.length) > tol) continue;
+    if (editDistance(query, c, tol) <= tol) return true;
+  }
+  return false;
+}
+
 const FeaturedDoctors = () => {
   const [doctors, setDoctors] = useState<(DoctorRow & { full_name?: string })[]>([]);
   const [loading, setLoading] = useState(true);
