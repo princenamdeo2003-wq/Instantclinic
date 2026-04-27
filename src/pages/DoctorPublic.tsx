@@ -170,6 +170,18 @@ const DoctorPublic = () => {
                 Book appointment <ArrowRight className="w-4 h-4" />
               </Button>
             </Link>
+            {doctor.profile?.phone && (
+              <a
+                href={`https://wa.me/${String(doctor.profile.phone).replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Hi Dr. ${doctor.profile?.full_name ?? ""}, I'd like to book a consultation via Instant Clinic.`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 min-w-[200px]"
+              >
+                <Button size="lg" className="w-full rounded-full bg-[hsl(142_70%_45%)] text-white hover:bg-[hsl(142_70%_40%)]">
+                  <MessageCircle className="w-4 h-4" /> Chat on WhatsApp
+                </Button>
+              </a>
+            )}
             <Link to="/">
               <Button variant="soft" size="lg" className="rounded-full">
                 Learn more
