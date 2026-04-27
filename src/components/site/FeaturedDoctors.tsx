@@ -153,11 +153,9 @@ const FeaturedDoctors = () => {
       const matchesSpec = specialty === "all" || (d.specialty?.trim() === specialty);
       if (!matchesSpec) return false;
       if (queryTokens.length === 0) return true;
-      const haystack = new Set(tokenizeLocation(d.address ?? ""));
-      // every token in the query must match some token (or substring) in the address
-      return queryTokens.every((t) =>
-        haystack.has(t) || Array.from(haystack).some((h) => h.includes(t) || t.includes(h))
-      );
+      const haystack = tokenizeLocation(d.address ?? "");
+      // every token in the query must match (exact, substring, or fuzzy) some address token
+      return queryTokens.every((t) => tokenMatches(t, haystack));
     });
   }, [doctors, specialty, queryTokens]);
 
