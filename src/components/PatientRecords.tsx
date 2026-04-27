@@ -246,6 +246,49 @@ export const PatientRecords = ({ patientId }: { patientId: string | null }) => {
         <TabsContent value="medicine_photo" className="mt-5">{renderList("medicine_photo")}</TabsContent>
         <TabsContent value="other" className="mt-5">{renderList("other")}</TabsContent>
       </Tabs>
+
+      <Dialog open={!!viewer} onOpenChange={(o) => !o && setViewer(null)}>
+        <DialogContent className="max-w-3xl">
+          <DialogHeader>
+            <DialogTitle className="truncate pr-6">
+              {viewer?.doc.label || (viewer && KIND_META[viewer.doc.kind].label)}
+            </DialogTitle>
+          </DialogHeader>
+          {viewer && (
+            <div className="space-y-3">
+              <div className="rounded-lg overflow-hidden bg-secondary/40 border">
+                {viewer.doc.mime_type?.startsWith("image/") ? (
+                  <img
+                    src={viewer.url}
+                    alt={viewer.doc.label || "Medical record"}
+                    className="w-full max-h-[70vh] object-contain bg-background"
+                  />
+                ) : viewer.doc.mime_type === "application/pdf" ? (
+                  <iframe
+                    src={viewer.url}
+                    title="PDF preview"
+                    className="w-full h-[70vh] bg-background"
+                  />
+                ) : (
+                  <div className="p-8 text-center text-sm text-muted-foreground">
+                    Preview not available for this file type. Use download below.
+                  </div>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-2 justify-end">
+                <Button variant="outline" size="sm" asChild>
+                  <a href={viewer.url} target="_blank" rel="noopener noreferrer">
+                    <ExternalLink className="w-4 h-4" /> Open in new tab
+                  </a>
+                </Button>
+                <Button variant="hero" size="sm" onClick={() => handleDownload(viewer.doc)}>
+                  <Download className="w-4 h-4" /> Download
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
