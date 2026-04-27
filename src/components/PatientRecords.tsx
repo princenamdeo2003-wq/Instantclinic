@@ -322,11 +322,12 @@ const UploadDialog = ({
     if (!file) { toast.error("Choose a file to upload"); return; }
     setBusy(true);
     try {
-      const ext = file.name.split(".").pop()?.toLowerCase() || "bin";
+      const ext = getExt(file) || "bin";
+      const mime = resolveMime(file);
       const path = `${userId}/${kind}/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
       const { error: upErr } = await supabase.storage
         .from("patient-documents")
-        .upload(path, file, { contentType: file.type, upsert: false });
+        .upload(path, file, { contentType: mime, upsert: false, cacheControl: "3600" });
       if (upErr) throw upErr;
 
       const { error } = await supabase.from("patient_documents").insert({
@@ -335,7 +336,7 @@ const UploadDialog = ({
         label: label.trim() || null,
         notes: notes.trim() || null,
         file_path: path,
-        mime_type: file.type,
+        mime_type: mime,
         size_bytes: file.size,
       });
       if (error) throw error;
@@ -343,7 +344,7 @@ const UploadDialog = ({
       setKind("old_prescription"); setLabel(""); setNotes(""); setFile(null);
       onDone();
     } catch (e: any) {
-      toast.error(e?.message ?? "Upload failed");
+      toast.error(friendlyUploadError(e));
     } finally {
       setBusy(false);
     }
