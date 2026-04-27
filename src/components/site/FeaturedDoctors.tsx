@@ -24,6 +24,48 @@ type DoctorRow = {
   qualifications: string;
 };
 
+// Common Indian state/city abbreviations & aliases → canonical lowercase forms.
+// Both directions are added so a search for "mum" matches "Mumbai" and vice versa.
+const LOCATION_ALIASES: Record<string, string[]> = {
+  // States / UTs
+  mh: ["maharashtra"], maha: ["maharashtra"],
+  ka: ["karnataka"], kar: ["karnataka"],
+  tn: ["tamil nadu", "tamilnadu"], tamilnadu: ["tamil nadu"],
+  ap: ["andhra pradesh"], ts: ["telangana"], tg: ["telangana"],
+  kl: ["kerala"], ker: ["kerala"],
+  dl: ["delhi"], ncr: ["delhi", "noida", "gurgaon", "gurugram", "ghaziabad", "faridabad"],
+  up: ["uttar pradesh"], mp: ["madhya pradesh"],
+  rj: ["rajasthan"], gj: ["gujarat"], pb: ["punjab"], hr: ["haryana"],
+  wb: ["west bengal"], br: ["bihar"], jh: ["jharkhand"], or: ["odisha", "orissa"],
+  ch: ["chandigarh"], ga: ["goa"], as: ["assam"], jk: ["jammu and kashmir", "kashmir"],
+  // Cities
+  blr: ["bangalore", "bengaluru"], bangalore: ["bengaluru"], bengaluru: ["bangalore"],
+  bom: ["mumbai", "bombay"], mumbai: ["bombay"], bombay: ["mumbai"],
+  del: ["delhi", "new delhi"], "new delhi": ["delhi"],
+  hyd: ["hyderabad"], chn: ["chennai", "madras"], madras: ["chennai"],
+  pune: ["puna"], kol: ["kolkata", "calcutta"], calcutta: ["kolkata"],
+  ahd: ["ahmedabad"], jpr: ["jaipur"], lko: ["lucknow"],
+  ggn: ["gurgaon", "gurugram"], gurgaon: ["gurugram"], gurugram: ["gurgaon"],
+  noida: ["greater noida"], "gr noida": ["greater noida"],
+  trv: ["trivandrum", "thiruvananthapuram"], thiruvananthapuram: ["trivandrum"],
+  cbe: ["coimbatore"], vizag: ["visakhapatnam"], visakhapatnam: ["vizag"],
+};
+
+const STOPWORDS = new Set(["near", "in", "at", "the", "and", "of", "road", "rd", "street", "st"]);
+
+function tokenizeLocation(input: string): string[] {
+  const cleaned = input.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+  if (!cleaned) return [];
+  const raw = cleaned.split(" ").filter((t) => t.length > 1 && !STOPWORDS.has(t));
+  const expanded = new Set<string>();
+  for (const t of raw) {
+    expanded.add(t);
+    const aliases = LOCATION_ALIASES[t];
+    if (aliases) aliases.forEach((a) => expanded.add(a));
+  }
+  return Array.from(expanded);
+}
+
 const FeaturedDoctors = () => {
   const [doctors, setDoctors] = useState<(DoctorRow & { full_name?: string })[]>([]);
   const [loading, setLoading] = useState(true);
@@ -59,14 +101,20 @@ const FeaturedDoctors = () => {
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [doctors]);
 
+  const queryTokens = useMemo(() => tokenizeLocation(location), [location]);
+
   const filtered = useMemo(() => {
-    const loc = location.trim().toLowerCase();
     return doctors.filter((d) => {
       const matchesSpec = specialty === "all" || (d.specialty?.trim() === specialty);
-      const matchesLoc = !loc || (d.address ?? "").toLowerCase().includes(loc);
-      return matchesSpec && matchesLoc;
+      if (!matchesSpec) return false;
+      if (queryTokens.length === 0) return true;
+      const haystack = new Set(tokenizeLocation(d.address ?? ""));
+      // every token in the query must match some token (or substring) in the address
+      return queryTokens.every((t) =>
+        haystack.has(t) || Array.from(haystack).some((h) => h.includes(t) || t.includes(h))
+      );
     });
-  }, [doctors, specialty, location]);
+  }, [doctors, specialty, queryTokens]);
 
   const visible = filtered.slice(0, 6);
   const hasFilters = specialty !== "all" || location.trim().length > 0;
