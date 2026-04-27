@@ -549,6 +549,7 @@ const Patient = () => {
     { to: "/patient", label: "Appointments" },
     { to: "/patient/doctors", label: "Find a doctor" },
     { to: "/patient/prescriptions", label: "Prescriptions" },
+    { to: "/patient/records", label: "My records" },
     { to: "/patient/profile", label: "Profile" },
   ];
   return (
@@ -557,6 +558,7 @@ const Patient = () => {
         <Route index element={<AppointmentsTab />} />
         <Route path="doctors" element={<DoctorsTab />} />
         <Route path="prescriptions" element={<PrescriptionsTab />} />
+        <Route path="records" element={<RecordsTab />} />
         <Route path="profile" element={<ProfileTab />} />
         <Route path="*" element={<Navigate to="/patient" replace />} />
       </Routes>
