@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Loader2, Upload, Trash2, QrCode } from "lucide-react";
 import { toast } from "sonner";
+import { resolveMime, getExt, isAllowed, friendlyUploadError } from "@/lib/uploads";
 
 type Props = {
   userId: string;
@@ -13,6 +14,7 @@ type Props = {
 
 const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
 const ACCEPTED = ["image/jpeg", "image/png", "image/webp"];
+const ACCEPTED_EXT = ["jpg", "jpeg", "png", "webp"];
 const BUCKET = "doctor-payment-qr";
 
 export const PaymentQRUpload = ({ userId, doctorId, qrUrl, onChange }: Props) => {
