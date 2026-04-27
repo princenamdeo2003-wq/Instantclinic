@@ -28,10 +28,10 @@ const Hero = () => {
             mental health and follow-ups — all from your phone.
           </p>
 
-          <div className="mt-9 flex flex-wrap gap-3">
-            <a href="/auth?role=patient">
-              <Button variant="hero" size="lg">
-                <Video className="w-4 h-4" /> Consult now <ArrowRight className="w-4 h-4" />
+          <div className="mt-9 flex flex-wrap gap-3 items-center">
+            <a href="/auth?role=patient" aria-label="Consult a doctor now">
+              <Button variant="hero" size="xl" className="animate-pulse-ring shadow-elevated">
+                <Video className="w-5 h-5" /> Consult now <ArrowRight className="w-5 h-5" />
               </Button>
             </a>
             <a href="/auth?role=patient">
