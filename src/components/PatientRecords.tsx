@@ -46,7 +46,8 @@ const KIND_META: Record<Kind, { label: string; icon: typeof FileText; tone: stri
   other:            { label: "Other",            icon: FileIcon, tone: "text-muted-foreground" },
 };
 
-const ALLOWED_MIME = ["application/pdf", "image/jpeg", "image/png", "image/webp", "image/heic"];
+const ALLOWED_MIME = ["application/pdf", "image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
+const ALLOWED_EXT = ["pdf", "jpg", "jpeg", "png", "webp", "heic", "heif"];
 const MAX_BYTES = 15 * 1024 * 1024;
 
 const formatSize = (n: number | null) => {
