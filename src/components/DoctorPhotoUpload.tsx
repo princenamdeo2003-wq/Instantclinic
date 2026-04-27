@@ -100,7 +100,7 @@ export const DoctorPhotoUpload = ({ userId, doctorId, photoUrl, onChange }: Prop
           <input
             ref={inputRef}
             type="file"
-            accept="image/jpeg,image/png,image/webp"
+            accept="image/*,.jpg,.jpeg,.png,.webp"
             className="hidden"
             onChange={(e) => {
               const f = e.target.files?.[0];
