@@ -176,16 +176,6 @@ Deno.test("prescription files: patients can only download their own; doctors onl
       attachmentPath: filePath,
     });
 
-    // Diagnostics
-    const { data: who } = await patientA.client.auth.getUser();
-    console.log("patientA signed-in uid:", who?.user?.id, "expected:", patientA.userId);
-    const { data: patRows, error: patErr } = await patientA.client.from("patients").select("id, user_id");
-    console.log("patientA can see patients rows:", patRows, "err:", patErr?.message);
-    const { data: rxRows, error: rxErr } = await patientA.client.from("prescriptions").select("id, patient_id, attachment_url");
-    console.log("patientA can see prescriptions:", rxRows, "err:", rxErr?.message);
-    const { data: dlData, error: dlErr } = await patientA.client.storage.from(BUCKET).download(filePath);
-    console.log("patientA download err:", dlErr?.message, "bytes:", dlData ? (await dlData.arrayBuffer()).byteLength : null);
-
     // 1) Patient A (owner) → ALLOWED
     assertEquals(
       await canDownload(patientA.client, filePath),
