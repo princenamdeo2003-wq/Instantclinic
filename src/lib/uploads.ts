@@ -1,0 +1,67 @@
+// Helpers for robust file uploads across devices (iOS Safari, in-app browsers, Android).
+// Mobile browsers frequently report file.type as "" or "application/octet-stream",
+// so we fall back to extension-based detection.
+
+const EXT_TO_MIME: Record<string, string> = {
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  png: "image/png",
+  webp: "image/webp",
+  gif: "image/gif",
+  heic: "image/heic",
+  heif: "image/heif",
+  pdf: "application/pdf",
+  bmp: "image/bmp",
+  svg: "image/svg+xml",
+};
+
+export const getExt = (file: File): string =>
+  (file.name.split(".").pop() || "").toLowerCase();
+
+/**
+ * Return a usable MIME type. Falls back to extension lookup when the browser
+ * does not provide one (common on iOS, in-app webviews, and some Android camera apps).
+ */
+export const resolveMime = (file: File): string => {
+  const t = (file.type || "").toLowerCase();
+  if (t && t !== "application/octet-stream") return t;
+  const ext = getExt(file);
+  return EXT_TO_MIME[ext] || "application/octet-stream";
+};
+
+/**
+ * Validate a file by checking its resolved MIME OR its extension against the
+ * allowed lists. This avoids false rejections on mobile when file.type is missing.
+ */
+export const isAllowed = (
+  file: File,
+  allowedMimes: string[],
+  allowedExts: string[],
+): boolean => {
+  const mime = resolveMime(file);
+  if (allowedMimes.includes(mime)) return true;
+  const ext = getExt(file);
+  return allowedExts.includes(ext);
+};
+
+export const formatBytes = (n: number | null | undefined): string => {
+  if (!n) return "";
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(0)} KB`;
+  return `${(n / 1024 / 1024).toFixed(1)} MB`;
+};
+
+/** Friendly error messages for common Supabase storage failures. */
+export const friendlyUploadError = (err: unknown): string => {
+  const msg = (err as { message?: string })?.message?.toLowerCase() || "";
+  if (!msg) return "Upload failed. Please try again.";
+  if (msg.includes("row-level security") || msg.includes("rls"))
+    return "You don't have permission to upload this file. Please sign in again.";
+  if (msg.includes("payload") || msg.includes("too large") || msg.includes("size"))
+    return "File is too large. Please choose a smaller file.";
+  if (msg.includes("network") || msg.includes("failed to fetch"))
+    return "Network error. Check your connection and try again.";
+  if (msg.includes("duplicate") || msg.includes("exists"))
+    return "A file with this name already exists. Please rename and try again.";
+  return (err as { message?: string })?.message || "Upload failed. Please try again.";
+};

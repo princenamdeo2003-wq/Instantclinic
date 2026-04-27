@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Loader2, Upload, Trash2, QrCode } from "lucide-react";
 import { toast } from "sonner";
+import { resolveMime, getExt, isAllowed, friendlyUploadError } from "@/lib/uploads";
 
 type Props = {
   userId: string;
@@ -13,6 +14,7 @@ type Props = {
 
 const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
 const ACCEPTED = ["image/jpeg", "image/png", "image/webp"];
+const ACCEPTED_EXT = ["jpg", "jpeg", "png", "webp"];
 const BUCKET = "doctor-payment-qr";
 
 export const PaymentQRUpload = ({ userId, doctorId, qrUrl, onChange }: Props) => {
@@ -20,20 +22,24 @@ export const PaymentQRUpload = ({ userId, doctorId, qrUrl, onChange }: Props) =>
   const [busy, setBusy] = useState(false);
 
   const handleFile = async (file: File) => {
-    if (!ACCEPTED.includes(file.type)) {
+    if (!isAllowed(file, ACCEPTED, ACCEPTED_EXT)) {
       return toast.error("Please upload a JPG, PNG, or WebP image");
+    }
+    if (file.size === 0) {
+      return toast.error("This file appears to be empty. Please choose another.");
     }
     if (file.size > MAX_BYTES) {
       return toast.error("Image must be under 5 MB");
     }
     setBusy(true);
     try {
-      const ext = file.name.split(".").pop()?.toLowerCase() || "png";
+      const ext = getExt(file) || "png";
+      const mime = resolveMime(file);
       const path = `${userId}/payment-qr-${Date.now()}.${ext}`;
 
       const { error: upErr } = await supabase.storage
         .from(BUCKET)
-        .upload(path, file, { cacheControl: "3600", upsert: true });
+        .upload(path, file, { cacheControl: "3600", upsert: true, contentType: mime });
       if (upErr) throw upErr;
 
       const { data: pub } = supabase.storage.from(BUCKET).getPublicUrl(path);
@@ -50,7 +56,7 @@ export const PaymentQRUpload = ({ userId, doctorId, qrUrl, onChange }: Props) =>
       onChange(url);
       toast.success("QR code updated");
     } catch (e: any) {
-      toast.error(e.message || "Upload failed");
+      toast.error(friendlyUploadError(e));
     } finally {
       setBusy(false);
       if (inputRef.current) inputRef.current.value = "";
@@ -94,11 +100,12 @@ export const PaymentQRUpload = ({ userId, doctorId, qrUrl, onChange }: Props) =>
           <input
             ref={inputRef}
             type="file"
-            accept="image/jpeg,image/png,image/webp"
+            accept="image/*,.jpg,.jpeg,.png,.webp"
             className="hidden"
             onChange={(e) => {
               const f = e.target.files?.[0];
               if (f) handleFile(f);
+              e.currentTarget.value = "";
             }}
           />
           <Button

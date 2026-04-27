@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Loader2, Upload, Trash2, Stethoscope } from "lucide-react";
 import { toast } from "sonner";
+import { resolveMime, getExt, isAllowed, friendlyUploadError } from "@/lib/uploads";
 
 type Props = {
   userId: string;
@@ -14,26 +15,31 @@ type Props = {
 
 const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
 const ACCEPTED = ["image/jpeg", "image/png", "image/webp"];
+const ACCEPTED_EXT = ["jpg", "jpeg", "png", "webp"];
 
 export const DoctorPhotoUpload = ({ userId, doctorId, photoUrl, onChange }: Props) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
 
   const handleFile = async (file: File) => {
-    if (!ACCEPTED.includes(file.type)) {
+    if (!isAllowed(file, ACCEPTED, ACCEPTED_EXT)) {
       return toast.error("Please upload a JPG, PNG, or WebP image");
+    }
+    if (file.size === 0) {
+      return toast.error("This file appears to be empty. Please choose another.");
     }
     if (file.size > MAX_BYTES) {
       return toast.error("Image must be under 5 MB");
     }
     setBusy(true);
     try {
-      const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+      const ext = getExt(file) || "jpg";
+      const mime = resolveMime(file);
       const path = `${userId}/profile-${Date.now()}.${ext}`;
 
       const { error: upErr } = await supabase.storage
         .from("doctor-photos")
-        .upload(path, file, { cacheControl: "3600", upsert: true });
+        .upload(path, file, { cacheControl: "3600", upsert: true, contentType: mime });
       if (upErr) throw upErr;
 
       const { data: pub } = supabase.storage.from("doctor-photos").getPublicUrl(path);
@@ -50,7 +56,7 @@ export const DoctorPhotoUpload = ({ userId, doctorId, photoUrl, onChange }: Prop
       onChange(url);
       toast.success("Photo updated");
     } catch (e: any) {
-      toast.error(e.message || "Upload failed");
+      toast.error(friendlyUploadError(e));
     } finally {
       setBusy(false);
       if (inputRef.current) inputRef.current.value = "";
@@ -94,7 +100,7 @@ export const DoctorPhotoUpload = ({ userId, doctorId, photoUrl, onChange }: Prop
           <input
             ref={inputRef}
             type="file"
-            accept="image/jpeg,image/png,image/webp"
+            accept="image/*,.jpg,.jpeg,.png,.webp"
             className="hidden"
             onChange={(e) => {
               const f = e.target.files?.[0];

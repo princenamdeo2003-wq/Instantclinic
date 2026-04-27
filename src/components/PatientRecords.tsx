@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import { resolveMime, getExt, isAllowed, friendlyUploadError } from "@/lib/uploads";
 
 type Kind = "old_prescription" | "lab_report" | "medicine_photo" | "other";
 type Doc = {
@@ -45,7 +46,8 @@ const KIND_META: Record<Kind, { label: string; icon: typeof FileText; tone: stri
   other:            { label: "Other",            icon: FileIcon, tone: "text-muted-foreground" },
 };
 
-const ALLOWED_MIME = ["application/pdf", "image/jpeg", "image/png", "image/webp", "image/heic"];
+const ALLOWED_MIME = ["application/pdf", "image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
+const ALLOWED_EXT = ["pdf", "jpg", "jpeg", "png", "webp", "heic", "heif"];
 const MAX_BYTES = 15 * 1024 * 1024;
 
 const formatSize = (n: number | null) => {
@@ -305,8 +307,9 @@ const UploadDialog = ({
 
   const onFile = (f: File | null) => {
     if (!f) { setFile(null); return; }
+    if (f.size === 0) { toast.error("This file appears to be empty. Please choose another."); return; }
     if (f.size > MAX_BYTES) { toast.error("File must be under 15 MB"); return; }
-    if (!ALLOWED_MIME.includes(f.type)) {
+    if (!isAllowed(f, ALLOWED_MIME, ALLOWED_EXT)) {
       toast.error("Only PDF or image files (JPG, PNG, WebP, HEIC) are allowed");
       return;
     }
@@ -319,11 +322,12 @@ const UploadDialog = ({
     if (!file) { toast.error("Choose a file to upload"); return; }
     setBusy(true);
     try {
-      const ext = file.name.split(".").pop()?.toLowerCase() || "bin";
+      const ext = getExt(file) || "bin";
+      const mime = resolveMime(file);
       const path = `${userId}/${kind}/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
       const { error: upErr } = await supabase.storage
         .from("patient-documents")
-        .upload(path, file, { contentType: file.type, upsert: false });
+        .upload(path, file, { contentType: mime, upsert: false, cacheControl: "3600" });
       if (upErr) throw upErr;
 
       const { error } = await supabase.from("patient_documents").insert({
@@ -332,7 +336,7 @@ const UploadDialog = ({
         label: label.trim() || null,
         notes: notes.trim() || null,
         file_path: path,
-        mime_type: file.type,
+        mime_type: mime,
         size_bytes: file.size,
       });
       if (error) throw error;
@@ -340,7 +344,7 @@ const UploadDialog = ({
       setKind("old_prescription"); setLabel(""); setNotes(""); setFile(null);
       onDone();
     } catch (e: any) {
-      toast.error(e?.message ?? "Upload failed");
+      toast.error(friendlyUploadError(e));
     } finally {
       setBusy(false);
     }
@@ -387,8 +391,11 @@ const UploadDialog = ({
             ref={inputRef}
             type="file"
             className="hidden"
-            accept="application/pdf,image/jpeg,image/png,image/webp,image/heic"
-            onChange={(e) => onFile(e.target.files?.[0] ?? null)}
+            accept="application/pdf,image/*,.pdf,.jpg,.jpeg,.png,.webp,.heic,.heif"
+            onChange={(e) => {
+              onFile(e.target.files?.[0] ?? null);
+              e.currentTarget.value = "";
+            }}
           />
           {file ? (
             <Card className="p-3 flex items-center gap-3">
