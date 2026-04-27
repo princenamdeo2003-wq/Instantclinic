@@ -62,7 +62,11 @@ const ProfileTab = () => {
       address: String(fd.get("address") || "").trim() || null,
       bio: String(fd.get("bio") || "").trim() || null,
       consultation_fee: Number(fd.get("consultation_fee") || 0),
+      upi_id: String(fd.get("upi_id") || "").trim() || null,
     };
+    if (payload.upi_id && !/^[\w.\-]{2,256}@[a-zA-Z]{2,64}$/.test(payload.upi_id)) {
+      return toast.error("Enter a valid UPI ID like name@bank");
+    }
     if (!payload.registration_no || !payload.qualifications) {
       return toast.error("Registration number and qualifications are required");
     }
