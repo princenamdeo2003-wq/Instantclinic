@@ -364,6 +364,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      doctor_treats_patient: {
+        Args: { _doctor_user: string; _patient_id: string }
+        Returns: boolean
+      }
       get_my_roles: {
         Args: never
         Returns: Database["public"]["Enums"]["app_role"][]
