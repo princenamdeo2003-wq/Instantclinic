@@ -10,10 +10,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
-import { Loader2, Video, Calendar, FileText, Stethoscope, MapPin } from "lucide-react";
+import { Loader2, Video, Calendar, FileText, Stethoscope, MapPin, FolderHeart, User } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import { PatientRecords } from "@/components/PatientRecords";
 
 const ProfileTab = () => {
   const { user } = useAuth();
