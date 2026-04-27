@@ -303,6 +303,7 @@ const UploadDialog = ({
   const [notes, setNotes] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
+  const [retryPrompt, setRetryPrompt] = useState<{ reason: string } | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const onFile = (f: File | null) => {
