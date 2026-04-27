@@ -79,14 +79,30 @@ export const PatientRecords = ({ patientId }: { patientId: string | null }) => {
   useEffect(() => { load(); }, [patientId]);
 
   const handleView = async (d: Doc) => {
+    setViewerLoading(d.id);
     const { data, error } = await supabase.storage
       .from("patient-documents")
-      .createSignedUrl(d.file_path, 60 * 5);
+      .createSignedUrl(d.file_path, 60 * 10);
+    setViewerLoading(null);
     if (error || !data?.signedUrl) {
       toast.error(error?.message ?? "Could not open file");
       return;
     }
-    window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+    setViewer({ doc: d, url: data.signedUrl });
+  };
+
+  const handleDownload = async (d: Doc) => {
+    const { data, error } = await supabase.storage
+      .from("patient-documents")
+      .download(d.file_path);
+    if (error || !data) { toast.error(error?.message ?? "Download failed"); return; }
+    const ext = d.file_path.split(".").pop() || "bin";
+    const fileName = `${(d.label || d.kind).replace(/[^a-z0-9-_]+/gi, "_")}.${ext}`;
+    const url = URL.createObjectURL(data);
+    const a = document.createElement("a");
+    a.href = url; a.download = fileName;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const handleDelete = async (d: Doc) => {
