@@ -303,6 +303,7 @@ const UploadDialog = ({
   const [notes, setNotes] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
+  const [retryPrompt, setRetryPrompt] = useState<{ reason: string } | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const onFile = (f: File | null) => {
@@ -331,11 +332,17 @@ const UploadDialog = ({
       // tiny placeholders or with the wrong MIME and silently corrupt the upload.
       if (isPdf) {
         if (file.size < MIN_PDF_BYTES) {
-          throw new Error("This PDF looks empty or wasn't fully downloaded from the cloud. Open it once in Files, then try again.");
+          setFile(null);
+          setRetryPrompt({ reason: "This PDF looks empty — your device may have handed off a placeholder before iCloud finished downloading it." });
+          setBusy(false);
+          return;
         }
         const ok = await isLikelyPdf(file);
         if (!ok) {
-          throw new Error("This file isn't a valid PDF. Please re-export or re-share it and try again.");
+          setFile(null);
+          setRetryPrompt({ reason: "This file doesn't look like a valid PDF. It may be a cloud placeholder or a partial download." });
+          setBusy(false);
+          return;
         }
       }
 
@@ -445,6 +452,32 @@ const UploadDialog = ({
           </Button>
         </DialogFooter>
       </form>
+
+      <AlertDialog open={!!retryPrompt} onOpenChange={(o) => !o && setRetryPrompt(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>PDF couldn't be verified</AlertDialogTitle>
+            <AlertDialogDescription className="space-y-2">
+              <span className="block">{retryPrompt?.reason}</span>
+              <span className="block font-medium text-foreground">To fix this on iPhone or iPad:</span>
+              <span className="block">1. Open the <strong>Files</strong> app and tap the PDF once so it fully downloads from iCloud.</span>
+              <span className="block">2. Tap the <strong>Share</strong> icon and choose this browser again.</span>
+              <span className="block">3. Re-select the file below and tap Save.</span>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Close</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                setRetryPrompt(null);
+                setTimeout(() => inputRef.current?.click(), 50);
+              }}
+            >
+              Re-select PDF
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </DialogContent>
   );
 };
