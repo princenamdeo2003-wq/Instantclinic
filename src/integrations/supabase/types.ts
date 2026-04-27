@@ -143,36 +143,107 @@ export type Database = {
         }
         Relationships: []
       }
+      patient_documents: {
+        Row: {
+          created_at: string
+          file_path: string
+          id: string
+          kind: Database["public"]["Enums"]["patient_document_kind"]
+          label: string | null
+          mime_type: string | null
+          notes: string | null
+          patient_id: string
+          size_bytes: number | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          file_path: string
+          id?: string
+          kind?: Database["public"]["Enums"]["patient_document_kind"]
+          label?: string | null
+          mime_type?: string | null
+          notes?: string | null
+          patient_id: string
+          size_bytes?: number | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          file_path?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["patient_document_kind"]
+          label?: string | null
+          mime_type?: string | null
+          notes?: string | null
+          patient_id?: string
+          size_bytes?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "patient_documents_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       patients: {
         Row: {
           address: string | null
+          allergies: string | null
+          blood_group: string | null
+          chronic_conditions: string | null
           created_at: string
+          current_medications: string | null
           date_of_birth: string | null
+          emergency_contact_name: string | null
+          emergency_contact_phone: string | null
           gender: string | null
+          height_cm: number | null
           id: string
           medical_history: string | null
           updated_at: string
           user_id: string
+          weight_kg: number | null
         }
         Insert: {
           address?: string | null
+          allergies?: string | null
+          blood_group?: string | null
+          chronic_conditions?: string | null
           created_at?: string
+          current_medications?: string | null
           date_of_birth?: string | null
+          emergency_contact_name?: string | null
+          emergency_contact_phone?: string | null
           gender?: string | null
+          height_cm?: number | null
           id?: string
           medical_history?: string | null
           updated_at?: string
           user_id: string
+          weight_kg?: number | null
         }
         Update: {
           address?: string | null
+          allergies?: string | null
+          blood_group?: string | null
+          chronic_conditions?: string | null
           created_at?: string
+          current_medications?: string | null
           date_of_birth?: string | null
+          emergency_contact_name?: string | null
+          emergency_contact_phone?: string | null
           gender?: string | null
+          height_cm?: number | null
           id?: string
           medical_history?: string | null
           updated_at?: string
           user_id?: string
+          weight_kg?: number | null
         }
         Relationships: []
       }
@@ -309,6 +380,11 @@ export type Database = {
       app_role: "admin" | "doctor" | "patient"
       appointment_status: "pending" | "confirmed" | "completed" | "cancelled"
       doctor_status: "pending" | "approved" | "suspended"
+      patient_document_kind:
+        | "old_prescription"
+        | "lab_report"
+        | "medicine_photo"
+        | "other"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -439,6 +515,12 @@ export const Constants = {
       app_role: ["admin", "doctor", "patient"],
       appointment_status: ["pending", "confirmed", "completed", "cancelled"],
       doctor_status: ["pending", "approved", "suspended"],
+      patient_document_kind: [
+        "old_prescription",
+        "lab_report",
+        "medicine_photo",
+        "other",
+      ],
     },
   },
 } as const
