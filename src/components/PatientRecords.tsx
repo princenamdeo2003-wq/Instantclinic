@@ -391,8 +391,11 @@ const UploadDialog = ({
             ref={inputRef}
             type="file"
             className="hidden"
-            accept="application/pdf,image/jpeg,image/png,image/webp,image/heic"
-            onChange={(e) => onFile(e.target.files?.[0] ?? null)}
+            accept="application/pdf,image/*,.pdf,.jpg,.jpeg,.png,.webp,.heic,.heif"
+            onChange={(e) => {
+              onFile(e.target.files?.[0] ?? null);
+              e.currentTarget.value = "";
+            }}
           />
           {file ? (
             <Card className="p-3 flex items-center gap-3">
