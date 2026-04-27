@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Loader2, Stethoscope, MapPin, IndianRupee, ArrowRight, QrCode, Copy } from "lucide-react";
+import { Loader2, Stethoscope, MapPin, IndianRupee, ArrowRight, QrCode, Copy, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 
 const DoctorPublic = () => {
@@ -25,7 +25,7 @@ const DoctorPublic = () => {
       if (doc) {
         const { data: prof } = await supabase
           .from("profiles")
-          .select("full_name")
+          .select("full_name, phone")
           .eq("user_id", doc.user_id)
           .maybeSingle();
         const merged = { ...doc, profile: prof };
@@ -170,6 +170,18 @@ const DoctorPublic = () => {
                 Book appointment <ArrowRight className="w-4 h-4" />
               </Button>
             </Link>
+            {doctor.profile?.phone && (
+              <a
+                href={`https://wa.me/${String(doctor.profile.phone).replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Hi Dr. ${doctor.profile?.full_name ?? ""}, I'd like to book a consultation via Instant Clinic.`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 min-w-[200px]"
+              >
+                <Button size="lg" className="w-full rounded-full bg-[hsl(142_70%_45%)] text-white hover:bg-[hsl(142_70%_40%)]">
+                  <MessageCircle className="w-4 h-4" /> Chat on WhatsApp
+                </Button>
+              </a>
+            )}
             <Link to="/">
               <Button variant="soft" size="lg" className="rounded-full">
                 Learn more
