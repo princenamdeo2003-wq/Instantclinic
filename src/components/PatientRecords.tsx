@@ -307,8 +307,9 @@ const UploadDialog = ({
 
   const onFile = (f: File | null) => {
     if (!f) { setFile(null); return; }
+    if (f.size === 0) { toast.error("This file appears to be empty. Please choose another."); return; }
     if (f.size > MAX_BYTES) { toast.error("File must be under 15 MB"); return; }
-    if (!ALLOWED_MIME.includes(f.type)) {
+    if (!isAllowed(f, ALLOWED_MIME, ALLOWED_EXT)) {
       toast.error("Only PDF or image files (JPG, PNG, WebP, HEIC) are allowed");
       return;
     }
