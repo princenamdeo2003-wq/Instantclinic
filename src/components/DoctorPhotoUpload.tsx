@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Loader2, Upload, Trash2, Stethoscope } from "lucide-react";
 import { toast } from "sonner";
+import { resolveMime, getExt, isAllowed, friendlyUploadError } from "@/lib/uploads";
 
 type Props = {
   userId: string;
@@ -14,6 +15,7 @@ type Props = {
 
 const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
 const ACCEPTED = ["image/jpeg", "image/png", "image/webp"];
+const ACCEPTED_EXT = ["jpg", "jpeg", "png", "webp"];
 
 export const DoctorPhotoUpload = ({ userId, doctorId, photoUrl, onChange }: Props) => {
   const inputRef = useRef<HTMLInputElement>(null);
