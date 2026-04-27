@@ -342,6 +342,20 @@ const AppointmentsTab = () => {
 
   useEffect(() => { load(); }, [user]);
 
+  // Realtime: refresh when any of this doctor's appointments change
+  useEffect(() => {
+    if (!doctorId) return;
+    const ch = supabase
+      .channel(`appts-doctor-${doctorId}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "appointments", filter: `doctor_id=eq.${doctorId}` },
+        () => load(),
+      )
+      .subscribe();
+    return () => { supabase.removeChannel(ch); };
+  }, [doctorId]);
+
   const buckets = useMemo(() => {
     const now = new Date();
     const pending = items.filter((a) => a.status === "pending");
