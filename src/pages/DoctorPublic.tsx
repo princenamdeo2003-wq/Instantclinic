@@ -117,6 +117,53 @@ const DoctorPublic = () => {
             </div>
           )}
 
+          {(doctor.upi_id || doctor.payment_qr_url) && (
+            <div className="mt-4 p-5 rounded-2xl border bg-gradient-to-br from-primary/5 to-accent/5">
+              <div className="flex items-center gap-2 mb-3">
+                <QrCode className="w-4 h-4 text-primary" />
+                <h3 className="font-semibold text-sm">Pay consultation fee</h3>
+              </div>
+              <div className="flex flex-col sm:flex-row gap-5 items-center sm:items-start">
+                {doctor.payment_qr_url && (
+                  <div className="w-40 h-40 rounded-xl bg-background border p-2 shrink-0">
+                    <img
+                      src={doctor.payment_qr_url}
+                      alt="Doctor payment QR code"
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+                )}
+                <div className="flex-1 space-y-3 w-full">
+                  {doctor.upi_id && (
+                    <div>
+                      <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">UPI ID</div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <code className="px-2 py-1 rounded-md bg-muted text-sm font-mono break-all">
+                          {doctor.upi_id}
+                        </code>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={async () => {
+                            await navigator.clipboard.writeText(doctor.upi_id);
+                            toast.success("UPI ID copied");
+                          }}
+                        >
+                          <Copy className="w-3.5 h-3.5" /> Copy
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    Scan the QR with any UPI app (GPay, PhonePe, Paytm) to pay
+                    {doctor.consultation_fee ? ` ₹${Number(doctor.consultation_fee).toLocaleString("en-IN")}` : " the consultation fee"}.
+                    Share the payment screenshot with the doctor after booking.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
           <div className="mt-10 flex flex-wrap gap-3">
             <Link to="/auth" className="flex-1 min-w-[200px]">
               <Button variant="hero" size="lg" className="w-full rounded-full">
