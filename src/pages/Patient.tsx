@@ -361,24 +361,49 @@ const PrescriptionsTab = () => {
               <div className="text-xs uppercase tracking-wide text-muted-foreground mb-2">Medications</div>
               <div className="space-y-1.5">
                 {rx.medications.map((m: any, i: number) => (
-                  <div key={i} className="text-sm flex flex-wrap gap-x-3 p-2 bg-muted rounded-md">
-                    <span className="font-medium">{m.name}</span>
-                    {m.dosage && <span className="text-muted-foreground">{m.dosage}</span>}
-                    {m.frequency && <span className="text-muted-foreground">{m.frequency}</span>}
+                  <div key={i} className="text-sm p-2 bg-muted rounded-md">
+                    <div className="flex flex-wrap gap-x-3">
+                      <span className="font-medium">{m.name}</span>
+                      {m.dosage && <span className="text-muted-foreground">{m.dosage}</span>}
+                      {m.frequency && <span className="text-muted-foreground">{m.frequency}</span>}
+                      {m.duration && <span className="text-muted-foreground">· {m.duration}</span>}
+                    </div>
+                    {m.instructions && (
+                      <div className="text-xs text-muted-foreground mt-1">{m.instructions}</div>
+                    )}
                   </div>
                 ))}
               </div>
             </div>
           )}
           {rx.notes && (
-            <div>
+            <div className="mb-3">
               <div className="text-xs uppercase tracking-wide text-muted-foreground mb-1">Notes</div>
               <div className="text-sm">{rx.notes}</div>
             </div>
           )}
+          {rx.attachment_url && <PrescriptionAttachment path={rx.attachment_url} />}
         </Card>
       ))}
     </div>
+  );
+};
+
+const PrescriptionAttachment = ({ path }: { path: string }) => {
+  const open = async () => {
+    const { data, error } = await supabase.storage
+      .from("prescriptions")
+      .createSignedUrl(path, 60 * 5);
+    if (error || !data?.signedUrl) {
+      toast.error(error?.message ?? "Could not open file");
+      return;
+    }
+    window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+  };
+  return (
+    <Button type="button" size="sm" variant="outline" onClick={open}>
+      <FileText className="w-4 h-4" /> View attached prescription
+    </Button>
   );
 };
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { DashboardShell } from "@/components/DashboardShell";
 import { useAuth } from "@/hooks/useAuth";
@@ -9,11 +9,15 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
-import { Loader2, Video, FileText, CheckCircle2, Clock } from "lucide-react";
+import {
+  Loader2, Video, FileText, CheckCircle2, Clock, Copy, X, Upload,
+  Trash2, Plus, Paperclip, Download,
+} from "lucide-react";
 import { toast } from "sonner";
 import { generateJitsiLink } from "@/lib/jitsi";
-import { format } from "date-fns";
+import { format, isAfter, isBefore } from "date-fns";
 import { DoctorShareCard } from "@/components/DoctorShareCard";
 import { DoctorPhotoUpload } from "@/components/DoctorPhotoUpload";
 
@@ -169,12 +173,130 @@ const ProfileTab = () => {
   );
 };
 
+const StatusBadge = ({ status }: { status: string }) => {
+  if (status === "pending") return <Badge variant="secondary">Pending</Badge>;
+  if (status === "confirmed") return <Badge className="bg-primary text-primary-foreground">Confirmed</Badge>;
+  if (status === "completed") return <Badge variant="outline">Completed</Badge>;
+  if (status === "cancelled") return <Badge variant="destructive">Cancelled</Badge>;
+  return null;
+};
+
+const AppointmentCard = ({
+  a, doctorId, onChanged,
+}: { a: any; doctorId: string; onChanged: () => void }) => {
+  const [rxOpen, setRxOpen] = useState(false);
+  const [busy, setBusy] = useState<null | "confirm" | "complete" | "cancel">(null);
+
+  const confirm = async () => {
+    setBusy("confirm");
+    const link = a.meeting_link || generateJitsiLink(a.id);
+    const { error } = await supabase
+      .from("appointments")
+      .update({ status: "confirmed", meeting_link: link })
+      .eq("id", a.id);
+    setBusy(null);
+    if (error) toast.error(error.message); else { toast.success("Appointment confirmed — patient notified"); onChanged(); }
+  };
+  const complete = async () => {
+    setBusy("complete");
+    const { error } = await supabase.from("appointments").update({ status: "completed" }).eq("id", a.id);
+    setBusy(null);
+    if (error) toast.error(error.message); else { toast.success("Marked completed"); onChanged(); }
+  };
+  const cancel = async () => {
+    setBusy("cancel");
+    const { error } = await supabase.from("appointments").update({ status: "cancelled" }).eq("id", a.id);
+    setBusy(null);
+    if (error) toast.error(error.message); else { toast.success("Appointment cancelled"); onChanged(); }
+  };
+
+  const startCall = () => {
+    if (!a.meeting_link) return;
+    window.open(a.meeting_link, "_blank", "noopener,noreferrer");
+  };
+  const copyLink = async () => {
+    if (!a.meeting_link) return;
+    await navigator.clipboard.writeText(a.meeting_link);
+    toast.success("Video link copied");
+  };
+
+  return (
+    <Card className="p-5">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-1 flex-wrap">
+            <span className="font-semibold">{a.patient?.profile?.full_name ?? "Patient"}</span>
+            <StatusBadge status={a.status} />
+          </div>
+          <div className="text-sm text-muted-foreground">
+            {format(new Date(a.scheduled_at), "MMM d, yyyy 'at' h:mm a")}
+          </div>
+          {a.reason && <div className="text-sm mt-2 text-foreground/80">"{a.reason}"</div>}
+          {a.meeting_link && a.status === "confirmed" && (
+            <div className="mt-3 flex items-center gap-2 flex-wrap">
+              <Button size="sm" variant="hero" onClick={startCall}>
+                <Video className="w-4 h-4" /> Start video call
+              </Button>
+              <Button size="sm" variant="ghost" onClick={copyLink}>
+                <Copy className="w-4 h-4" /> Copy link
+              </Button>
+            </div>
+          )}
+        </div>
+        <div className="flex flex-col gap-2 sm:flex-row shrink-0">
+          {a.status === "pending" && (
+            <>
+              <Button size="sm" variant="hero" onClick={confirm} disabled={busy !== null}>
+                {busy === "confirm" ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />} Confirm
+              </Button>
+              <Button size="sm" variant="outline" onClick={cancel} disabled={busy !== null}>
+                <X className="w-4 h-4" /> Decline
+              </Button>
+            </>
+          )}
+          {a.status === "confirmed" && (
+            <>
+              <Dialog open={rxOpen} onOpenChange={setRxOpen}>
+                <DialogTrigger asChild>
+                  <Button size="sm" variant="soft"><FileText className="w-4 h-4" /> Prescribe</Button>
+                </DialogTrigger>
+                <PrescriptionDialog
+                  appointment={a}
+                  doctorId={doctorId}
+                  onDone={() => { setRxOpen(false); onChanged(); }}
+                />
+              </Dialog>
+              <Button size="sm" variant="outline" onClick={complete} disabled={busy !== null}>
+                {busy === "complete" ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />} Complete
+              </Button>
+              <Button size="sm" variant="ghost" onClick={cancel} disabled={busy !== null}>
+                <X className="w-4 h-4" /> Cancel
+              </Button>
+            </>
+          )}
+          {a.status === "completed" && (
+            <Dialog open={rxOpen} onOpenChange={setRxOpen}>
+              <DialogTrigger asChild>
+                <Button size="sm" variant="soft"><FileText className="w-4 h-4" /> Add prescription</Button>
+              </DialogTrigger>
+              <PrescriptionDialog
+                appointment={a}
+                doctorId={doctorId}
+                onDone={() => { setRxOpen(false); onChanged(); }}
+              />
+            </Dialog>
+          )}
+        </div>
+      </div>
+    </Card>
+  );
+};
+
 const AppointmentsTab = () => {
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [doctorId, setDoctorId] = useState<string | null>(null);
   const [items, setItems] = useState<any[]>([]);
-  const [rxOpen, setRxOpen] = useState<string | null>(null);
 
   const load = async () => {
     if (!user) return;
@@ -192,125 +314,264 @@ const AppointmentsTab = () => {
 
   useEffect(() => { load(); }, [user]);
 
-  const confirm = async (a: any) => {
-    const link = generateJitsiLink(a.id);
-    const { error } = await supabase.from("appointments").update({ status: "confirmed", meeting_link: link }).eq("id", a.id);
-    if (error) toast.error(error.message); else { toast.success("Appointment confirmed"); load(); }
-  };
-
-  const complete = async (a: any) => {
-    const { error } = await supabase.from("appointments").update({ status: "completed" }).eq("id", a.id);
-    if (error) toast.error(error.message); else { toast.success("Marked completed"); load(); }
-  };
+  const buckets = useMemo(() => {
+    const now = new Date();
+    const pending = items.filter((a) => a.status === "pending");
+    const upcoming = items
+      .filter((a) => a.status === "confirmed" && isAfter(new Date(a.scheduled_at), now))
+      .sort((x, y) => +new Date(x.scheduled_at) - +new Date(y.scheduled_at));
+    const past = items.filter(
+      (a) => a.status === "completed" || a.status === "cancelled" ||
+        (a.status === "confirmed" && isBefore(new Date(a.scheduled_at), now)),
+    );
+    return { pending, upcoming, past };
+  }, [items]);
 
   if (loading) return <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />;
   if (!doctorId) return <p className="text-muted-foreground">Complete your profile first.</p>;
 
+  const Empty = ({ label }: { label: string }) => (
+    <Card className="p-8 text-center text-muted-foreground">{label}</Card>
+  );
+
   return (
-    <div className="space-y-3">
-      {items.length === 0 && (
-        <Card className="p-8 text-center text-muted-foreground">No appointments yet.</Card>
-      )}
-      {items.map((a) => (
-        <Card key={a.id} className="p-5">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 mb-1">
-                <span className="font-semibold">{a.patient?.profile?.full_name ?? "Patient"}</span>
-                {a.status === "pending" && <Badge variant="secondary">Pending</Badge>}
-                {a.status === "confirmed" && <Badge className="bg-primary text-primary-foreground">Confirmed</Badge>}
-                {a.status === "completed" && <Badge variant="outline">Completed</Badge>}
-                {a.status === "cancelled" && <Badge variant="destructive">Cancelled</Badge>}
-              </div>
-              <div className="text-sm text-muted-foreground">
-                {format(new Date(a.scheduled_at), "MMM d, yyyy 'at' h:mm a")}
-              </div>
-              {a.reason && <div className="text-sm mt-2">{a.reason}</div>}
-              {a.meeting_link && (
-                <a href={a.meeting_link} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline mt-2">
-                  <Video className="w-4 h-4" /> Join video call
-                </a>
-              )}
-            </div>
-            <div className="flex flex-col gap-2 sm:flex-row">
-              {a.status === "pending" && (
-                <Button size="sm" variant="hero" onClick={() => confirm(a)}>
-                  <CheckCircle2 className="w-4 h-4" /> Confirm
-                </Button>
-              )}
-              {a.status === "confirmed" && (
-                <>
-                  <Dialog open={rxOpen === a.id} onOpenChange={(o) => setRxOpen(o ? a.id : null)}>
-                    <DialogTrigger asChild>
-                      <Button size="sm" variant="soft"><FileText className="w-4 h-4" /> Prescribe</Button>
-                    </DialogTrigger>
-                    <PrescriptionDialog appointment={a} doctorId={doctorId} onDone={() => { setRxOpen(null); load(); }} />
-                  </Dialog>
-                  <Button size="sm" variant="outline" onClick={() => complete(a)}>Complete</Button>
-                </>
-              )}
-            </div>
-          </div>
-        </Card>
-      ))}
-    </div>
+    <Tabs defaultValue="upcoming">
+      <TabsList>
+        <TabsTrigger value="pending">
+          Pending {buckets.pending.length > 0 && (
+            <Badge variant="secondary" className="ml-2 bg-accent text-accent-foreground">{buckets.pending.length}</Badge>
+          )}
+        </TabsTrigger>
+        <TabsTrigger value="upcoming">
+          Upcoming {buckets.upcoming.length > 0 && (
+            <Badge variant="secondary" className="ml-2">{buckets.upcoming.length}</Badge>
+          )}
+        </TabsTrigger>
+        <TabsTrigger value="past">Past</TabsTrigger>
+      </TabsList>
+
+      <TabsContent value="pending" className="mt-6 space-y-3">
+        {buckets.pending.length === 0
+          ? <Empty label="No pending requests." />
+          : buckets.pending.map((a) => (
+              <AppointmentCard key={a.id} a={a} doctorId={doctorId} onChanged={load} />
+            ))}
+      </TabsContent>
+
+      <TabsContent value="upcoming" className="mt-6 space-y-3">
+        {buckets.upcoming.length === 0
+          ? <Empty label="No upcoming appointments." />
+          : buckets.upcoming.map((a) => (
+              <AppointmentCard key={a.id} a={a} doctorId={doctorId} onChanged={load} />
+            ))}
+      </TabsContent>
+
+      <TabsContent value="past" className="mt-6 space-y-3">
+        {buckets.past.length === 0
+          ? <Empty label="No past appointments." />
+          : buckets.past.map((a) => (
+              <AppointmentCard key={a.id} a={a} doctorId={doctorId} onChanged={load} />
+            ))}
+      </TabsContent>
+    </Tabs>
   );
 };
 
+type Med = { name: string; dosage: string; frequency: string; duration: string; instructions: string };
+
 const PrescriptionDialog = ({ appointment, doctorId, onDone }: { appointment: any; doctorId: string; onDone: () => void }) => {
-  const [meds, setMeds] = useState([{ name: "", dosage: "", frequency: "" }]);
+  const { user } = useAuth();
+  const [meds, setMeds] = useState<Med[]>([{ name: "", dosage: "", frequency: "", duration: "", instructions: "" }]);
   const [busy, setBusy] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  const [history, setHistory] = useState<any[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(true);
+
+  useEffect(() => {
+    (async () => {
+      const { data } = await supabase
+        .from("prescriptions")
+        .select("id, issued_at, diagnosis, medications, attachment_url, notes")
+        .eq("patient_id", appointment.patient_id)
+        .order("issued_at", { ascending: false })
+        .limit(5);
+      setHistory(data ?? []);
+      setHistoryLoading(false);
+    })();
+  }, [appointment.patient_id]);
+
+  const updateMed = (i: number, key: keyof Med, val: string) => {
+    setMeds((m) => m.map((row, idx) => (idx === i ? { ...row, [key]: val } : row)));
+  };
+
+  const onFile = (f: File | null) => {
+    if (!f) { setFile(null); return; }
+    if (f.size > 10 * 1024 * 1024) { toast.error("File must be under 10 MB"); return; }
+    const ok = ["application/pdf", "image/jpeg", "image/png", "image/webp"].includes(f.type);
+    if (!ok) { toast.error("Only PDF, JPG, PNG or WebP files are allowed"); return; }
+    setFile(f);
+  };
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!user) return;
     const fd = new FormData(e.currentTarget);
     const cleanMeds = meds.filter((m) => m.name.trim());
-    if (cleanMeds.length === 0) return toast.error("Add at least one medication");
+    if (cleanMeds.length === 0 && !file) {
+      return toast.error("Add at least one medication or upload a prescription file");
+    }
+
     setBusy(true);
-    const { error } = await supabase.from("prescriptions").insert({
-      appointment_id: appointment.id,
-      patient_id: appointment.patient_id,
-      doctor_id: doctorId,
-      diagnosis: String(fd.get("diagnosis") || "").trim() || null,
-      notes: String(fd.get("notes") || "").trim() || null,
-      medications: cleanMeds,
-    });
-    setBusy(false);
-    if (error) return toast.error(error.message);
-    toast.success("Prescription issued");
-    onDone();
+    let attachment_url: string | null = null;
+    try {
+      if (file) {
+        const ext = file.name.split(".").pop()?.toLowerCase() || "bin";
+        const path = `${user.id}/${appointment.id}-${Date.now()}.${ext}`;
+        const { error: upErr } = await supabase.storage
+          .from("prescriptions")
+          .upload(path, file, { upsert: false, contentType: file.type });
+        if (upErr) throw upErr;
+        attachment_url = path;
+      }
+
+      const { error } = await supabase.from("prescriptions").insert({
+        appointment_id: appointment.id,
+        patient_id: appointment.patient_id,
+        doctor_id: doctorId,
+        diagnosis: String(fd.get("diagnosis") || "").trim() || null,
+        notes: String(fd.get("notes") || "").trim() || null,
+        medications: cleanMeds,
+        attachment_url,
+      });
+      if (error) throw error;
+      toast.success("Prescription issued — patient notified");
+      onDone();
+    } catch (e: any) {
+      toast.error(e?.message ?? "Failed to issue prescription");
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
-    <DialogContent className="max-w-2xl">
+    <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
       <DialogHeader>
         <DialogTitle>Issue digital prescription</DialogTitle>
+        <p className="text-sm text-muted-foreground">
+          For {appointment.patient?.profile?.full_name ?? "patient"} ·{" "}
+          {format(new Date(appointment.scheduled_at), "MMM d, yyyy")}
+        </p>
       </DialogHeader>
-      <form onSubmit={submit} className="space-y-4">
+
+      <form onSubmit={submit} className="space-y-5">
         <div className="space-y-2">
           <Label htmlFor="diagnosis">Diagnosis</Label>
-          <Input id="diagnosis" name="diagnosis" maxLength={300} />
+          <Input id="diagnosis" name="diagnosis" maxLength={300} placeholder="e.g. Acute pharyngitis" />
         </div>
+
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <Label>Medications</Label>
+            <Button
+              type="button" variant="ghost" size="sm"
+              onClick={() => setMeds([...meds, { name: "", dosage: "", frequency: "", duration: "", instructions: "" }])}
+            >
+              <Plus className="w-4 h-4" /> Add medication
+            </Button>
+          </div>
+          <div className="space-y-3">
+            {meds.map((m, i) => (
+              <div key={i} className="rounded-lg border bg-secondary/30 p-3 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium text-muted-foreground">Medication {i + 1}</span>
+                  {meds.length > 1 && (
+                    <Button
+                      type="button" size="icon" variant="ghost" className="h-7 w-7"
+                      onClick={() => setMeds((arr) => arr.filter((_, idx) => idx !== i))}
+                      aria-label="Remove medication"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  )}
+                </div>
+                <div className="grid sm:grid-cols-2 gap-2">
+                  <Input placeholder="Name (e.g. Amoxicillin 500 mg)" value={m.name}
+                    onChange={(e) => updateMed(i, "name", e.target.value)} maxLength={120} />
+                  <Input placeholder="Dosage (e.g. 1 tablet)" value={m.dosage}
+                    onChange={(e) => updateMed(i, "dosage", e.target.value)} maxLength={60} />
+                  <Input placeholder="Frequency (e.g. 1-0-1 after food)" value={m.frequency}
+                    onChange={(e) => updateMed(i, "frequency", e.target.value)} maxLength={80} />
+                  <Input placeholder="Duration (e.g. 5 days)" value={m.duration}
+                    onChange={(e) => updateMed(i, "duration", e.target.value)} maxLength={60} />
+                </div>
+                <Input placeholder="Instructions (optional)" value={m.instructions}
+                  onChange={(e) => updateMed(i, "instructions", e.target.value)} maxLength={200} />
+              </div>
+            ))}
+          </div>
+        </div>
+
         <div className="space-y-2">
-          <Label>Medications</Label>
-          {meds.map((m, i) => (
-            <div key={i} className="grid grid-cols-3 gap-2">
-              <Input placeholder="Name" value={m.name} onChange={(e) => { const c = [...meds]; c[i].name = e.target.value; setMeds(c); }} maxLength={100} />
-              <Input placeholder="Dosage" value={m.dosage} onChange={(e) => { const c = [...meds]; c[i].dosage = e.target.value; setMeds(c); }} maxLength={50} />
-              <Input placeholder="Frequency" value={m.frequency} onChange={(e) => { const c = [...meds]; c[i].frequency = e.target.value; setMeds(c); }} maxLength={50} />
+          <Label htmlFor="notes">Notes / advice</Label>
+          <Textarea id="notes" name="notes" rows={3} maxLength={1000}
+            placeholder="Lifestyle advice, follow-up instructions, red flags…" />
+        </div>
+
+        <div className="space-y-2">
+          <Label>Upload prescription file (optional)</Label>
+          <p className="text-xs text-muted-foreground">
+            Attach a PDF or image (max 10 MB). Useful for handwritten or signed prescriptions.
+          </p>
+          <div className="flex items-center gap-3">
+            <label className="inline-flex items-center gap-2 px-3 py-2 rounded-md border bg-background hover:bg-secondary cursor-pointer text-sm">
+              <Upload className="w-4 h-4" />
+              <span>{file ? "Change file" : "Choose file"}</span>
+              <input
+                type="file" className="hidden"
+                accept="application/pdf,image/jpeg,image/png,image/webp"
+                onChange={(e) => onFile(e.target.files?.[0] ?? null)}
+              />
+            </label>
+            {file && (
+              <div className="flex items-center gap-2 text-sm text-muted-foreground min-w-0">
+                <Paperclip className="w-4 h-4 shrink-0" />
+                <span className="truncate">{file.name}</span>
+                <Button type="button" size="icon" variant="ghost" className="h-6 w-6"
+                  onClick={() => setFile(null)} aria-label="Remove file">
+                  <X className="w-4 h-4" />
+                </Button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {!historyLoading && history.length > 0 && (
+          <div className="rounded-lg border p-3 bg-secondary/20">
+            <div className="text-xs font-medium text-muted-foreground mb-2">
+              Recent prescriptions for this patient
             </div>
-          ))}
-          <Button type="button" variant="ghost" size="sm" onClick={() => setMeds([...meds, { name: "", dosage: "", frequency: "" }])}>
-            + Add medication
-          </Button>
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="notes">Notes</Label>
-          <Textarea id="notes" name="notes" rows={3} maxLength={1000} />
-        </div>
+            <ul className="text-sm space-y-1">
+              {history.map((h) => (
+                <li key={h.id} className="flex items-center justify-between gap-2">
+                  <span className="truncate">
+                    {format(new Date(h.issued_at), "MMM d, yyyy")} —{" "}
+                    {h.diagnosis ?? `${(h.medications as any[])?.length ?? 0} medication(s)`}
+                  </span>
+                  {h.attachment_url && (
+                    <Badge variant="outline" className="shrink-0">
+                      <Paperclip className="w-3 h-3 mr-1" /> file
+                    </Badge>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         <DialogFooter>
           <Button type="submit" variant="hero" disabled={busy}>
-            {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : "Issue prescription"}
+            {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+            Issue prescription
           </Button>
         </DialogFooter>
       </form>
