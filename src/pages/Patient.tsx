@@ -342,33 +342,71 @@ const DoctorsTab = () => {
 const BookDialog = ({ doctor, onDone }: { doctor: any; onDone: () => void }) => {
   const { user } = useAuth();
   const [busy, setBusy] = useState(false);
+  const [defaults, setDefaults] = useState<{ when: string; reason: string }>({ when: "", reason: "" });
+
+  // Prefill from Quick Consult draft saved on the homepage hero
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem("ic_quick_consult");
+      if (!raw) return;
+      const draft = JSON.parse(raw) as { symptoms?: string; preferredWindow?: string; preferredAt?: string };
+      const reason = draft.symptoms ?? "";
+      let when = "";
+      if (draft.preferredAt) when = draft.preferredAt;
+      else if (draft.preferredWindow && draft.preferredWindow !== "asap") {
+        const d = new Date();
+        d.setDate(d.getDate() + 1);
+        const hour = draft.preferredWindow === "morning" ? 9
+          : draft.preferredWindow === "afternoon" ? 14
+          : draft.preferredWindow === "evening" ? 18 : 10;
+        d.setHours(hour, 0, 0, 0);
+        when = d.toISOString().slice(0, 16);
+      }
+      setDefaults({ when, reason });
+    } catch { /* ignore malformed draft */ }
+  }, []);
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!user) return;
+    if (!user) return toast.error("Please sign in to book");
     const fd = new FormData(e.currentTarget);
     const when = String(fd.get("scheduled_at") || "");
     const reason = String(fd.get("reason") || "").trim();
     if (!when) return toast.error("Pick a date & time");
+    const whenDate = new Date(when);
+    if (Number.isNaN(whenDate.getTime())) return toast.error("Invalid date & time");
+    if (whenDate.getTime() < Date.now() - 60_000) return toast.error("Pick a future time");
     setBusy(true);
+    try {
+      // Ensure a patients row exists for this user
+      let { data: pat, error: patSelErr } = await supabase
+        .from("patients").select("id").eq("user_id", user.id).maybeSingle();
+      if (patSelErr) throw patSelErr;
+      if (!pat) {
+        const { data: created, error: insErr } = await supabase
+          .from("patients").insert({ user_id: user.id }).select("id").maybeSingle();
+        if (insErr) throw insErr;
+        pat = created;
+      }
+      if (!pat?.id) throw new Error("Could not prepare your patient profile");
 
-    let { data: pat } = await supabase.from("patients").select("id").eq("user_id", user.id).maybeSingle();
-    if (!pat) {
-      const { data: created, error } = await supabase.from("patients").insert({ user_id: user.id }).select("id").maybeSingle();
-      if (error) { setBusy(false); return toast.error(error.message); }
-      pat = created;
+      const { error } = await supabase.from("appointments").insert({
+        patient_id: pat.id,
+        doctor_id: doctor.id,
+        scheduled_at: whenDate.toISOString(),
+        reason: reason || null,
+      });
+      if (error) throw error;
+
+      sessionStorage.removeItem("ic_quick_consult");
+      toast.success("Appointment requested — awaiting doctor confirmation");
+      onDone();
+    } catch (err: any) {
+      console.error("[book appointment]", err);
+      toast.error(err?.message || "Could not request appointment. Please try again.");
+    } finally {
+      setBusy(false);
     }
-
-    const { error } = await supabase.from("appointments").insert({
-      patient_id: pat!.id,
-      doctor_id: doctor.id,
-      scheduled_at: new Date(when).toISOString(),
-      reason: reason || null,
-    });
-    setBusy(false);
-    if (error) return toast.error(error.message);
-    toast.success("Appointment requested — awaiting doctor confirmation");
-    onDone();
   };
 
   return (
@@ -379,11 +417,15 @@ const BookDialog = ({ doctor, onDone }: { doctor: any; onDone: () => void }) => 
       <form onSubmit={submit} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="scheduled_at">Date & time</Label>
-          <Input id="scheduled_at" name="scheduled_at" type="datetime-local" required min={new Date().toISOString().slice(0, 16)} />
+          <Input
+            id="scheduled_at" name="scheduled_at" type="datetime-local" required
+            min={new Date().toISOString().slice(0, 16)}
+            defaultValue={defaults.when}
+          />
         </div>
         <div className="space-y-2">
           <Label htmlFor="reason">Reason for visit</Label>
-          <Textarea id="reason" name="reason" rows={3} maxLength={500} />
+          <Textarea id="reason" name="reason" rows={3} maxLength={500} defaultValue={defaults.reason} />
         </div>
         <DialogFooter>
           <Button type="submit" variant="hero" disabled={busy}>
@@ -399,21 +441,43 @@ const AppointmentsTab = () => {
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [items, setItems] = useState<any[]>([]);
+  const [patientId, setPatientId] = useState<string | null>(null);
+
+  const load = async (pid?: string) => {
+    const id = pid ?? patientId;
+    if (!id) return;
+    const { data } = await supabase
+      .from("appointments")
+      .select("*, doctor:doctors(specialty, profile:profiles!inner(full_name))")
+      .eq("patient_id", id)
+      .order("scheduled_at", { ascending: false });
+    setItems(data ?? []);
+  };
 
   useEffect(() => {
     (async () => {
       if (!user) return;
       const { data: pat } = await supabase.from("patients").select("id").eq("user_id", user.id).maybeSingle();
       if (!pat) { setLoading(false); return; }
-      const { data } = await supabase
-        .from("appointments")
-        .select("*, doctor:doctors(specialty, profile:profiles!inner(full_name))")
-        .eq("patient_id", pat.id)
-        .order("scheduled_at", { ascending: false });
-      setItems(data ?? []);
+      setPatientId(pat.id);
+      await load(pat.id);
       setLoading(false);
     })();
   }, [user]);
+
+  // Realtime: refresh on any appointment change for this patient
+  useEffect(() => {
+    if (!patientId) return;
+    const ch = supabase
+      .channel(`appts-patient-${patientId}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "appointments", filter: `patient_id=eq.${patientId}` },
+        () => load(patientId),
+      )
+      .subscribe();
+    return () => { supabase.removeChannel(ch); };
+  }, [patientId]);
 
   if (loading) return <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />;
 
