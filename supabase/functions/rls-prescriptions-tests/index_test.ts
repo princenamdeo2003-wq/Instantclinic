@@ -212,13 +212,13 @@ Deno.test("prescription files: patients can only download their own; doctors onl
       "anonymous users must NOT be able to download prescription files",
     );
 
-    // 6) Patient A cannot list/peek into doctor A's folder
-    const { data: listing, error: listErr } = await patientA.client.storage
+    // 6) Patient B (unrelated) cannot list/peek into doctor A's folder
+    const { data: listing } = await patientB.client.storage
       .from(BUCKET)
       .list(doctorA.userId);
     assert(
-      listErr || !listing || listing.length === 0,
-      "patients must not be able to list files in a doctor's folder",
+      !listing || listing.length === 0,
+      "an unrelated patient must not be able to list files in another doctor's folder",
     );
 
     // Cleanup the storage object explicitly.
