@@ -25,7 +25,7 @@ const DoctorPublic = () => {
       if (doc) {
         const { data: prof } = await supabase
           .from("profiles")
-          .select("full_name")
+          .select("full_name, phone")
           .eq("user_id", doc.user_id)
           .maybeSingle();
         const merged = { ...doc, profile: prof };
