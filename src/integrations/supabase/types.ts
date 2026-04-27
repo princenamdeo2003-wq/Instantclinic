@@ -75,12 +75,14 @@ export type Database = {
           consultation_fee: number | null
           created_at: string
           id: string
+          payment_qr_url: string | null
           photo_url: string | null
           qualifications: string
           registration_no: string
           specialty: string | null
           status: Database["public"]["Enums"]["doctor_status"]
           updated_at: string
+          upi_id: string | null
           user_id: string
         }
         Insert: {
@@ -89,12 +91,14 @@ export type Database = {
           consultation_fee?: number | null
           created_at?: string
           id?: string
+          payment_qr_url?: string | null
           photo_url?: string | null
           qualifications: string
           registration_no: string
           specialty?: string | null
           status?: Database["public"]["Enums"]["doctor_status"]
           updated_at?: string
+          upi_id?: string | null
           user_id: string
         }
         Update: {
@@ -103,12 +107,14 @@ export type Database = {
           consultation_fee?: number | null
           created_at?: string
           id?: string
+          payment_qr_url?: string | null
           photo_url?: string | null
           qualifications?: string
           registration_no?: string
           specialty?: string | null
           status?: Database["public"]["Enums"]["doctor_status"]
           updated_at?: string
+          upi_id?: string | null
           user_id?: string
         }
         Relationships: []
