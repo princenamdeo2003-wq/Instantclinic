@@ -19,12 +19,35 @@ import { toast } from "sonner";
 import { format } from "date-fns";
 import { PatientRecords } from "@/components/PatientRecords";
 
+type PatientForm = {
+  date_of_birth: string;
+  gender: string;
+  blood_group: string;
+  height_cm: string;
+  weight_kg: string;
+  address: string;
+  allergies: string;
+  chronic_conditions: string;
+  current_medications: string;
+  medical_history: string;
+  emergency_contact_name: string;
+  emergency_contact_phone: string;
+};
+
+const EMPTY_PATIENT: PatientForm = {
+  date_of_birth: "", gender: "", blood_group: "",
+  height_cm: "", weight_kg: "",
+  address: "", allergies: "", chronic_conditions: "", current_medications: "",
+  medical_history: "", emergency_contact_name: "", emergency_contact_phone: "",
+};
+
 const ProfileTab = () => {
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [profile, setProfile] = useState({ full_name: "", phone: "" });
-  const [patient, setPatient] = useState({ date_of_birth: "", gender: "", address: "", medical_history: "" });
+  const [patientId, setPatientId] = useState<string | null>(null);
+  const [patient, setPatient] = useState<PatientForm>(EMPTY_PATIENT);
 
   useEffect(() => {
     if (!user) return;
@@ -34,68 +57,74 @@ const ProfileTab = () => {
         supabase.from("patients").select("*").eq("user_id", user.id).maybeSingle(),
       ]);
       if (p) setProfile({ full_name: p.full_name ?? "", phone: p.phone ?? "" });
-      if (pat) setPatient({
-        date_of_birth: pat.date_of_birth ?? "",
-        gender: pat.gender ?? "",
-        address: pat.address ?? "",
-        medical_history: pat.medical_history ?? "",
-      });
+      if (pat) {
+        setPatientId(pat.id);
+        setPatient({
+          date_of_birth: pat.date_of_birth ?? "",
+          gender: pat.gender ?? "",
+          blood_group: (pat as any).blood_group ?? "",
+          height_cm: (pat as any).height_cm != null ? String((pat as any).height_cm) : "",
+          weight_kg: (pat as any).weight_kg != null ? String((pat as any).weight_kg) : "",
+          address: pat.address ?? "",
+          allergies: (pat as any).allergies ?? "",
+          chronic_conditions: (pat as any).chronic_conditions ?? "",
+          current_medications: (pat as any).current_medications ?? "",
+          medical_history: pat.medical_history ?? "",
+          emergency_contact_name: (pat as any).emergency_contact_name ?? "",
+          emergency_contact_phone: (pat as any).emergency_contact_phone ?? "",
+        });
+      }
       setLoading(false);
     })();
   }, [user]);
 
+  const setField = <K extends keyof PatientForm>(k: K, v: string) =>
+    setPatient((prev) => ({ ...prev, [k]: v }));
+
   const save = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!user) return;
-    setSaving(true);
     const fd = new FormData(e.currentTarget);
-
     const fullName = String(fd.get("full_name") || "").trim();
-    if (!fullName) {
-      setSaving(false);
-      return toast.error("Please enter your full name");
-    }
+    if (!fullName) return toast.error("Please enter your full name");
 
-    // 1) Update the profile (created automatically on signup)
+    setSaving(true);
+
     const { error: profErr } = await supabase.from("profiles").update({
       full_name: fullName,
       phone: String(fd.get("phone") || "").trim() || null,
     }).eq("user_id", user.id);
-    if (profErr) {
-      setSaving(false);
-      return toast.error(profErr.message);
-    }
+    if (profErr) { setSaving(false); return toast.error(profErr.message); }
 
-    // 2) Insert or update patient row (no unique constraint on user_id, so handle manually)
-    const patPayload = {
-      date_of_birth: String(fd.get("date_of_birth") || "") || null,
-      gender: String(fd.get("gender") || "").trim() || null,
-      address: String(fd.get("address") || "").trim() || null,
-      medical_history: String(fd.get("medical_history") || "").trim() || null,
+    const numOrNull = (s: string) => {
+      const t = s.trim(); if (!t) return null;
+      const n = Number(t); return Number.isFinite(n) ? n : null;
     };
 
-    const { data: existing, error: selErr } = await supabase
-      .from("patients")
-      .select("id")
-      .eq("user_id", user.id)
-      .maybeSingle();
-    if (selErr) {
-      setSaving(false);
-      return toast.error(selErr.message);
-    }
+    const patPayload: any = {
+      date_of_birth: patient.date_of_birth || null,
+      gender: patient.gender || null,
+      blood_group: patient.blood_group || null,
+      height_cm: numOrNull(patient.height_cm),
+      weight_kg: numOrNull(patient.weight_kg),
+      address: patient.address.trim() || null,
+      allergies: patient.allergies.trim() || null,
+      chronic_conditions: patient.chronic_conditions.trim() || null,
+      current_medications: patient.current_medications.trim() || null,
+      medical_history: patient.medical_history.trim() || null,
+      emergency_contact_name: patient.emergency_contact_name.trim() || null,
+      emergency_contact_phone: patient.emergency_contact_phone.trim() || null,
+    };
 
     let patErr: any = null;
-    if (existing) {
-      const { error } = await supabase
-        .from("patients")
-        .update(patPayload)
-        .eq("id", existing.id);
+    if (patientId) {
+      const { error } = await supabase.from("patients").update(patPayload).eq("id", patientId);
       patErr = error;
     } else {
-      const { error } = await supabase
-        .from("patients")
-        .insert({ user_id: user.id, ...patPayload });
+      const { data: created, error } = await supabase
+        .from("patients").insert({ user_id: user.id, ...patPayload }).select("id").maybeSingle();
       patErr = error;
+      if (created?.id) setPatientId(created.id);
     }
 
     setSaving(false);
@@ -106,42 +135,146 @@ const ProfileTab = () => {
   if (loading) return <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />;
 
   return (
-    <Card className="p-6 lg:p-8 max-w-3xl">
-      <form onSubmit={save} className="space-y-5">
-        <div className="grid sm:grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <Label htmlFor="full_name">Full name</Label>
-            <Input id="full_name" name="full_name" defaultValue={profile.full_name} required maxLength={100} />
+    <Card className="p-6 lg:p-8 max-w-4xl">
+      <form onSubmit={save} className="space-y-8">
+        <section className="space-y-4">
+          <div className="flex items-center gap-2">
+            <User className="w-4 h-4 text-primary" />
+            <h2 className="font-semibold">Personal details</h2>
+          </div>
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="full_name">Full name *</Label>
+              <Input id="full_name" name="full_name" defaultValue={profile.full_name} required maxLength={100} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="phone">Phone</Label>
+              <Input id="phone" name="phone" defaultValue={profile.phone} maxLength={30} placeholder="+91…" />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="date_of_birth">Date of birth</Label>
+              <Input id="date_of_birth" type="date"
+                value={patient.date_of_birth} onChange={(e) => setField("date_of_birth", e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="gender">Gender</Label>
+              <Select value={patient.gender || undefined} onValueChange={(v) => setField("gender", v)}>
+                <SelectTrigger id="gender"><SelectValue placeholder="Select" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="male">Male</SelectItem>
+                  <SelectItem value="female">Female</SelectItem>
+                  <SelectItem value="other">Other</SelectItem>
+                  <SelectItem value="prefer_not">Prefer not to say</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2 sm:col-span-2">
+              <Label htmlFor="address">Address</Label>
+              <Textarea id="address" rows={2} maxLength={500}
+                value={patient.address} onChange={(e) => setField("address", e.target.value)} />
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-4">
+          <div className="flex items-center gap-2">
+            <Stethoscope className="w-4 h-4 text-primary" />
+            <h2 className="font-semibold">Health profile</h2>
+          </div>
+          <div className="grid sm:grid-cols-3 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="blood_group">Blood group</Label>
+              <Select value={patient.blood_group || undefined} onValueChange={(v) => setField("blood_group", v)}>
+                <SelectTrigger id="blood_group"><SelectValue placeholder="Select" /></SelectTrigger>
+                <SelectContent>
+                  {["A+","A-","B+","B-","AB+","AB-","O+","O-","unknown"].map((g) => (
+                    <SelectItem key={g} value={g}>{g === "unknown" ? "Don’t know" : g}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="height_cm">Height (cm)</Label>
+              <Input id="height_cm" type="number" min="0" step="0.1"
+                value={patient.height_cm} onChange={(e) => setField("height_cm", e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="weight_kg">Weight (kg)</Label>
+              <Input id="weight_kg" type="number" min="0" step="0.1"
+                value={patient.weight_kg} onChange={(e) => setField("weight_kg", e.target.value)} />
+            </div>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="phone">Phone</Label>
-            <Input id="phone" name="phone" defaultValue={profile.phone} maxLength={30} />
-          </div>
-        </div>
-        <div className="grid sm:grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <Label htmlFor="date_of_birth">Date of birth</Label>
-            <Input id="date_of_birth" name="date_of_birth" type="date" defaultValue={patient.date_of_birth} />
+            <Label htmlFor="allergies">Allergies</Label>
+            <Textarea id="allergies" rows={2} maxLength={1000}
+              placeholder="e.g. Penicillin, peanuts"
+              value={patient.allergies} onChange={(e) => setField("allergies", e.target.value)} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="gender">Gender</Label>
-            <Input id="gender" name="gender" defaultValue={patient.gender} maxLength={30} />
+            <Label htmlFor="chronic_conditions">Chronic conditions</Label>
+            <Textarea id="chronic_conditions" rows={2} maxLength={1000}
+              placeholder="e.g. Diabetes Type 2, Hypertension"
+              value={patient.chronic_conditions} onChange={(e) => setField("chronic_conditions", e.target.value)} />
           </div>
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="address">Address</Label>
-          <Textarea id="address" name="address" rows={2} defaultValue={patient.address} maxLength={500} />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="medical_history">Medical history</Label>
-          <Textarea id="medical_history" name="medical_history" rows={4} defaultValue={patient.medical_history} maxLength={2000} placeholder="Allergies, conditions, medications..." />
-        </div>
+          <div className="space-y-2">
+            <Label htmlFor="current_medications">Current medications</Label>
+            <Textarea id="current_medications" rows={2} maxLength={1000}
+              placeholder="Name, dosage and frequency for each"
+              value={patient.current_medications} onChange={(e) => setField("current_medications", e.target.value)} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="medical_history">Past medical history</Label>
+            <Textarea id="medical_history" rows={4} maxLength={2000}
+              placeholder="Surgeries, hospitalisations, family history…"
+              value={patient.medical_history} onChange={(e) => setField("medical_history", e.target.value)} />
+          </div>
+        </section>
+
+        <section className="space-y-4">
+          <div className="flex items-center gap-2">
+            <FolderHeart className="w-4 h-4 text-primary" />
+            <h2 className="font-semibold">Emergency contact</h2>
+          </div>
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="emergency_contact_name">Name</Label>
+              <Input id="emergency_contact_name" maxLength={100}
+                value={patient.emergency_contact_name}
+                onChange={(e) => setField("emergency_contact_name", e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="emergency_contact_phone">Phone</Label>
+              <Input id="emergency_contact_phone" maxLength={30} placeholder="+91…"
+                value={patient.emergency_contact_phone}
+                onChange={(e) => setField("emergency_contact_phone", e.target.value)} />
+            </div>
+          </div>
+        </section>
+
         <Button type="submit" variant="hero" size="lg" disabled={saving}>
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Save profile"}
         </Button>
       </form>
     </Card>
   );
+};
+
+const RecordsTab = () => {
+  const { user } = useAuth();
+  const [patientId, setPatientId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!user) return;
+    (async () => {
+      const { data } = await supabase.from("patients").select("id").eq("user_id", user.id).maybeSingle();
+      setPatientId(data?.id ?? null);
+      setLoading(false);
+    })();
+  }, [user]);
+
+  if (loading) return <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />;
+  return <PatientRecords patientId={patientId} />;
 };
 
 const DoctorsTab = () => {
