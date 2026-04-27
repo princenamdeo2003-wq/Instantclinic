@@ -20,12 +20,15 @@ import { generateJitsiLink } from "@/lib/jitsi";
 import { format, isAfter, isBefore } from "date-fns";
 import { DoctorShareCard } from "@/components/DoctorShareCard";
 import { DoctorPhotoUpload } from "@/components/DoctorPhotoUpload";
+import { PaymentQRUpload } from "@/components/PaymentQRUpload";
 
 type DoctorRow = {
   id: string; user_id: string; registration_no: string; qualifications: string;
   specialty: string | null; address: string | null; bio: string | null;
   consultation_fee: number | null; status: "pending" | "approved" | "suspended";
   photo_url: string | null;
+  upi_id: string | null;
+  payment_qr_url: string | null;
 };
 
 const ProfileTab = () => {
@@ -59,7 +62,11 @@ const ProfileTab = () => {
       address: String(fd.get("address") || "").trim() || null,
       bio: String(fd.get("bio") || "").trim() || null,
       consultation_fee: Number(fd.get("consultation_fee") || 0),
+      upi_id: String(fd.get("upi_id") || "").trim() || null,
     };
+    if (payload.upi_id && !/^[\w.\-]{2,256}@[a-zA-Z]{2,64}$/.test(payload.upi_id)) {
+      return toast.error("Enter a valid UPI ID like name@bank");
+    }
     if (!payload.registration_no || !payload.qualifications) {
       return toast.error("Registration number and qualifications are required");
     }
@@ -130,9 +137,30 @@ const ProfileTab = () => {
               <Label htmlFor="bio">Short bio</Label>
               <Textarea id="bio" name="bio" defaultValue={doctor?.bio ?? ""} rows={3} maxLength={1000} />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="consultation_fee">Consultation fee (₹)</Label>
-              <Input id="consultation_fee" name="consultation_fee" type="number" min="0" step="0.01" defaultValue={doctor?.consultation_fee ?? 0} />
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="consultation_fee">Consultation fee (₹)</Label>
+                <Input id="consultation_fee" name="consultation_fee" type="number" min="0" step="0.01" defaultValue={doctor?.consultation_fee ?? 0} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="upi_id">UPI ID</Label>
+                <Input id="upi_id" name="upi_id" defaultValue={doctor?.upi_id ?? ""} placeholder="yourname@okhdfcbank" maxLength={120} />
+              </div>
+            </div>
+
+            <div className="rounded-2xl border bg-muted/30 p-4 space-y-3">
+              <div>
+                <h3 className="font-semibold text-sm">Payment QR code</h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Patients will see your UPI ID and QR code to pay your consultation fee.
+                </p>
+              </div>
+              <PaymentQRUpload
+                userId={user!.id}
+                doctorId={doctor?.id ?? null}
+                qrUrl={doctor?.payment_qr_url ?? null}
+                onChange={(url) => setDoctor((d) => (d ? { ...d, payment_qr_url: url } : d))}
+              />
             </div>
             <Button type="submit" variant="hero" size="lg" disabled={saving}>
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Save profile"}
