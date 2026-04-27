@@ -1,10 +1,18 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { MapPin, Stethoscope, ArrowRight } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { MapPin, Stethoscope, ArrowRight, Search, X } from "lucide-react";
 
 type DoctorRow = {
   id: string;
@@ -19,6 +27,8 @@ type DoctorRow = {
 const FeaturedDoctors = () => {
   const [doctors, setDoctors] = useState<(DoctorRow & { full_name?: string })[]>([]);
   const [loading, setLoading] = useState(true);
+  const [specialty, setSpecialty] = useState<string>("all");
+  const [location, setLocation] = useState<string>("");
 
   useEffect(() => {
     (async () => {
@@ -27,7 +37,7 @@ const FeaturedDoctors = () => {
         .select("id, user_id, specialty, address, photo_url, consultation_fee, qualifications")
         .eq("status", "approved")
         .order("created_at", { ascending: false })
-        .limit(6);
+        .limit(60);
       const list = docs ?? [];
       const userIds = Array.from(new Set(list.map((d) => d.user_id)));
       let nameMap: Record<string, string> = {};
@@ -43,12 +53,30 @@ const FeaturedDoctors = () => {
     })();
   }, []);
 
+  const specialties = useMemo(() => {
+    const set = new Set<string>();
+    doctors.forEach((d) => { if (d.specialty) set.add(d.specialty.trim()); });
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [doctors]);
+
+  const filtered = useMemo(() => {
+    const loc = location.trim().toLowerCase();
+    return doctors.filter((d) => {
+      const matchesSpec = specialty === "all" || (d.specialty?.trim() === specialty);
+      const matchesLoc = !loc || (d.address ?? "").toLowerCase().includes(loc);
+      return matchesSpec && matchesLoc;
+    });
+  }, [doctors, specialty, location]);
+
+  const visible = filtered.slice(0, 6);
+  const hasFilters = specialty !== "all" || location.trim().length > 0;
+
   if (!loading && doctors.length === 0) return null;
 
   return (
     <section className="py-20 md:py-28 bg-secondary/30">
       <div className="container">
-        <div className="max-w-2xl mb-10">
+        <div className="max-w-2xl mb-8">
           <div className="text-sm font-medium text-primary uppercase tracking-wider mb-3">Our network</div>
           <h2 className="font-display text-3xl md:text-5xl font-semibold tracking-tight">
             Meet our verified doctors
@@ -58,55 +86,93 @@ const FeaturedDoctors = () => {
           </p>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {(loading ? Array.from({ length: 3 }) : doctors).map((d: any, i) => (
-            <Card key={d?.id ?? i} className="p-6 hover:shadow-lg transition-shadow">
-              {loading ? (
-                <div className="animate-pulse space-y-3">
-                  <div className="w-16 h-16 rounded-full bg-muted" />
-                  <div className="h-4 bg-muted rounded w-2/3" />
-                  <div className="h-3 bg-muted rounded w-1/2" />
-                </div>
-              ) : (
-                <>
-                  <div className="flex items-start gap-4">
-                    <Avatar className="w-16 h-16 border-2 border-background shadow">
-                      <AvatarImage src={d.photo_url ?? undefined} alt={d.full_name ?? "Doctor"} />
-                      <AvatarFallback className="bg-gradient-hero text-primary-foreground">
-                        <Stethoscope className="w-6 h-6" />
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="min-w-0 flex-1">
-                      <div className="font-semibold truncate">Dr. {d.full_name ?? "Verified doctor"}</div>
-                      {d.specialty && (
-                        <div className="text-sm text-primary font-medium truncate">{d.specialty}</div>
-                      )}
-                      <div className="text-xs text-muted-foreground truncate">{d.qualifications}</div>
-                    </div>
-                  </div>
-                  {d.address && (
-                    <div className="mt-4 text-sm text-muted-foreground flex items-start gap-2">
-                      <MapPin className="w-4 h-4 mt-0.5 shrink-0" />
-                      <span className="line-clamp-2">{d.address}</span>
-                    </div>
-                  )}
-                  <div className="mt-5 flex items-center justify-between">
-                    <div className="text-sm">
-                      {d.consultation_fee && d.consultation_fee > 0 ? (
-                        <><span className="text-muted-foreground">Fee </span><span className="font-semibold">₹{Number(d.consultation_fee).toLocaleString("en-IN")}</span></>
-                      ) : (
-                        <span className="text-muted-foreground">Consultation</span>
-                      )}
-                    </div>
-                    <Button asChild size="sm" variant="outline">
-                      <Link to={`/d/${d.id}`}>View <ArrowRight className="w-4 h-4" /></Link>
-                    </Button>
-                  </div>
-                </>
-              )}
-            </Card>
-          ))}
+        {/* Search & filter */}
+        <div className="mb-8 grid gap-3 md:grid-cols-[1fr_240px_auto] bg-background rounded-xl border p-3 shadow-soft">
+          <div className="relative">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+              placeholder="Search by location, city or area"
+              className="pl-9"
+              aria-label="Search doctors by location"
+            />
+          </div>
+          <Select value={specialty} onValueChange={setSpecialty}>
+            <SelectTrigger aria-label="Filter by specialty">
+              <SelectValue placeholder="All specialties" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All specialties</SelectItem>
+              {specialties.map((s) => (
+                <SelectItem key={s} value={s}>{s}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Button
+            variant="ghost"
+            onClick={() => { setSpecialty("all"); setLocation(""); }}
+            disabled={!hasFilters}
+          >
+            <X className="w-4 h-4" /> Clear
+          </Button>
         </div>
+
+        {!loading && filtered.length === 0 ? (
+          <div className="text-center py-12 text-muted-foreground">
+            No doctors match your filters. Try a different specialty or location.
+          </div>
+        ) : (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {(loading ? Array.from({ length: 3 }) : visible).map((d: any, i) => (
+              <Card key={d?.id ?? i} className="p-6 hover:shadow-lg transition-shadow">
+                {loading ? (
+                  <div className="animate-pulse space-y-3">
+                    <div className="w-16 h-16 rounded-full bg-muted" />
+                    <div className="h-4 bg-muted rounded w-2/3" />
+                    <div className="h-3 bg-muted rounded w-1/2" />
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex items-start gap-4">
+                      <Avatar className="w-16 h-16 border-2 border-background shadow">
+                        <AvatarImage src={d.photo_url ?? undefined} alt={d.full_name ?? "Doctor"} />
+                        <AvatarFallback className="bg-gradient-hero text-primary-foreground">
+                          <Stethoscope className="w-6 h-6" />
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="min-w-0 flex-1">
+                        <div className="font-semibold truncate">Dr. {d.full_name ?? "Verified doctor"}</div>
+                        {d.specialty && (
+                          <div className="text-sm text-primary font-medium truncate">{d.specialty}</div>
+                        )}
+                        <div className="text-xs text-muted-foreground truncate">{d.qualifications}</div>
+                      </div>
+                    </div>
+                    {d.address && (
+                      <div className="mt-4 text-sm text-muted-foreground flex items-start gap-2">
+                        <MapPin className="w-4 h-4 mt-0.5 shrink-0" />
+                        <span className="line-clamp-2">{d.address}</span>
+                      </div>
+                    )}
+                    <div className="mt-5 flex items-center justify-between">
+                      <div className="text-sm">
+                        {d.consultation_fee && d.consultation_fee > 0 ? (
+                          <><span className="text-muted-foreground">Fee </span><span className="font-semibold">₹{Number(d.consultation_fee).toLocaleString("en-IN")}</span></>
+                        ) : (
+                          <span className="text-muted-foreground">Consultation</span>
+                        )}
+                      </div>
+                      <Button asChild size="sm" variant="outline">
+                        <Link to={`/d/${d.id}`}>View <ArrowRight className="w-4 h-4" /></Link>
+                      </Button>
+                    </div>
+                  </>
+                )}
+              </Card>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
