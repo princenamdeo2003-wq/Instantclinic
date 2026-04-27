@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import {
   Loader2, Upload, FileText, Pill, FlaskConical, File as FileIcon,
-  Eye, Trash2, Plus, Image as ImageIcon, Paperclip,
+  Eye, Trash2, Plus, Image as ImageIcon, Paperclip, Download, ExternalLink,
 } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
@@ -60,6 +60,8 @@ export const PatientRecords = ({ patientId }: { patientId: string | null }) => {
   const [docs, setDocs] = useState<Doc[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploadOpen, setUploadOpen] = useState(false);
+  const [viewer, setViewer] = useState<{ doc: Doc; url: string } | null>(null);
+  const [viewerLoading, setViewerLoading] = useState<string | null>(null);
 
   const load = async () => {
     if (!patientId) { setLoading(false); return; }
@@ -77,14 +79,30 @@ export const PatientRecords = ({ patientId }: { patientId: string | null }) => {
   useEffect(() => { load(); }, [patientId]);
 
   const handleView = async (d: Doc) => {
+    setViewerLoading(d.id);
     const { data, error } = await supabase.storage
       .from("patient-documents")
-      .createSignedUrl(d.file_path, 60 * 5);
+      .createSignedUrl(d.file_path, 60 * 10);
+    setViewerLoading(null);
     if (error || !data?.signedUrl) {
       toast.error(error?.message ?? "Could not open file");
       return;
     }
-    window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+    setViewer({ doc: d, url: data.signedUrl });
+  };
+
+  const handleDownload = async (d: Doc) => {
+    const { data, error } = await supabase.storage
+      .from("patient-documents")
+      .download(d.file_path);
+    if (error || !data) { toast.error(error?.message ?? "Download failed"); return; }
+    const ext = d.file_path.split(".").pop() || "bin";
+    const fileName = `${(d.label || d.kind).replace(/[^a-z0-9-_]+/gi, "_")}.${ext}`;
+    const url = URL.createObjectURL(data);
+    const a = document.createElement("a");
+    a.href = url; a.download = fileName;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const handleDelete = async (d: Doc) => {
@@ -156,8 +174,11 @@ export const PatientRecords = ({ patientId }: { patientId: string | null }) => {
                     Added {format(new Date(d.created_at), "MMM d, yyyy")}
                   </div>
                   <div className="flex items-center gap-2 mt-3">
-                    <Button size="sm" variant="outline" onClick={() => handleView(d)}>
-                      <Eye className="w-4 h-4" /> View
+                    <Button size="sm" variant="outline" onClick={() => handleView(d)} disabled={viewerLoading === d.id}>
+                      {viewerLoading === d.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Eye className="w-4 h-4" />} View
+                    </Button>
+                    <Button size="sm" variant="ghost" onClick={() => handleDownload(d)}>
+                      <Download className="w-4 h-4" />
                     </Button>
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
@@ -225,6 +246,49 @@ export const PatientRecords = ({ patientId }: { patientId: string | null }) => {
         <TabsContent value="medicine_photo" className="mt-5">{renderList("medicine_photo")}</TabsContent>
         <TabsContent value="other" className="mt-5">{renderList("other")}</TabsContent>
       </Tabs>
+
+      <Dialog open={!!viewer} onOpenChange={(o) => !o && setViewer(null)}>
+        <DialogContent className="max-w-3xl">
+          <DialogHeader>
+            <DialogTitle className="truncate pr-6">
+              {viewer?.doc.label || (viewer && KIND_META[viewer.doc.kind].label)}
+            </DialogTitle>
+          </DialogHeader>
+          {viewer && (
+            <div className="space-y-3">
+              <div className="rounded-lg overflow-hidden bg-secondary/40 border">
+                {viewer.doc.mime_type?.startsWith("image/") ? (
+                  <img
+                    src={viewer.url}
+                    alt={viewer.doc.label || "Medical record"}
+                    className="w-full max-h-[70vh] object-contain bg-background"
+                  />
+                ) : viewer.doc.mime_type === "application/pdf" ? (
+                  <iframe
+                    src={viewer.url}
+                    title="PDF preview"
+                    className="w-full h-[70vh] bg-background"
+                  />
+                ) : (
+                  <div className="p-8 text-center text-sm text-muted-foreground">
+                    Preview not available for this file type. Use download below.
+                  </div>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-2 justify-end">
+                <Button variant="outline" size="sm" asChild>
+                  <a href={viewer.url} target="_blank" rel="noopener noreferrer">
+                    <ExternalLink className="w-4 h-4" /> Open in new tab
+                  </a>
+                </Button>
+                <Button variant="hero" size="sm" onClick={() => handleDownload(viewer.doc)}>
+                  <Download className="w-4 h-4" /> Download
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
