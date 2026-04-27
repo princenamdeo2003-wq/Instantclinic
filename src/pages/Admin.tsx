@@ -4,43 +4,75 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { Loader2, CheckCircle2, Pause, Play, Trash2, MapPin, Stethoscope } from "lucide-react";
+import { Loader2, CheckCircle2, Pause, Play, Trash2, MapPin, Stethoscope, Shield, UserPlus, ShieldOff } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import { useAuth } from "@/hooks/useAuth";
+
+type AdminRow = {
+  user_id: string;
+  full_name: string | null;
+  email: string | null;
+  created_at: string;
+};
 
 const Admin = () => {
+  const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [doctors, setDoctors] = useState<any[]>([]);
-  const [stats, setStats] = useState({ pending: 0, approved: 0, suspended: 0, patients: 0, appointments: 0 });
+  const [admins, setAdmins] = useState<AdminRow[]>([]);
+  const [adminEmail, setAdminEmail] = useState("");
+  const [promoting, setPromoting] = useState(false);
+  const [stats, setStats] = useState({ pending: 0, approved: 0, suspended: 0, patients: 0, appointments: 0, admins: 0 });
 
   const load = async () => {
     setLoading(true);
-    const [{ data: docs, error: docErr }, { count: pCount }, { count: aCount }] = await Promise.all([
+    const [{ data: docs, error: docErr }, { count: pCount }, { count: aCount }, { data: roleRows, error: roleErr }] = await Promise.all([
       supabase.from("doctors").select("*").order("created_at", { ascending: false }),
       supabase.from("patients").select("*", { count: "exact", head: true }),
       supabase.from("appointments").select("*", { count: "exact", head: true }),
+      supabase.from("user_roles").select("user_id, created_at").eq("role", "admin").order("created_at", { ascending: true }),
     ]);
     if (docErr) toast.error(docErr.message);
+    if (roleErr) toast.error(roleErr.message);
+
     const docsList = docs ?? [];
-    const userIds = Array.from(new Set(docsList.map((d) => d.user_id)));
+    const adminRoleRows = roleRows ?? [];
+    const allUserIds = Array.from(new Set([
+      ...docsList.map((d) => d.user_id),
+      ...adminRoleRows.map((r) => r.user_id),
+    ]));
+
     let profilesMap: Record<string, any> = {};
-    if (userIds.length) {
+    if (allUserIds.length) {
       const { data: profs } = await supabase
         .from("profiles")
         .select("user_id, full_name, email, phone")
-        .in("user_id", userIds);
+        .in("user_id", allUserIds);
       (profs ?? []).forEach((p) => { profilesMap[p.user_id] = p; });
     }
+
     const list = docsList.map((d) => ({ ...d, profile: profilesMap[d.user_id] }));
     setDoctors(list);
+
+    const adminList: AdminRow[] = adminRoleRows.map((r) => ({
+      user_id: r.user_id,
+      full_name: profilesMap[r.user_id]?.full_name ?? null,
+      email: profilesMap[r.user_id]?.email ?? null,
+      created_at: r.created_at,
+    }));
+    setAdmins(adminList);
+
     setStats({
       pending: list.filter((d) => d.status === "pending").length,
       approved: list.filter((d) => d.status === "approved").length,
       suspended: list.filter((d) => d.status === "suspended").length,
       patients: pCount ?? 0,
       appointments: aCount ?? 0,
+      admins: adminList.length,
     });
     setLoading(false);
   };
@@ -55,6 +87,51 @@ const Admin = () => {
   const deleteDoctor = async (d: any) => {
     const { error } = await supabase.from("doctors").delete().eq("id", d.id);
     if (error) toast.error(error.message); else { toast.success("Doctor removed"); load(); }
+  };
+
+  const promoteToAdmin = async () => {
+    const email = adminEmail.trim().toLowerCase();
+    if (!email) { toast.error("Enter an email address"); return; }
+    setPromoting(true);
+    try {
+      const { data: prof, error: pErr } = await supabase
+        .from("profiles")
+        .select("user_id, full_name, email")
+        .ilike("email", email)
+        .maybeSingle();
+      if (pErr) throw pErr;
+      if (!prof) {
+        toast.error("No registered user found with that email. Ask them to sign up first.");
+        return;
+      }
+      if (admins.some((a) => a.user_id === prof.user_id)) {
+        toast.info("That user is already an admin.");
+        return;
+      }
+      const { error: insErr } = await supabase
+        .from("user_roles")
+        .insert({ user_id: prof.user_id, role: "admin" });
+      if (insErr) throw insErr;
+      toast.success(`${prof.full_name ?? prof.email} is now an admin`);
+      setAdminEmail("");
+      load();
+    } catch (e: any) {
+      toast.error(e?.message ?? "Failed to promote user");
+    } finally {
+      setPromoting(false);
+    }
+  };
+
+  const revokeAdmin = async (a: AdminRow) => {
+    if (a.user_id === user?.id) { toast.error("You cannot remove your own admin role."); return; }
+    if (admins.length <= 1) { toast.error("At least one admin must remain."); return; }
+    const { error } = await supabase
+      .from("user_roles")
+      .delete()
+      .eq("user_id", a.user_id)
+      .eq("role", "admin");
+    if (error) toast.error(error.message);
+    else { toast.success("Admin access revoked"); load(); }
   };
 
   const renderList = (status: "pending" | "approved" | "suspended") => {
@@ -128,19 +205,100 @@ const Admin = () => {
     );
   };
 
-  const nav = [{ to: "/admin", label: "Doctors" }];
+  const renderAdmins = () => (
+    <div className="space-y-6">
+      <Card className="p-5">
+        <div className="flex items-center gap-2 mb-2">
+          <UserPlus className="w-4 h-4 text-primary" />
+          <h3 className="font-semibold">Add a new admin</h3>
+        </div>
+        <p className="text-sm text-muted-foreground mb-4">
+          Enter the email of an existing registered user to grant them full admin access.
+        </p>
+        <div className="flex flex-col sm:flex-row gap-2">
+          <Input
+            type="email"
+            placeholder="user@example.com"
+            value={adminEmail}
+            onChange={(e) => setAdminEmail(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") promoteToAdmin(); }}
+            disabled={promoting}
+          />
+          <Button onClick={promoteToAdmin} disabled={promoting || !adminEmail.trim()}>
+            {promoting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Shield className="w-4 h-4" />}
+            Make admin
+          </Button>
+        </div>
+      </Card>
+
+      <div>
+        <h3 className="font-semibold mb-3">Current admins ({admins.length})</h3>
+        {admins.length === 0 ? (
+          <Card className="p-8 text-center text-muted-foreground">No admins yet.</Card>
+        ) : (
+          <div className="space-y-3">
+            {admins.map((a) => {
+              const isSelf = a.user_id === user?.id;
+              const isLast = admins.length <= 1;
+              return (
+                <Card key={a.user_id} className="p-4 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-xl bg-gradient-hero text-primary-foreground grid place-items-center shrink-0">
+                      <Shield className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="font-medium flex items-center gap-2 flex-wrap">
+                        <span className="truncate">{a.full_name ?? a.email ?? "Unknown user"}</span>
+                        {isSelf && <Badge variant="secondary">You</Badge>}
+                      </div>
+                      <div className="text-xs text-muted-foreground truncate">{a.email}</div>
+                      <div className="text-[11px] text-muted-foreground">
+                        Admin since {format(new Date(a.created_at), "MMM d, yyyy")}
+                      </div>
+                    </div>
+                  </div>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button size="sm" variant="outline" disabled={isSelf || isLast}>
+                        <ShieldOff className="w-4 h-4" /> Revoke
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Revoke admin access?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          {a.full_name ?? a.email} will lose access to the admin console. Their account stays active.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={() => revokeAdmin(a)}>Revoke</AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                </Card>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
+  const nav = [{ to: "/admin", label: "Admin" }];
 
   return (
     <DashboardShell nav={nav} title="Admin console">
       {loading ? <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /> : (
         <>
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-8">
+          <div className="grid grid-cols-2 md:grid-cols-6 gap-3 mb-8">
             {[
               { l: "Pending", v: stats.pending, hl: stats.pending > 0 },
               { l: "Approved", v: stats.approved, hl: false },
               { l: "Suspended", v: stats.suspended, hl: false },
               { l: "Patients", v: stats.patients, hl: false },
               { l: "Appointments", v: stats.appointments, hl: false },
+              { l: "Admins", v: stats.admins, hl: false },
             ].map((s) => (
               <Card key={s.l} className={`p-5 ${s.hl ? "ring-2 ring-accent" : ""}`}>
                 <div className="text-xs text-muted-foreground">{s.l}</div>
@@ -156,10 +314,14 @@ const Admin = () => {
               </TabsTrigger>
               <TabsTrigger value="approved">Approved</TabsTrigger>
               <TabsTrigger value="suspended">Suspended</TabsTrigger>
+              <TabsTrigger value="admins">
+                Admins <Badge variant="secondary" className="ml-2">{stats.admins}</Badge>
+              </TabsTrigger>
             </TabsList>
             <TabsContent value="pending" className="mt-6">{renderList("pending")}</TabsContent>
             <TabsContent value="approved" className="mt-6">{renderList("approved")}</TabsContent>
             <TabsContent value="suspended" className="mt-6">{renderList("suspended")}</TabsContent>
+            <TabsContent value="admins" className="mt-6">{renderAdmins()}</TabsContent>
           </Tabs>
         </>
       )}
