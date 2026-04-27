@@ -174,8 +174,11 @@ export const PatientRecords = ({ patientId }: { patientId: string | null }) => {
                     Added {format(new Date(d.created_at), "MMM d, yyyy")}
                   </div>
                   <div className="flex items-center gap-2 mt-3">
-                    <Button size="sm" variant="outline" onClick={() => handleView(d)}>
-                      <Eye className="w-4 h-4" /> View
+                    <Button size="sm" variant="outline" onClick={() => handleView(d)} disabled={viewerLoading === d.id}>
+                      {viewerLoading === d.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Eye className="w-4 h-4" />} View
+                    </Button>
+                    <Button size="sm" variant="ghost" onClick={() => handleDownload(d)}>
+                      <Download className="w-4 h-4" />
                     </Button>
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
