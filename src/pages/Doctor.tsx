@@ -20,12 +20,15 @@ import { generateJitsiLink } from "@/lib/jitsi";
 import { format, isAfter, isBefore } from "date-fns";
 import { DoctorShareCard } from "@/components/DoctorShareCard";
 import { DoctorPhotoUpload } from "@/components/DoctorPhotoUpload";
+import { PaymentQRUpload } from "@/components/PaymentQRUpload";
 
 type DoctorRow = {
   id: string; user_id: string; registration_no: string; qualifications: string;
   specialty: string | null; address: string | null; bio: string | null;
   consultation_fee: number | null; status: "pending" | "approved" | "suspended";
   photo_url: string | null;
+  upi_id: string | null;
+  payment_qr_url: string | null;
 };
 
 const ProfileTab = () => {
