@@ -8,17 +8,32 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Stethoscope, Loader2 } from "lucide-react";
+import {
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
+import { Stethoscope, Loader2, Smartphone, Mail, KeyRound, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 
 const emailSchema = z.string().trim().email("Enter a valid email").max(255);
 const passwordSchema = z.string().min(6, "Min 6 characters").max(72);
 const nameSchema = z.string().trim().min(2, "Enter your name").max(100);
+// E.164-ish: optional +, 7–15 digits
+const phoneSchema = z.string().trim().regex(/^\+?[0-9]{7,15}$/, "Enter a valid mobile number");
+const otpSchema = z.string().trim().regex(/^[0-9]{6}$/, "Enter the 6-digit code");
 
 const Auth = () => {
   const navigate = useNavigate();
   const { user, roles, loading } = useAuth();
   const [busy, setBusy] = useState(false);
+
+  // OTP state
+  const [otpStep, setOtpStep] = useState<"request" | "verify">("request");
+  const [otpEmail, setOtpEmail] = useState("");
+  const [otpPhone, setOtpPhone] = useState("");
+
+  // Forgot password
+  const [forgotOpen, setForgotOpen] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState("");
 
   useEffect(() => {
     document.title = "Sign in — Instant Clinic";
@@ -54,24 +69,31 @@ const Auth = () => {
     const name = String(fd.get("name") || "");
     const email = String(fd.get("email") || "");
     const password = String(fd.get("password") || "");
+    const phone = String(fd.get("phone") || "").trim();
     const nv = nameSchema.safeParse(name);
     const ev = emailSchema.safeParse(email);
     const pv = passwordSchema.safeParse(password);
     if (!nv.success) return toast.error(nv.error.issues[0].message);
     if (!ev.success) return toast.error(ev.error.issues[0].message);
     if (!pv.success) return toast.error(pv.error.issues[0].message);
+    let phoneClean: string | undefined;
+    if (phone) {
+      const ph = phoneSchema.safeParse(phone);
+      if (!ph.success) return toast.error(ph.error.issues[0].message);
+      phoneClean = ph.data;
+    }
     setBusy(true);
     const { error } = await supabase.auth.signUp({
       email: ev.data,
       password: pv.data,
       options: {
-        data: { full_name: nv.data },
+        data: { full_name: nv.data, ...(phoneClean ? { phone: phoneClean } : {}) },
         emailRedirectTo: window.location.origin,
       },
     });
     setBusy(false);
     if (error) return toast.error(error.message);
-    toast.success("Account created!");
+    toast.success("Account created! Check your email to verify.");
   };
 
   const handleGoogle = async () => {
@@ -81,6 +103,89 @@ const Auth = () => {
       setBusy(false);
       toast.error(result.error.message ?? "Google sign-in failed");
     }
+  };
+
+  // ---- OTP (email) login ----
+  const handleRequestOtp = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    const email = String(fd.get("otp-email") || "");
+    const phone = String(fd.get("otp-phone") || "").trim();
+    const ev = emailSchema.safeParse(email);
+    if (!ev.success) return toast.error(ev.error.issues[0].message);
+    if (phone) {
+      const ph = phoneSchema.safeParse(phone);
+      if (!ph.success) return toast.error(ph.error.issues[0].message);
+      setOtpPhone(ph.data);
+    } else {
+      setOtpPhone("");
+    }
+    setBusy(true);
+    const { error } = await supabase.auth.signInWithOtp({
+      email: ev.data,
+      options: {
+        emailRedirectTo: window.location.origin,
+        shouldCreateUser: true,
+        data: phone ? { phone } : undefined,
+      },
+    });
+    setBusy(false);
+    if (error) return toast.error(error.message);
+    setOtpEmail(ev.data);
+    setOtpStep("verify");
+    toast.success("Code sent to your email.");
+  };
+
+  const handleVerifyOtp = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    const code = String(fd.get("otp-code") || "");
+    const ov = otpSchema.safeParse(code);
+    if (!ov.success) return toast.error(ov.error.issues[0].message);
+    setBusy(true);
+    const { error } = await supabase.auth.verifyOtp({
+      email: otpEmail,
+      token: ov.data,
+      type: "email",
+    });
+    setBusy(false);
+    if (error) return toast.error(error.message);
+    toast.success("Signed in!");
+    // Best-effort: persist phone on profile after first sign-in via OTP.
+    if (otpPhone) {
+      const { data: { user: u } } = await supabase.auth.getUser();
+      if (u) {
+        await supabase.from("profiles").update({ phone: otpPhone }).eq("user_id", u.id);
+      }
+    }
+  };
+
+  const handleResendOtp = async () => {
+    if (!otpEmail) return;
+    setBusy(true);
+    const { error } = await supabase.auth.signInWithOtp({
+      email: otpEmail,
+      options: { emailRedirectTo: window.location.origin, shouldCreateUser: true },
+    });
+    setBusy(false);
+    if (error) return toast.error(error.message);
+    toast.success("New code sent.");
+  };
+
+  // ---- Forgot password ----
+  const handleForgotPassword = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const ev = emailSchema.safeParse(forgotEmail);
+    if (!ev.success) return toast.error(ev.error.issues[0].message);
+    setBusy(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(ev.data, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    setBusy(false);
+    if (error) return toast.error(error.message);
+    toast.success("If that email exists, a reset link is on its way.");
+    setForgotOpen(false);
+    setForgotEmail("");
   };
 
   return (
@@ -100,7 +205,7 @@ const Auth = () => {
             Care that meets you <em className="italic">where you are</em>.
           </h2>
           <p className="mt-5 text-primary-foreground/75 max-w-md">
-            Sign in to manage your appointments, prescriptions and consultations — all in one place.
+            Sign in with email, password, or a one-time code — all in one place.
           </p>
         </div>
       </div>
@@ -119,11 +224,13 @@ const Auth = () => {
           <p className="text-muted-foreground mb-8">Sign in or create an account to continue.</p>
 
           <Tabs defaultValue="signin">
-            <TabsList className="grid grid-cols-2 w-full mb-6">
+            <TabsList className="grid grid-cols-3 w-full mb-6">
               <TabsTrigger value="signin">Sign in</TabsTrigger>
+              <TabsTrigger value="otp">Mobile/OTP</TabsTrigger>
               <TabsTrigger value="signup">Sign up</TabsTrigger>
             </TabsList>
 
+            {/* Password sign-in */}
             <TabsContent value="signin">
               <form onSubmit={handleSignIn} className="space-y-4">
                 <div className="space-y-2">
@@ -131,7 +238,16 @@ const Auth = () => {
                   <Input id="si-email" name="email" type="email" required placeholder="you@example.com" />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="si-password">Password</Label>
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="si-password">Password</Label>
+                    <button
+                      type="button"
+                      onClick={() => setForgotOpen(true)}
+                      className="text-xs text-primary hover:underline inline-flex items-center gap-1"
+                    >
+                      <KeyRound className="w-3 h-3" /> Forgot password?
+                    </button>
+                  </div>
                   <Input id="si-password" name="password" type="password" required minLength={6} />
                 </div>
                 <Button type="submit" variant="hero" size="lg" className="w-full" disabled={busy}>
@@ -140,6 +256,91 @@ const Auth = () => {
               </form>
             </TabsContent>
 
+            {/* OTP sign-in */}
+            <TabsContent value="otp">
+              {otpStep === "request" ? (
+                <form onSubmit={handleRequestOtp} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="otp-phone" className="flex items-center gap-2">
+                      <Smartphone className="w-4 h-4" /> Mobile number
+                    </Label>
+                    <Input
+                      id="otp-phone"
+                      name="otp-phone"
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
+                      placeholder="+91 98xxxxxxxx"
+                      maxLength={16}
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      We'll save this on your profile so doctors can contact you.
+                    </p>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="otp-email" className="flex items-center gap-2">
+                      <Mail className="w-4 h-4" /> Email for the one-time code
+                    </Label>
+                    <Input
+                      id="otp-email"
+                      name="otp-email"
+                      type="email"
+                      required
+                      placeholder="you@example.com"
+                      autoComplete="email"
+                    />
+                  </div>
+                  <Button type="submit" variant="hero" size="lg" className="w-full" disabled={busy}>
+                    {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : "Send 6-digit code"}
+                  </Button>
+                  <p className="text-[11px] text-center text-muted-foreground">
+                    No password needed — we'll email you a secure code.
+                  </p>
+                </form>
+              ) : (
+                <form onSubmit={handleVerifyOtp} className="space-y-4">
+                  <button
+                    type="button"
+                    onClick={() => { setOtpStep("request"); }}
+                    className="text-xs text-muted-foreground inline-flex items-center gap-1 hover:text-foreground"
+                  >
+                    <ArrowLeft className="w-3 h-3" /> Use a different email
+                  </button>
+                  <div className="space-y-2">
+                    <Label htmlFor="otp-code">Enter the 6-digit code</Label>
+                    <Input
+                      id="otp-code"
+                      name="otp-code"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      pattern="[0-9]{6}"
+                      maxLength={6}
+                      required
+                      placeholder="••••••"
+                      className="text-center tracking-[0.5em] text-lg"
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      Sent to <span className="font-medium text-foreground">{otpEmail}</span>
+                    </p>
+                  </div>
+                  <Button type="submit" variant="hero" size="lg" className="w-full" disabled={busy}>
+                    {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : "Verify & sign in"}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="w-full"
+                    onClick={handleResendOtp}
+                    disabled={busy}
+                  >
+                    Resend code
+                  </Button>
+                </form>
+              )}
+            </TabsContent>
+
+            {/* Sign up */}
             <TabsContent value="signup">
               <form onSubmit={handleSignUp} className="space-y-4">
                 <div className="space-y-2">
@@ -149,6 +350,17 @@ const Auth = () => {
                 <div className="space-y-2">
                   <Label htmlFor="su-email">Email</Label>
                   <Input id="su-email" name="email" type="email" required />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="su-phone">Mobile (optional)</Label>
+                  <Input
+                    id="su-phone"
+                    name="phone"
+                    type="tel"
+                    inputMode="tel"
+                    placeholder="+91 98xxxxxxxx"
+                    maxLength={16}
+                  />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="su-password">Password</Label>
@@ -175,6 +387,39 @@ const Auth = () => {
           </p>
         </div>
       </div>
+
+      {/* Forgot password dialog */}
+      <Dialog open={forgotOpen} onOpenChange={setForgotOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Reset your password</DialogTitle>
+            <DialogDescription>
+              Enter the email on your account and we'll send you a secure link to choose a new password.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleForgotPassword} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="fp-email">Email</Label>
+              <Input
+                id="fp-email"
+                type="email"
+                required
+                value={forgotEmail}
+                onChange={(e) => setForgotEmail(e.target.value)}
+                placeholder="you@example.com"
+              />
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="ghost" onClick={() => setForgotOpen(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" variant="hero" disabled={busy}>
+                {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : "Send reset link"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
