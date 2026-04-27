@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import {
   Loader2, Upload, FileText, Pill, FlaskConical, File as FileIcon,
-  Eye, Trash2, Plus, Image as ImageIcon, Paperclip,
+  Eye, Trash2, Plus, Image as ImageIcon, Paperclip, Download, ExternalLink,
 } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
