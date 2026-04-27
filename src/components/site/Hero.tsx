@@ -31,7 +31,12 @@ const Hero = () => {
           <div className="mt-9 flex flex-wrap gap-3">
             <a href="/auth?role=patient">
               <Button variant="hero" size="lg">
-                Sign up as patient <ArrowRight className="w-4 h-4" />
+                <Video className="w-4 h-4" /> Consult now <ArrowRight className="w-4 h-4" />
+              </Button>
+            </a>
+            <a href="/auth?role=patient">
+              <Button variant="soft" size="lg">
+                Sign up as patient
               </Button>
             </a>
             <a href="/auth?role=doctor">
@@ -41,7 +46,7 @@ const Hero = () => {
             </a>
             <a href="#how">
               <Button variant="soft" size="lg">
-                <Video className="w-4 h-4" /> How it works
+                How it works
               </Button>
             </a>
           </div>
