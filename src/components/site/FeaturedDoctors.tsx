@@ -59,14 +59,20 @@ const FeaturedDoctors = () => {
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [doctors]);
 
+  const queryTokens = useMemo(() => tokenizeLocation(location), [location]);
+
   const filtered = useMemo(() => {
-    const loc = location.trim().toLowerCase();
     return doctors.filter((d) => {
       const matchesSpec = specialty === "all" || (d.specialty?.trim() === specialty);
-      const matchesLoc = !loc || (d.address ?? "").toLowerCase().includes(loc);
-      return matchesSpec && matchesLoc;
+      if (!matchesSpec) return false;
+      if (queryTokens.length === 0) return true;
+      const haystack = new Set(tokenizeLocation(d.address ?? ""));
+      // every token in the query must match some token (or substring) in the address
+      return queryTokens.every((t) =>
+        haystack.has(t) || Array.from(haystack).some((h) => h.includes(t) || t.includes(h))
+      );
     });
-  }, [doctors, specialty, location]);
+  }, [doctors, specialty, queryTokens]);
 
   const visible = filtered.slice(0, 6);
   const hasFilters = specialty !== "all" || location.trim().length > 0;
