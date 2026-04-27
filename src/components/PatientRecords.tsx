@@ -452,6 +452,32 @@ const UploadDialog = ({
           </Button>
         </DialogFooter>
       </form>
+
+      <AlertDialog open={!!retryPrompt} onOpenChange={(o) => !o && setRetryPrompt(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>PDF couldn't be verified</AlertDialogTitle>
+            <AlertDialogDescription className="space-y-2">
+              <span className="block">{retryPrompt?.reason}</span>
+              <span className="block font-medium text-foreground">To fix this on iPhone or iPad:</span>
+              <span className="block">1. Open the <strong>Files</strong> app and tap the PDF once so it fully downloads from iCloud.</span>
+              <span className="block">2. Tap the <strong>Share</strong> icon and choose this browser again.</span>
+              <span className="block">3. Re-select the file below and tap Save.</span>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Close</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                setRetryPrompt(null);
+                setTimeout(() => inputRef.current?.click(), 50);
+              }}
+            >
+              Re-select PDF
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </DialogContent>
   );
 };
