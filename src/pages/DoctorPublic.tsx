@@ -5,7 +5,8 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Loader2, Stethoscope, MapPin, IndianRupee, ArrowRight } from "lucide-react";
+import { Loader2, Stethoscope, MapPin, IndianRupee, ArrowRight, QrCode, Copy } from "lucide-react";
+import { toast } from "sonner";
 
 const DoctorPublic = () => {
   const { id } = useParams();
