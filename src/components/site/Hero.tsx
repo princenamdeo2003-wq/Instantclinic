@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Video, Shield, Clock } from "lucide-react";
 import heroDoctor from "@/assets/hero-doctor.jpg";
+import QuickConsultDialog from "@/components/site/QuickConsultDialog";
 
 const Hero = () => {
   return (
@@ -29,11 +30,13 @@ const Hero = () => {
           </p>
 
           <div className="mt-9 flex flex-wrap gap-3 items-center">
-            <a href="/auth?role=patient" aria-label="Consult a doctor now">
-              <Button variant="hero" size="xl" className="animate-pulse-ring shadow-elevated">
-                <Video className="w-5 h-5" /> Consult now <ArrowRight className="w-5 h-5" />
-              </Button>
-            </a>
+            <QuickConsultDialog
+              trigger={
+                <Button variant="hero" size="xl" className="animate-pulse-ring shadow-elevated" aria-label="Start a quick consult">
+                  <Video className="w-5 h-5" /> Consult now <ArrowRight className="w-5 h-5" />
+                </Button>
+              }
+            />
             <a href="/auth?role=patient">
               <Button variant="soft" size="lg">
                 Sign up as patient
