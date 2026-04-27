@@ -23,11 +23,36 @@ export const getExt = (file: File): string =>
  * does not provide one (common on iOS, in-app webviews, and some Android camera apps).
  */
 export const resolveMime = (file: File): string => {
+  const ext = getExt(file);
+  // Always force application/pdf for .pdf files. iOS share sheets and
+  // some in-app browsers hand off PDFs with type "" or "application/octet-stream",
+  // which Supabase storage will then serve with the wrong content type and
+  // break in-app preview/download.
+  if (ext === "pdf") return "application/pdf";
   const t = (file.type || "").toLowerCase();
   if (t && t !== "application/octet-stream") return t;
-  const ext = getExt(file);
   return EXT_TO_MIME[ext] || "application/octet-stream";
 };
+
+/**
+ * Verify a file looks like a real PDF by reading the first 5 bytes ("%PDF-").
+ * iOS share sheets occasionally hand off zero-byte placeholders or HTML
+ * error pages from cloud providers when the original file isn't downloaded yet.
+ */
+export const isLikelyPdf = async (file: File): Promise<boolean> => {
+  if (file.size < 5) return false;
+  try {
+    const head = await file.slice(0, 5).arrayBuffer();
+    const bytes = new Uint8Array(head);
+    // %PDF-
+    return bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46 && bytes[4] === 0x2d;
+  } catch {
+    return false;
+  }
+};
+
+/** Minimum sane PDF size — anything smaller is almost certainly a stub. */
+export const MIN_PDF_BYTES = 100;
 
 /**
  * Validate a file by checking its resolved MIME OR its extension against the

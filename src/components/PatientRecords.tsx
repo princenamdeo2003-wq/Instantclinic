@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
-import { resolveMime, getExt, isAllowed, friendlyUploadError } from "@/lib/uploads";
+import { resolveMime, getExt, isAllowed, friendlyUploadError, isLikelyPdf, MIN_PDF_BYTES } from "@/lib/uploads";
 
 type Kind = "old_prescription" | "lab_report" | "medicine_photo" | "other";
 type Doc = {
@@ -324,10 +324,29 @@ const UploadDialog = ({
     try {
       const ext = getExt(file) || "bin";
       const mime = resolveMime(file);
+      const isPdf = ext === "pdf" || mime === "application/pdf";
+
+      // Extra safety for PDFs handed off from iOS share sheets, Files.app, or
+      // cloud providers (iCloud Drive, Google Drive). These can arrive as
+      // tiny placeholders or with the wrong MIME and silently corrupt the upload.
+      if (isPdf) {
+        if (file.size < MIN_PDF_BYTES) {
+          throw new Error("This PDF looks empty or wasn't fully downloaded from the cloud. Open it once in Files, then try again.");
+        }
+        const ok = await isLikelyPdf(file);
+        if (!ok) {
+          throw new Error("This file isn't a valid PDF. Please re-export or re-share it and try again.");
+        }
+      }
+
+      // Force application/pdf for PDFs regardless of what the browser reported,
+      // so Supabase serves it with the right Content-Type for in-app preview.
+      const contentType = isPdf ? "application/pdf" : mime;
+
       const path = `${userId}/${kind}/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
       const { error: upErr } = await supabase.storage
         .from("patient-documents")
-        .upload(path, file, { contentType: mime, upsert: false, cacheControl: "3600" });
+        .upload(path, file, { contentType, upsert: false, cacheControl: "3600" });
       if (upErr) throw upErr;
 
       const { error } = await supabase.from("patient_documents").insert({
@@ -336,7 +355,7 @@ const UploadDialog = ({
         label: label.trim() || null,
         notes: notes.trim() || null,
         file_path: path,
-        mime_type: mime,
+        mime_type: contentType,
         size_bytes: file.size,
       });
       if (error) throw error;
