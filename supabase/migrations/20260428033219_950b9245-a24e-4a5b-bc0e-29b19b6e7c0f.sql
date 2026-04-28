@@ -1,0 +1,1 @@
+revoke all on function public.book_patient_appointment(uuid, timestamptz, text) from authenticated;
