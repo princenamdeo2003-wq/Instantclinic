@@ -439,6 +439,15 @@ const BookDialog = ({ doctor, onDone }: { doctor: any; onDone: () => void }) => 
           <Label htmlFor="reason">Reason for visit</Label>
           <Textarea id="reason" name="reason" rows={3} maxLength={500} defaultValue={defaults.reason} />
         </div>
+        {errorInfo && (
+          <div className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-xs text-destructive space-y-1">
+            <div className="font-semibold">Booking failed at: {errorInfo.stage}</div>
+            <div><span className="font-medium">Message:</span> {errorInfo.message}</div>
+            {errorInfo.code && <div><span className="font-medium">Code:</span> {errorInfo.code}</div>}
+            {errorInfo.details && <div><span className="font-medium">Details:</span> {errorInfo.details}</div>}
+            {errorInfo.hint && <div><span className="font-medium">Hint:</span> {errorInfo.hint}</div>}
+          </div>
+        )}
         <DialogFooter>
           <Button type="submit" variant="hero" disabled={busy}>
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : "Request appointment"}
