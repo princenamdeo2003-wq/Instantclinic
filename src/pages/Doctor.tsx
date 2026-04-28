@@ -21,6 +21,7 @@ import { format, isAfter, isBefore } from "date-fns";
 import { DoctorShareCard } from "@/components/DoctorShareCard";
 import { DoctorPhotoUpload } from "@/components/DoctorPhotoUpload";
 import { PaymentQRUpload } from "@/components/PaymentQRUpload";
+import { DoctorAvailability } from "@/components/DoctorAvailability";
 
 type DoctorRow = {
   id: string; user_id: string; registration_no: string; qualifications: string;
@@ -29,6 +30,33 @@ type DoctorRow = {
   photo_url: string | null;
   upi_id: string | null;
   payment_qr_url: string | null;
+  slot_minutes: number | null;
+};
+
+const AvailabilityTab = () => {
+  const { user } = useAuth();
+  const [loading, setLoading] = useState(true);
+  const [doctor, setDoctor] = useState<{ id: string; slot_minutes: number } | null>(null);
+
+  useEffect(() => {
+    if (!user) return;
+    (async () => {
+      const { data } = await supabase.from("doctors").select("id, slot_minutes").eq("user_id", user.id).maybeSingle();
+      if (data) setDoctor({ id: data.id, slot_minutes: data.slot_minutes ?? 30 });
+      setLoading(false);
+    })();
+  }, [user]);
+
+  if (loading) return <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />;
+  if (!doctor) return <Card className="p-8 text-muted-foreground">Complete your profile first.</Card>;
+
+  return (
+    <DoctorAvailability
+      doctorId={doctor.id}
+      slotMinutes={doctor.slot_minutes}
+      onSlotChanged={(m) => setDoctor((d) => (d ? { ...d, slot_minutes: m } : d))}
+    />
+  );
 };
 
 const ProfileTab = () => {
@@ -624,12 +652,14 @@ const PrescriptionDialog = ({ appointment, doctorId, onDone }: { appointment: an
 const Doctor = () => {
   const nav = [
     { to: "/doctor", label: "Appointments" },
+    { to: "/doctor/availability", label: "Availability" },
     { to: "/doctor/profile", label: "Profile" },
   ];
   return (
     <DashboardShell nav={nav} title="Doctor dashboard">
       <Routes>
         <Route index element={<AppointmentsTab />} />
+        <Route path="availability" element={<AvailabilityTab />} />
         <Route path="profile" element={<ProfileTab />} />
         <Route path="*" element={<Navigate to="/doctor" replace />} />
       </Routes>

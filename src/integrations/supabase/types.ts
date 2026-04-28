@@ -68,6 +68,72 @@ export type Database = {
           },
         ]
       }
+      doctor_date_overrides: {
+        Row: {
+          created_at: string
+          doctor_id: string
+          end_time: string | null
+          id: string
+          kind: string
+          note: string | null
+          override_date: string
+          start_time: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          doctor_id: string
+          end_time?: string | null
+          id?: string
+          kind: string
+          note?: string | null
+          override_date: string
+          start_time?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          doctor_id?: string
+          end_time?: string | null
+          id?: string
+          kind?: string
+          note?: string | null
+          override_date?: string
+          start_time?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      doctor_weekly_hours: {
+        Row: {
+          created_at: string
+          day_of_week: number
+          doctor_id: string
+          end_time: string
+          id: string
+          start_time: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          day_of_week: number
+          doctor_id: string
+          end_time: string
+          id?: string
+          start_time: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          day_of_week?: number
+          doctor_id?: string
+          end_time?: string
+          id?: string
+          start_time?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       doctors: {
         Row: {
           address: string | null
@@ -79,6 +145,7 @@ export type Database = {
           photo_url: string | null
           qualifications: string
           registration_no: string
+          slot_minutes: number
           specialty: string | null
           status: Database["public"]["Enums"]["doctor_status"]
           updated_at: string
@@ -95,6 +162,7 @@ export type Database = {
           photo_url?: string | null
           qualifications: string
           registration_no: string
+          slot_minutes?: number
           specialty?: string | null
           status?: Database["public"]["Enums"]["doctor_status"]
           updated_at?: string
@@ -111,6 +179,7 @@ export type Database = {
           photo_url?: string | null
           qualifications?: string
           registration_no?: string
+          slot_minutes?: number
           specialty?: string | null
           status?: Database["public"]["Enums"]["doctor_status"]
           updated_at?: string
