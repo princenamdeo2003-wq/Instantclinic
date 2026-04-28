@@ -370,10 +370,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      book_patient_appointment: {
-        Args: { _doctor_id: string; _reason?: string; _scheduled_at: string }
-        Returns: Json
-      }
       doctor_treats_patient: {
         Args: { _doctor_user: string; _patient_id: string }
         Returns: boolean

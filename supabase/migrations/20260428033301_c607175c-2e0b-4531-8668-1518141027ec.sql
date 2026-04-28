@@ -1,0 +1,1 @@
+drop function if exists public.book_patient_appointment(uuid, timestamptz, text);
