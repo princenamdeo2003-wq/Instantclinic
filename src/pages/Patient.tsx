@@ -343,6 +343,7 @@ const BookDialog = ({ doctor, onDone }: { doctor: any; onDone: () => void }) => 
   const { user } = useAuth();
   const [busy, setBusy] = useState(false);
   const [defaults, setDefaults] = useState<{ when: string; reason: string }>({ when: "", reason: "" });
+  const [errorInfo, setErrorInfo] = useState<{ stage: string; message: string; code?: string; details?: string; hint?: string } | null>(null);
 
   // Prefill from Quick Consult draft saved on the homepage hero
   useEffect(() => {
@@ -368,6 +369,7 @@ const BookDialog = ({ doctor, onDone }: { doctor: any; onDone: () => void }) => 
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setErrorInfo(null);
     if (!user) return toast.error("Please sign in to book");
     const fd = new FormData(e.currentTarget);
     const when = String(fd.get("scheduled_at") || "");
@@ -377,12 +379,14 @@ const BookDialog = ({ doctor, onDone }: { doctor: any; onDone: () => void }) => 
     if (Number.isNaN(whenDate.getTime())) return toast.error("Invalid date & time");
     if (whenDate.getTime() < Date.now() - 60_000) return toast.error("Pick a future time");
     setBusy(true);
+    let stage = "lookup patient";
     try {
       // Ensure a patients row exists for this user
       let { data: pat, error: patSelErr } = await supabase
         .from("patients").select("id").eq("user_id", user.id).maybeSingle();
       if (patSelErr) throw patSelErr;
       if (!pat) {
+        stage = "create patient profile";
         const { data: created, error: insErr } = await supabase
           .from("patients").insert({ user_id: user.id }).select("id").maybeSingle();
         if (insErr) throw insErr;
@@ -390,6 +394,7 @@ const BookDialog = ({ doctor, onDone }: { doctor: any; onDone: () => void }) => 
       }
       if (!pat?.id) throw new Error("Could not prepare your patient profile");
 
+      stage = "insert appointment";
       const { error } = await supabase.from("appointments").insert({
         patient_id: pat.id,
         doctor_id: doctor.id,
@@ -402,7 +407,14 @@ const BookDialog = ({ doctor, onDone }: { doctor: any; onDone: () => void }) => 
       toast.success("Appointment requested — awaiting doctor confirmation");
       onDone();
     } catch (err: any) {
-      console.error("[book appointment]", err);
+      console.error("[book appointment]", { stage, err });
+      setErrorInfo({
+        stage,
+        message: err?.message || String(err) || "Unknown error",
+        code: err?.code,
+        details: err?.details,
+        hint: err?.hint,
+      });
       toast.error(err?.message || "Could not request appointment. Please try again.");
     } finally {
       setBusy(false);
@@ -427,6 +439,15 @@ const BookDialog = ({ doctor, onDone }: { doctor: any; onDone: () => void }) => 
           <Label htmlFor="reason">Reason for visit</Label>
           <Textarea id="reason" name="reason" rows={3} maxLength={500} defaultValue={defaults.reason} />
         </div>
+        {errorInfo && (
+          <div className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-xs text-destructive space-y-1">
+            <div className="font-semibold">Booking failed at: {errorInfo.stage}</div>
+            <div><span className="font-medium">Message:</span> {errorInfo.message}</div>
+            {errorInfo.code && <div><span className="font-medium">Code:</span> {errorInfo.code}</div>}
+            {errorInfo.details && <div><span className="font-medium">Details:</span> {errorInfo.details}</div>}
+            {errorInfo.hint && <div><span className="font-medium">Hint:</span> {errorInfo.hint}</div>}
+          </div>
+        )}
         <DialogFooter>
           <Button type="submit" variant="hero" disabled={busy}>
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : "Request appointment"}
