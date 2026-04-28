@@ -343,6 +343,7 @@ const BookDialog = ({ doctor, onDone }: { doctor: any; onDone: () => void }) => 
   const { user } = useAuth();
   const [busy, setBusy] = useState(false);
   const [defaults, setDefaults] = useState<{ when: string; reason: string }>({ when: "", reason: "" });
+  const [errorInfo, setErrorInfo] = useState<{ stage: string; message: string; code?: string; details?: string; hint?: string } | null>(null);
 
   // Prefill from Quick Consult draft saved on the homepage hero
   useEffect(() => {
