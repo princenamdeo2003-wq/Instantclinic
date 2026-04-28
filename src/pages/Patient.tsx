@@ -394,6 +394,24 @@ const BookDialog = ({ doctor, onDone }: { doctor: any; onDone: () => void }) => 
       }
       if (!pat?.id) throw new Error("Could not prepare your patient profile");
 
+      // Pre-check: ensure the doctor doesn't already have an appointment within ±30 min of the chosen time
+      stage = "check slot availability";
+      const SLOT_MIN = 30;
+      const windowStart = new Date(whenDate.getTime() - SLOT_MIN * 60_000).toISOString();
+      const windowEnd = new Date(whenDate.getTime() + SLOT_MIN * 60_000).toISOString();
+      const { data: clashes, error: clashErr } = await supabase
+        .from("appointments")
+        .select("id, scheduled_at, status")
+        .eq("doctor_id", doctor.id)
+        .in("status", ["pending", "confirmed"])
+        .gte("scheduled_at", windowStart)
+        .lte("scheduled_at", windowEnd);
+      if (clashErr) throw clashErr;
+      if (clashes && clashes.length > 0) {
+        const taken = new Date(clashes[0].scheduled_at).toLocaleString();
+        throw new Error(`That slot isn't available — the doctor already has an appointment at ${taken}. Please pick a time at least ${SLOT_MIN} minutes away.`);
+      }
+
       stage = "insert appointment";
       const { error } = await supabase.from("appointments").insert({
         patient_id: pat.id,
