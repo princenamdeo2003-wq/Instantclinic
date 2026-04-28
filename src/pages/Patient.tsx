@@ -342,213 +342,161 @@ const DoctorsTab = () => {
 const BookDialog = ({ doctor, onDone }: { doctor: any; onDone: () => void }) => {
   const { user } = useAuth();
   const [busy, setBusy] = useState(false);
-  const [scheduledAt, setScheduledAt] = useState("");
+  const [date, setDate] = useState<string>(() => new Date().toISOString().slice(0, 10));
+  const [selectedSlot, setSelectedSlot] = useState<string>("");
   const [reason, setReason] = useState("");
   const [errorInfo, setErrorInfo] = useState<{ stage: string; message: string; code?: string; details?: string; hint?: string } | null>(null);
-  const [availability, setAvailability] = useState<{
-    status: "idle" | "checking" | "available" | "unavailable" | "error";
-    message?: string;
-    conflictAt?: string;
-  }>({ status: "idle", message: "Choose a time to check availability." });
+  const [slotsLoading, setSlotsLoading] = useState(false);
+  const [slots, setSlots] = useState<{ time: string; available: boolean; past: boolean }[]>([]);
 
-  // Prefill from Quick Consult draft saved on the homepage hero
+  // Prefill from Quick Consult draft
   useEffect(() => {
     try {
       const raw = sessionStorage.getItem("ic_quick_consult");
       if (!raw) return;
-      const draft = JSON.parse(raw) as { symptoms?: string; preferredWindow?: string; preferredAt?: string };
-      const reason = draft.symptoms ?? "";
-      let when = "";
-      if (draft.preferredAt) when = draft.preferredAt;
-      else if (draft.preferredWindow && draft.preferredWindow !== "asap") {
-        const d = new Date();
-        d.setDate(d.getDate() + 1);
-        const hour = draft.preferredWindow === "morning" ? 9
-          : draft.preferredWindow === "afternoon" ? 14
-          : draft.preferredWindow === "evening" ? 18 : 10;
-        d.setHours(hour, 0, 0, 0);
-        when = d.toISOString().slice(0, 16);
+      const draft = JSON.parse(raw) as { symptoms?: string; preferredAt?: string };
+      if (draft.symptoms) setReason(draft.symptoms);
+      if (draft.preferredAt) {
+        const d = new Date(draft.preferredAt);
+        if (!Number.isNaN(d.getTime())) setDate(d.toISOString().slice(0, 10));
       }
-      setScheduledAt(when);
-      setReason(reason);
-    } catch { /* ignore malformed draft */ }
+    } catch { /* ignore */ }
   }, []);
 
-  const callBookingFunction = async (mode: "availability" | "book", whenDate: Date) => {
+  // Load slots whenever date changes
+  useEffect(() => {
+    let cancelled = false;
+    if (!date) return;
+    setSlotsLoading(true);
+    setSelectedSlot("");
+    (async () => {
+      const { data, error } = await supabase.functions.invoke("list-slots", {
+        body: { doctorId: doctor.id, date },
+      });
+      if (cancelled) return;
+      if (error) {
+        setSlots([]);
+        setSlotsLoading(false);
+        return;
+      }
+      setSlots((data as any)?.slots ?? []);
+      setSlotsLoading(false);
+    })();
+    return () => { cancelled = true; };
+  }, [doctor.id, date]);
+
+  const callBookingFunction = async (whenIso: string) => {
     const { data, error } = await supabase.functions.invoke("book-appointment", {
-      body: {
-        doctorId: doctor.id,
-        scheduledAt: whenDate.toISOString(),
-        reason,
-        mode,
-      },
+      body: { doctorId: doctor.id, scheduledAt: whenIso, reason, mode: "book" },
     });
-
     if (!error) return data as any;
-
     let payload: any = null;
-    try {
-      payload = await error.context.json();
-    } catch {
-      payload = null;
-    }
-
-    const enriched = new Error(payload?.error || payload?.message || error.message || "Booking request failed") as Error & {
-      stage?: string;
-      code?: string;
-      details?: string;
-      hint?: string;
-      status?: number;
-      payload?: any;
+    try { payload = await error.context.json(); } catch { /* ignore */ }
+    const enriched = new Error(payload?.error || payload?.message || error.message || "Booking failed") as Error & {
+      stage?: string; code?: string; details?: string; hint?: string; status?: number; payload?: any;
     };
-
     enriched.stage = payload?.stage;
     enriched.code = payload?.code;
     enriched.details = payload?.details;
     enriched.hint = payload?.hint;
-    enriched.status = error.context.status;
+    enriched.status = error.context?.status;
     enriched.payload = payload;
     throw enriched;
   };
-
-  useEffect(() => {
-    if (!user) return;
-
-    if (!scheduledAt) {
-      setAvailability({ status: "idle", message: "Choose a time to check availability." });
-      return;
-    }
-
-    const whenDate = new Date(scheduledAt);
-    if (Number.isNaN(whenDate.getTime())) {
-      setAvailability({ status: "error", message: "Enter a valid appointment time." });
-      return;
-    }
-
-    if (whenDate.getTime() <= Date.now()) {
-      setAvailability({ status: "error", message: "Pick a future time to see availability." });
-      return;
-    }
-
-    let cancelled = false;
-    const timeoutId = window.setTimeout(async () => {
-      setAvailability({ status: "checking", message: "Checking doctor availability…" });
-      try {
-        const data = await callBookingFunction("availability", whenDate);
-        if (cancelled) return;
-
-        if (data?.available) {
-          setAvailability({ status: "available", message: "This slot is currently available." });
-          return;
-        }
-
-        const conflictAt = data?.conflict?.scheduled_at;
-        setAvailability({
-          status: "unavailable",
-          message: data?.message || "This slot is not available.",
-          conflictAt,
-        });
-      } catch (err: any) {
-        if (cancelled) return;
-
-        if (err?.status === 409 || err?.payload?.available === false) {
-          const conflictAt = err?.payload?.conflict?.scheduled_at;
-          setAvailability({
-            status: "unavailable",
-            message: err?.payload?.message || err?.message || "This slot is not available.",
-            conflictAt,
-          });
-          return;
-        }
-
-        setAvailability({
-          status: "error",
-          message: err?.message || "Could not check doctor availability.",
-        });
-      }
-    }, 350);
-
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timeoutId);
-    };
-  }, [doctor.id, scheduledAt, user]);
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorInfo(null);
     if (!user) return toast.error("Please sign in to book");
-    if (!scheduledAt) return toast.error("Pick a date & time");
-    const whenDate = new Date(scheduledAt);
-    if (Number.isNaN(whenDate.getTime())) return toast.error("Invalid date & time");
-    if (whenDate.getTime() < Date.now() - 60_000) return toast.error("Pick a future time");
+    if (!selectedSlot) return toast.error("Pick a time slot");
     setBusy(true);
     let stage = "book appointment";
     try {
-      await callBookingFunction("book", whenDate);
-
+      await callBookingFunction(selectedSlot);
       sessionStorage.removeItem("ic_quick_consult");
       toast.success("Appointment requested — awaiting doctor confirmation");
       onDone();
     } catch (err: any) {
       stage = err?.stage || stage;
-      console.error("[book appointment]", { stage, err });
       setErrorInfo({
         stage,
         message: err?.message || String(err) || "Unknown error",
-        code: err?.code,
-        details: err?.details,
-        hint: err?.hint,
+        code: err?.code, details: err?.details, hint: err?.hint,
       });
-      toast.error(err?.message || "Could not request appointment. Please try again.");
+      toast.error(err?.message || "Could not request appointment.");
     } finally {
       setBusy(false);
     }
   };
 
+  const availableSlots = slots.filter((s) => s.available);
+
   return (
-    <DialogContent>
+    <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
       <DialogHeader>
         <DialogTitle>Book with Dr. {doctor.profile?.full_name}</DialogTitle>
       </DialogHeader>
       <form onSubmit={submit} className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="scheduled_at">Date & time</Label>
+          <Label htmlFor="appt_date">Date</Label>
           <Input
-            id="scheduled_at" name="scheduled_at" type="datetime-local" required
-            min={new Date().toISOString().slice(0, 16)}
-            value={scheduledAt}
-            onChange={(e) => {
-              setScheduledAt(e.target.value);
-              setErrorInfo(null);
-            }}
+            id="appt_date" type="date" required
+            min={new Date().toISOString().slice(0, 10)}
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
           />
-          <div className={`rounded-md border px-3 py-2 text-xs ${
-            availability.status === "available"
-              ? "border-primary/30 bg-primary/5 text-foreground"
-              : availability.status === "unavailable" || availability.status === "error"
-                ? "border-destructive/40 bg-destructive/5 text-destructive"
-                : "border-border bg-muted/40 text-muted-foreground"
-          }`}>
-            <div>{availability.message}</div>
-            {availability.conflictAt && (
-              <div className="mt-1">
-                Nearest booked slot: {format(new Date(availability.conflictAt), "MMM d, yyyy 'at' h:mm a")}
-              </div>
-            )}
-          </div>
         </div>
+
+        <div className="space-y-2">
+          <Label>Available time slots</Label>
+          {slotsLoading ? (
+            <div className="flex items-center gap-2 text-sm text-muted-foreground py-3">
+              <Loader2 className="w-4 h-4 animate-spin" /> Checking availability…
+            </div>
+          ) : slots.length === 0 ? (
+            <div className="rounded-md border border-dashed p-4 text-sm text-muted-foreground text-center">
+              Doctor isn't available on this date.
+            </div>
+          ) : availableSlots.length === 0 ? (
+            <div className="rounded-md border border-dashed p-4 text-sm text-muted-foreground text-center">
+              All slots are booked for this date. Try another day.
+            </div>
+          ) : (
+            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-64 overflow-y-auto pr-1">
+              {slots.map((s) => {
+                const t = new Date(s.time);
+                const isSelected = selectedSlot === s.time;
+                return (
+                  <button
+                    key={s.time}
+                    type="button"
+                    disabled={!s.available}
+                    onClick={() => setSelectedSlot(s.time)}
+                    className={
+                      "px-2 py-2 rounded-md border text-sm transition-colors " +
+                      (isSelected
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : s.available
+                          ? "border-border bg-background hover:bg-secondary"
+                          : "border-border bg-muted text-muted-foreground line-through cursor-not-allowed")
+                    }
+                  >
+                    {format(t, "h:mm a")}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
         <div className="space-y-2">
           <Label htmlFor="reason">Reason for visit</Label>
           <Textarea
-            id="reason"
-            name="reason"
-            rows={3}
-            maxLength={500}
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
+            id="reason" rows={3} maxLength={500}
+            value={reason} onChange={(e) => setReason(e.target.value)}
           />
         </div>
+
         {errorInfo && (
           <div className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-xs text-destructive space-y-1">
             <div className="font-semibold">Booking failed at: {errorInfo.stage}</div>
@@ -558,8 +506,9 @@ const BookDialog = ({ doctor, onDone }: { doctor: any; onDone: () => void }) => 
             {errorInfo.hint && <div><span className="font-medium">Hint:</span> {errorInfo.hint}</div>}
           </div>
         )}
+
         <DialogFooter>
-          <Button type="submit" variant="hero" disabled={busy || availability.status === "checking"}>
+          <Button type="submit" variant="hero" disabled={busy || !selectedSlot}>
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : "Request appointment"}
           </Button>
         </DialogFooter>
