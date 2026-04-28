@@ -369,6 +369,7 @@ const BookDialog = ({ doctor, onDone }: { doctor: any; onDone: () => void }) => 
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setErrorInfo(null);
     if (!user) return toast.error("Please sign in to book");
     const fd = new FormData(e.currentTarget);
     const when = String(fd.get("scheduled_at") || "");
@@ -378,12 +379,14 @@ const BookDialog = ({ doctor, onDone }: { doctor: any; onDone: () => void }) => 
     if (Number.isNaN(whenDate.getTime())) return toast.error("Invalid date & time");
     if (whenDate.getTime() < Date.now() - 60_000) return toast.error("Pick a future time");
     setBusy(true);
+    let stage = "lookup patient";
     try {
       // Ensure a patients row exists for this user
       let { data: pat, error: patSelErr } = await supabase
         .from("patients").select("id").eq("user_id", user.id).maybeSingle();
       if (patSelErr) throw patSelErr;
       if (!pat) {
+        stage = "create patient profile";
         const { data: created, error: insErr } = await supabase
           .from("patients").insert({ user_id: user.id }).select("id").maybeSingle();
         if (insErr) throw insErr;
@@ -391,6 +394,7 @@ const BookDialog = ({ doctor, onDone }: { doctor: any; onDone: () => void }) => 
       }
       if (!pat?.id) throw new Error("Could not prepare your patient profile");
 
+      stage = "insert appointment";
       const { error } = await supabase.from("appointments").insert({
         patient_id: pat.id,
         doctor_id: doctor.id,
@@ -403,7 +407,14 @@ const BookDialog = ({ doctor, onDone }: { doctor: any; onDone: () => void }) => 
       toast.success("Appointment requested — awaiting doctor confirmation");
       onDone();
     } catch (err: any) {
-      console.error("[book appointment]", err);
+      console.error("[book appointment]", { stage, err });
+      setErrorInfo({
+        stage,
+        message: err?.message || String(err) || "Unknown error",
+        code: err?.code,
+        details: err?.details,
+        hint: err?.hint,
+      });
       toast.error(err?.message || "Could not request appointment. Please try again.");
     } finally {
       setBusy(false);
