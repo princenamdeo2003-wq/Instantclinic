@@ -372,7 +372,7 @@ const BookDialog = ({ doctor, onDone }: { doctor: any; onDone: () => void }) => 
     setSelectedSlot("");
     (async () => {
       const { data, error } = await supabase.functions.invoke("list-slots", {
-        body: { doctorId: doctor.id, date },
+        body: { doctorId: doctor.id, date, tzOffsetMinutes: new Date().getTimezoneOffset() },
       });
       if (cancelled) return;
       if (error) {
