@@ -41,6 +41,16 @@ export const DoctorAvailability = ({ doctorId, slotMinutes, onSlotChanged }: {
   const [savingSlot, setSavingSlot] = useState(false);
   const [weekly, setWeekly] = useState<Weekly[]>([]);
   const [overrides, setOverrides] = useState<Override[]>([]);
+  const [recurOpen, setRecurOpen] = useState(false);
+  const [recur, setRecur] = useState({
+    startDate: new Date().toISOString().slice(0, 10),
+    endDate: new Date().toISOString().slice(0, 10),
+    kind: "closed" as "open" | "closed",
+    start_time: "10:00",
+    end_time: "13:00",
+    note: "",
+    days: [0, 1, 2, 3, 4, 5, 6] as number[],
+  });
 
   const load = async () => {
     const [{ data: w }, { data: o }] = await Promise.all([
