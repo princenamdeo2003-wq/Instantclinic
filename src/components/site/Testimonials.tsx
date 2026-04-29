@@ -1,18 +1,18 @@
 const items = [
   {
-    quote: "Saw a doctor in under five minutes at 2am with a sick toddler. Prescription was at our pharmacy by morning. Lifesaver.",
-    name: "Maya R.",
-    role: "Parent · Brooklyn, NY",
+    quote: "Consulted a paediatrician at 1am when my son had high fever. Got a prescription within minutes and medicines from the local chemist by morning. Truly a blessing.",
+    name: "Ananya Iyer",
+    role: "Homemaker · Bengaluru, Karnataka",
   },
   {
-    quote: "I've finally found a therapist I click with — and I never have to leave my apartment. Booking is effortless.",
-    name: "Daniel K.",
-    role: "Designer · Austin, TX",
+    quote: "Booking a therapist used to feel impossible in my city. With Instant Clinic I finally found someone I trust — sessions from home, no awkward waiting rooms.",
+    name: "Rohan Mehta",
+    role: "Software Engineer · Pune, Maharashtra",
   },
   {
-    quote: "My chronic care plan is actually working. Monthly check-ins keep me on track without endless waiting rooms.",
-    name: "Priya S.",
-    role: "Teacher · Seattle, WA",
+    quote: "My diabetes follow-ups are finally on track. Monthly video check-ins with my doctor and digital prescriptions on WhatsApp — paisa vasool!",
+    name: "Sunita Sharma",
+    role: "Schoolteacher · Jaipur, Rajasthan",
   },
 ];
 
@@ -22,7 +22,7 @@ const Testimonials = () => (
       <div className="max-w-2xl mb-14">
         <p className="text-sm font-semibold text-primary uppercase tracking-widest mb-4">Patient stories</p>
         <h2 className="font-display text-4xl lg:text-5xl font-semibold tracking-tight">
-          Loved by patients across the country.
+          Loved by patients across India.
         </h2>
       </div>
 
