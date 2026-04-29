@@ -16,19 +16,19 @@ const DoctorPublic = () => {
   useEffect(() => {
     if (!id) return;
     (async () => {
-      const { data: doc } = await supabase
-        .from("doctors")
-        .select("*")
-        .eq("id", id)
-        .eq("status", "approved")
-        .maybeSingle();
-      if (doc) {
-        const { data: prof } = await supabase
-          .from("profiles")
-          .select("full_name, phone")
-          .eq("user_id", doc.user_id)
-          .maybeSingle();
-        const merged = { ...doc, profile: prof };
+      const { data, error } = await supabase.functions.invoke("public-doctors", {
+        body: { doctorId: id },
+      });
+
+      if (!error && (data as { doctor?: any })?.doctor) {
+        const doc = (data as { doctor: any }).doctor;
+        const merged = {
+          ...doc,
+          profile: {
+            full_name: doc.full_name,
+            phone: doc.phone ?? null,
+          },
+        };
         setDoctor(merged);
         if (prof?.full_name) {
           document.title = `Dr. ${prof.full_name} — Instant Clinic`;
