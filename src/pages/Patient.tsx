@@ -529,7 +529,7 @@ const AppointmentsTab = () => {
     if (!id) return;
     const { data } = await supabase
       .from("appointments")
-      .select("*, doctor:doctors(specialty, profile:profiles!inner(full_name))")
+      .select("*, doctor:doctors(specialty, profile:profiles(full_name))")
       .eq("patient_id", id)
       .order("scheduled_at", { ascending: false });
     setItems(data ?? []);
@@ -606,7 +606,7 @@ const PrescriptionsTab = () => {
       if (!pat) { setLoading(false); return; }
       const { data } = await supabase
         .from("prescriptions")
-        .select("*, doctor:doctors(specialty, profile:profiles!inner(full_name))")
+        .select("*, doctor:doctors(specialty, profile:profiles(full_name))")
         .eq("patient_id", pat.id)
         .order("issued_at", { ascending: false });
       setItems(data ?? []);
