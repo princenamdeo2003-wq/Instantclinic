@@ -285,11 +285,12 @@ const DoctorsTab = () => {
 
   useEffect(() => {
     (async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("doctors")
-        .select("*, profile:profiles!inner(full_name)")
+        .select("*, profile:profiles(full_name)")
         .eq("status", "approved")
         .order("created_at", { ascending: false });
+      if (error) toast.error(error.message);
       setDoctors(data ?? []);
       setLoading(false);
     })();
