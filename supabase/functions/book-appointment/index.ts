@@ -62,7 +62,7 @@ Deno.serve(async (req) => {
 
     const { data: doctor, error: doctorError } = await adminClient
       .from("doctors")
-      .select("id, status")
+      .select("id, status, slot_minutes")
       .eq("id", doctorId)
       .eq("status", "approved")
       .maybeSingle();
@@ -75,18 +75,14 @@ Deno.serve(async (req) => {
       return Response.json({ available: false, error: "Doctor is not available for booking" }, { status: 404, headers: corsHeaders });
     }
 
-    const slotMinutes = 30;
-    const windowStart = new Date(scheduledDate.getTime() - slotMinutes * 60_000).toISOString();
-    const windowEnd = new Date(scheduledDate.getTime() + slotMinutes * 60_000).toISOString();
-
+    // Check for an exact-time conflict (one appointment per slot).
+    const slotIso = scheduledDate.toISOString();
     const { data: clashes, error: clashError } = await adminClient
       .from("appointments")
       .select("id, scheduled_at, status")
       .eq("doctor_id", doctorId)
       .in("status", ["pending", "confirmed"])
-      .gte("scheduled_at", windowStart)
-      .lte("scheduled_at", windowEnd)
-      .order("scheduled_at", { ascending: true })
+      .eq("scheduled_at", slotIso)
       .limit(1);
 
     if (clashError) {
