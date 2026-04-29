@@ -5,13 +5,16 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-type Body = { doctorId?: string; date?: string };
+type Body = { doctorId?: string; date?: string; tzOffsetMinutes?: number };
 
-// date: YYYY-MM-DD (interpreted as local date in the doctor's timezone — we use server UTC dates;
-// for our purposes we treat the date as a calendar day in UTC).
-function buildDate(dateStr: string, hh: number, mm: number) {
+// Build a Date at the given local wall-clock time on `dateStr` for a viewer whose
+// timezone offset (in minutes, as returned by Date.prototype.getTimezoneOffset) is `tzOffset`.
+// Example: IST = -330; so local 09:00 on 2026-04-30 is UTC 03:30.
+function buildLocalDate(dateStr: string, hh: number, mm: number, tzOffset: number) {
   const [y, m, d] = dateStr.split("-").map(Number);
-  return new Date(Date.UTC(y, (m - 1), d, hh, mm, 0, 0));
+  // UTC ms for that wall-clock time, then add the offset to get the true UTC instant.
+  const utcMs = Date.UTC(y, m - 1, d, hh, mm, 0, 0) + tzOffset * 60_000;
+  return new Date(utcMs);
 }
 
 function parseTime(t: string): [number, number] {
@@ -59,6 +62,7 @@ Deno.serve(async (req) => {
     const body = (await req.json()) as Body;
     const doctorId = body.doctorId?.trim();
     const date = body.date?.trim();
+    const tzOffset = Number.isFinite(body.tzOffsetMinutes) ? Number(body.tzOffsetMinutes) : 0;
     if (!doctorId || !date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
       return Response.json({ error: "doctorId and date (YYYY-MM-DD) required" }, { status: 400, headers: corsHeaders });
     }
@@ -74,7 +78,7 @@ Deno.serve(async (req) => {
 
     const slotMin: number = doctor.slot_minutes ?? 30;
 
-    // Compute day-of-week for the requested date in UTC (matches buildDate above)
+    // Day-of-week interpreted in the patient's local timezone (the calendar day they picked).
     const [y, m, d] = date.split("-").map(Number);
     const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
 
@@ -83,14 +87,12 @@ Deno.serve(async (req) => {
       admin.from("doctor_date_overrides").select("kind, start_time, end_time").eq("doctor_id", doctorId).eq("override_date", date),
     ]);
 
-    // Build base open intervals (in minutes from start of day)
     let openIvs: Array<[number, number]> = [];
     for (const w of weekly ?? []) {
       const [sh, sm] = parseTime(w.start_time as string);
       const [eh, em] = parseTime(w.end_time as string);
       openIvs.push([sh * 60 + sm, eh * 60 + em]);
     }
-    // Add explicit "open" overrides
     for (const o of overrides ?? []) {
       if (o.kind === "open" && o.start_time && o.end_time) {
         const [sh, sm] = parseTime(o.start_time as string);
@@ -100,7 +102,6 @@ Deno.serve(async (req) => {
     }
     openIvs = mergeIntervals(openIvs);
 
-    // Subtract "closed" overrides
     const closedIvs: Array<[number, number]> = [];
     for (const o of overrides ?? []) {
       if (o.kind === "closed") {
@@ -109,23 +110,23 @@ Deno.serve(async (req) => {
           const [eh, em] = parseTime(o.end_time as string);
           closedIvs.push([sh * 60 + sm, eh * 60 + em]);
         } else {
-          closedIvs.push([0, 24 * 60]); // whole day off
+          closedIvs.push([0, 24 * 60]);
         }
       }
     }
     openIvs = subtractIntervals(openIvs, closedIvs);
 
-    // Generate candidate slots
+    // Generate candidate slots aligned to the patient's local wall clock.
     const candidates: Date[] = [];
     for (const [s, e] of openIvs) {
       for (let t = s; t + slotMin <= e; t += slotMin) {
-        candidates.push(buildDate(date, Math.floor(t / 60), t % 60));
+        candidates.push(buildLocalDate(date, Math.floor(t / 60), t % 60, tzOffset));
       }
     }
 
-    // Fetch existing appointments for that day
-    const dayStart = buildDate(date, 0, 0).toISOString();
-    const dayEnd = new Date(buildDate(date, 0, 0).getTime() + 24 * 60 * 60_000).toISOString();
+    // Day window covering the patient's local day (in UTC).
+    const dayStart = buildLocalDate(date, 0, 0, tzOffset).toISOString();
+    const dayEnd = new Date(buildLocalDate(date, 0, 0, tzOffset).getTime() + 24 * 60 * 60_000).toISOString();
     const { data: appts, error: apptsErr } = await admin
       .from("appointments")
       .select("scheduled_at, status")
@@ -140,10 +141,11 @@ Deno.serve(async (req) => {
 
     const slots = candidates.map((dt) => {
       const ts = dt.getTime();
+      const past = ts <= now;
       return {
         time: dt.toISOString(),
-        available: !bookedTimes.has(ts) && ts > now,
-        past: ts <= now,
+        available: !bookedTimes.has(ts) && !past,
+        past,
       };
     });
 
