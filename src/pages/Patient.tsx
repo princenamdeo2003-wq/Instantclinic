@@ -285,11 +285,12 @@ const DoctorsTab = () => {
 
   useEffect(() => {
     (async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("doctors")
-        .select("*, profile:profiles!inner(full_name)")
+        .select("*, profile:profiles(full_name)")
         .eq("status", "approved")
         .order("created_at", { ascending: false });
+      if (error) toast.error(error.message);
       setDoctors(data ?? []);
       setLoading(false);
     })();
@@ -371,7 +372,7 @@ const BookDialog = ({ doctor, onDone }: { doctor: any; onDone: () => void }) => 
     setSelectedSlot("");
     (async () => {
       const { data, error } = await supabase.functions.invoke("list-slots", {
-        body: { doctorId: doctor.id, date },
+        body: { doctorId: doctor.id, date, tzOffsetMinutes: new Date().getTimezoneOffset() },
       });
       if (cancelled) return;
       if (error) {
@@ -528,7 +529,7 @@ const AppointmentsTab = () => {
     if (!id) return;
     const { data } = await supabase
       .from("appointments")
-      .select("*, doctor:doctors(specialty, profile:profiles!inner(full_name))")
+      .select("*, doctor:doctors(specialty, profile:profiles(full_name))")
       .eq("patient_id", id)
       .order("scheduled_at", { ascending: false });
     setItems(data ?? []);
@@ -605,7 +606,7 @@ const PrescriptionsTab = () => {
       if (!pat) { setLoading(false); return; }
       const { data } = await supabase
         .from("prescriptions")
-        .select("*, doctor:doctors(specialty, profile:profiles!inner(full_name))")
+        .select("*, doctor:doctors(specialty, profile:profiles(full_name))")
         .eq("patient_id", pat.id)
         .order("issued_at", { ascending: false });
       setItems(data ?? []);
