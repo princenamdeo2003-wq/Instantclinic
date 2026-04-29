@@ -194,7 +194,41 @@ export const DoctorAvailability = ({ doctorId, slotMinutes, onSlotChanged }: {
     else { toast.success("Date overrides saved"); load(); }
   };
 
-  if (loading) return <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />;
+  const addRecurringOverride = async () => {
+    const start = new Date(recur.startDate + "T00:00:00");
+    const end = new Date(recur.endDate + "T00:00:00");
+    if (isNaN(start.getTime()) || isNaN(end.getTime())) return toast.error("Pick valid dates");
+    if (end < start) return toast.error("End date must be after start date");
+    if (recur.days.length === 0) return toast.error("Pick at least one weekday");
+    if (recur.kind === "open") {
+      if (!recur.start_time || !recur.end_time) return toast.error("Open overrides need start and end time");
+      if (recur.end_time <= recur.start_time) return toast.error("End time must be after start time");
+    }
+    const rows: any[] = [];
+    const cur = new Date(start);
+    while (cur <= end) {
+      if (recur.days.includes(cur.getDay())) {
+        rows.push({
+          doctor_id: doctorId,
+          override_date: cur.toISOString().slice(0, 10),
+          kind: recur.kind,
+          start_time: recur.kind === "open" ? recur.start_time : null,
+          end_time: recur.kind === "open" ? recur.end_time : null,
+          note: recur.note || null,
+        });
+      }
+      cur.setDate(cur.getDate() + 1);
+    }
+    if (rows.length === 0) return toast.error("No matching dates in that range");
+    if (rows.length > 90) return toast.error("Range too large (max 90 dates)");
+    const { error } = await supabase.from("doctor_date_overrides").insert(rows);
+    if (error) return toast.error(error.message);
+    toast.success(`Added ${rows.length} date overrides`);
+    setRecurOpen(false);
+    load();
+  };
+
+
 
   return (
     <div className="space-y-6 max-w-4xl">
