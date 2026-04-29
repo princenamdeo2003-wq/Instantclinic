@@ -16,12 +16,12 @@ import { MapPin, Stethoscope, ArrowRight, Search, X } from "lucide-react";
 
 type DoctorRow = {
   id: string;
-  user_id: string;
   specialty: string | null;
   address: string | null;
   photo_url: string | null;
   consultation_fee: number | null;
   qualifications: string;
+  full_name?: string | null;
 };
 
 // Common Indian state/city abbreviations & aliases → canonical lowercase forms.
@@ -119,23 +119,17 @@ const FeaturedDoctors = () => {
 
   useEffect(() => {
     (async () => {
-      const { data: docs } = await supabase
-        .from("doctors")
-        .select("id, user_id, specialty, address, photo_url, consultation_fee, qualifications")
-        .eq("status", "approved")
-        .order("created_at", { ascending: false })
-        .limit(60);
-      const list = docs ?? [];
-      const userIds = Array.from(new Set(list.map((d) => d.user_id)));
-      let nameMap: Record<string, string> = {};
-      if (userIds.length) {
-        const { data: profs } = await supabase
-          .from("profiles")
-          .select("user_id, full_name")
-          .in("user_id", userIds);
-        (profs ?? []).forEach((p) => { if (p.full_name) nameMap[p.user_id] = p.full_name; });
+      const { data, error } = await supabase.functions.invoke("public-doctors", {
+        body: { limit: 60 },
+      });
+
+      if (error) {
+        setDoctors([]);
+        setLoading(false);
+        return;
       }
-      setDoctors(list.map((d) => ({ ...d, full_name: nameMap[d.user_id] })));
+
+      setDoctors(((data as { doctors?: (DoctorRow & { full_name?: string | null })[] })?.doctors ?? []));
       setLoading(false);
     })();
   }, []);

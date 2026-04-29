@@ -60,6 +60,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "appointments_doctor_id_fkey"
+            columns: ["doctor_id"]
+            isOneToOne: false
+            referencedRelation: "public_doctor_directory"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "appointments_patient_id_fkey"
             columns: ["patient_id"]
             isOneToOne: false
@@ -375,6 +382,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "prescriptions_doctor_id_fkey"
+            columns: ["doctor_id"]
+            isOneToOne: false
+            referencedRelation: "public_doctor_directory"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "prescriptions_patient_id_fkey"
             columns: ["patient_id"]
             isOneToOne: false
@@ -436,7 +450,23 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      public_doctor_directory: {
+        Row: {
+          address: string | null
+          bio: string | null
+          consultation_fee: number | null
+          full_name: string | null
+          id: string | null
+          payment_qr_url: string | null
+          photo_url: string | null
+          qualifications: string | null
+          registration_no: string | null
+          slot_minutes: number | null
+          specialty: string | null
+          upi_id: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       doctor_treats_patient: {
