@@ -6,9 +6,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Plus, Trash2, CalendarOff, CalendarPlus, Clock } from "lucide-react";
+import { Loader2, Plus, Trash2, CalendarOff, CalendarPlus, Clock, CopyPlus, Repeat } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const DAYS = [
   { v: 0, label: "Sun" },
@@ -39,6 +41,16 @@ export const DoctorAvailability = ({ doctorId, slotMinutes, onSlotChanged }: {
   const [savingSlot, setSavingSlot] = useState(false);
   const [weekly, setWeekly] = useState<Weekly[]>([]);
   const [overrides, setOverrides] = useState<Override[]>([]);
+  const [recurOpen, setRecurOpen] = useState(false);
+  const [recur, setRecur] = useState({
+    startDate: new Date().toISOString().slice(0, 10),
+    endDate: new Date().toISOString().slice(0, 10),
+    kind: "closed" as "open" | "closed",
+    start_time: "10:00",
+    end_time: "13:00",
+    note: "",
+    days: [0, 1, 2, 3, 4, 5, 6] as number[],
+  });
 
   const load = async () => {
     const [{ data: w }, { data: o }] = await Promise.all([
@@ -77,6 +89,22 @@ export const DoctorAvailability = ({ doctorId, slotMinutes, onSlotChanged }: {
     }
     setWeekly((w) => w.filter((_, i) => i !== idx));
   };
+
+  const duplicateDay = (sourceDay: number, target: "weekdays" | "all") => {
+    const source = weekly.filter((r) => r.day_of_week === sourceDay);
+    if (source.length === 0) return toast.error("Add at least one window to copy");
+    const targetDays = target === "weekdays" ? [1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5, 6];
+    const dest = targetDays.filter((d) => d !== sourceDay);
+    setWeekly((w) => {
+      const cleared = w.filter((r) => !dest.includes(r.day_of_week));
+      const copies = dest.flatMap((d) =>
+        source.map((r) => ({ day_of_week: d, start_time: r.start_time, end_time: r.end_time }))
+      );
+      return [...cleared, ...copies];
+    });
+    toast.success(`Copied to ${target === "weekdays" ? "Mon–Fri" : "all days"} — remember to save`);
+  };
+
 
   const saveWeekly = async () => {
     for (const row of weekly) {
@@ -166,6 +194,40 @@ export const DoctorAvailability = ({ doctorId, slotMinutes, onSlotChanged }: {
     else { toast.success("Date overrides saved"); load(); }
   };
 
+  const addRecurringOverride = async () => {
+    const start = new Date(recur.startDate + "T00:00:00");
+    const end = new Date(recur.endDate + "T00:00:00");
+    if (isNaN(start.getTime()) || isNaN(end.getTime())) return toast.error("Pick valid dates");
+    if (end < start) return toast.error("End date must be after start date");
+    if (recur.days.length === 0) return toast.error("Pick at least one weekday");
+    if (recur.kind === "open") {
+      if (!recur.start_time || !recur.end_time) return toast.error("Open overrides need start and end time");
+      if (recur.end_time <= recur.start_time) return toast.error("End time must be after start time");
+    }
+    const rows: any[] = [];
+    const cur = new Date(start);
+    while (cur <= end) {
+      if (recur.days.includes(cur.getDay())) {
+        rows.push({
+          doctor_id: doctorId,
+          override_date: cur.toISOString().slice(0, 10),
+          kind: recur.kind,
+          start_time: recur.kind === "open" ? recur.start_time : null,
+          end_time: recur.kind === "open" ? recur.end_time : null,
+          note: recur.note || null,
+        });
+      }
+      cur.setDate(cur.getDate() + 1);
+    }
+    if (rows.length === 0) return toast.error("No matching dates in that range");
+    if (rows.length > 90) return toast.error("Range too large (max 90 dates)");
+    const { error } = await supabase.from("doctor_date_overrides").insert(rows);
+    if (error) return toast.error(error.message);
+    toast.success(`Added ${rows.length} date overrides`);
+    setRecurOpen(false);
+    load();
+  };
+
   if (loading) return <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />;
 
   return (
@@ -202,11 +264,23 @@ export const DoctorAvailability = ({ doctorId, slotMinutes, onSlotChanged }: {
             const dayRows = weekly.map((row, idx) => ({ row, idx })).filter((x) => x.row.day_of_week === d.v);
             return (
               <div key={d.v} className="border rounded-lg p-3">
-                <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
                   <Badge variant="outline" className="font-medium">{d.label}</Badge>
-                  <Button size="sm" variant="ghost" onClick={() => addWeekly(d.v)}>
-                    <Plus className="w-3.5 h-3.5" /> Add window
-                  </Button>
+                  <div className="flex items-center gap-1 flex-wrap">
+                    {dayRows.length > 0 && (
+                      <>
+                        <Button size="sm" variant="ghost" onClick={() => duplicateDay(d.v, "weekdays")} title="Copy to Mon–Fri">
+                          <CopyPlus className="w-3.5 h-3.5" /> Mon–Fri
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={() => duplicateDay(d.v, "all")} title="Copy to all days">
+                          <CopyPlus className="w-3.5 h-3.5" /> All days
+                        </Button>
+                      </>
+                    )}
+                    <Button size="sm" variant="ghost" onClick={() => addWeekly(d.v)}>
+                      <Plus className="w-3.5 h-3.5" /> Add window
+                    </Button>
+                  </div>
                 </div>
                 {dayRows.length === 0 ? (
                   <div className="text-xs text-muted-foreground">Closed</div>
@@ -238,12 +312,15 @@ export const DoctorAvailability = ({ doctorId, slotMinutes, onSlotChanged }: {
             <h2 className="font-semibold">Date overrides</h2>
             <p className="text-xs text-muted-foreground">Block a day off, or open extra hours on a specific date.</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-2 flex-wrap">
             <Button onClick={() => addOverride("closed")} size="sm" variant="outline">
               <CalendarOff className="w-4 h-4" /> Block date
             </Button>
             <Button onClick={() => addOverride("open")} size="sm" variant="outline">
               <CalendarPlus className="w-4 h-4" /> Add hours
+            </Button>
+            <Button onClick={() => setRecurOpen(true)} size="sm" variant="outline">
+              <Repeat className="w-4 h-4" /> Recurring
             </Button>
             <Button onClick={saveOverrides} size="sm" variant="hero">Save</Button>
           </div>
@@ -287,6 +364,84 @@ export const DoctorAvailability = ({ doctorId, slotMinutes, onSlotChanged }: {
           </div>
         )}
       </Card>
+
+      <Dialog open={recurOpen} onOpenChange={setRecurOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Add recurring date override</DialogTitle>
+            <DialogDescription>
+              Apply the same override to every selected weekday across a date range.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <Label className="text-xs">Start date</Label>
+                <Input type="date" value={recur.startDate}
+                  onChange={(e) => setRecur((s) => ({ ...s, startDate: e.target.value }))} />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">End date</Label>
+                <Input type="date" value={recur.endDate}
+                  onChange={(e) => setRecur((s) => ({ ...s, endDate: e.target.value }))} />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label className="text-xs">Type</Label>
+              <Select value={recur.kind} onValueChange={(v) => setRecur((s) => ({ ...s, kind: v as any }))}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="closed">Closed (block)</SelectItem>
+                  <SelectItem value="open">Extra hours (open)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label className="text-xs">Repeat on</Label>
+              <div className="flex flex-wrap gap-2">
+                {DAYS.map((d) => {
+                  const checked = recur.days.includes(d.v);
+                  return (
+                    <label key={d.v} className="flex items-center gap-1.5 border rounded-md px-2 py-1 cursor-pointer">
+                      <Checkbox checked={checked} onCheckedChange={(c) => {
+                        setRecur((s) => ({
+                          ...s,
+                          days: c ? [...s.days, d.v].sort() : s.days.filter((x) => x !== d.v),
+                        }));
+                      }} />
+                      <span className="text-sm">{d.label}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+            {recur.kind === "open" && (
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <Label className="text-xs">From</Label>
+                  <Input type="time" value={recur.start_time}
+                    onChange={(e) => setRecur((s) => ({ ...s, start_time: e.target.value }))} />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-xs">To</Label>
+                  <Input type="time" value={recur.end_time}
+                    onChange={(e) => setRecur((s) => ({ ...s, end_time: e.target.value }))} />
+                </div>
+              </div>
+            )}
+            <div className="space-y-1">
+              <Label className="text-xs">Note (optional)</Label>
+              <Input value={recur.note}
+                onChange={(e) => setRecur((s) => ({ ...s, note: e.target.value }))}
+                placeholder="e.g. Vacation, Conference" />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setRecurOpen(false)}>Cancel</Button>
+            <Button variant="hero" onClick={addRecurringOverride}>Add overrides</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
