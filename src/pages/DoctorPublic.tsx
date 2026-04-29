@@ -30,8 +30,8 @@ const DoctorPublic = () => {
           },
         };
         setDoctor(merged);
-        if (prof?.full_name) {
-          document.title = `Dr. ${prof.full_name} — Instant Clinic`;
+        if (doc.full_name) {
+          document.title = `Dr. ${doc.full_name} — Instant Clinic`;
         }
       }
       setLoading(false);
