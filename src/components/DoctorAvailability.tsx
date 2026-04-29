@@ -228,7 +228,7 @@ export const DoctorAvailability = ({ doctorId, slotMinutes, onSlotChanged }: {
     load();
   };
 
-
+  if (loading) return <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />;
 
   return (
     <div className="space-y-6 max-w-4xl">
