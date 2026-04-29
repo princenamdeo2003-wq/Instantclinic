@@ -90,6 +90,22 @@ export const DoctorAvailability = ({ doctorId, slotMinutes, onSlotChanged }: {
     setWeekly((w) => w.filter((_, i) => i !== idx));
   };
 
+  const duplicateDay = (sourceDay: number, target: "weekdays" | "all") => {
+    const source = weekly.filter((r) => r.day_of_week === sourceDay);
+    if (source.length === 0) return toast.error("Add at least one window to copy");
+    const targetDays = target === "weekdays" ? [1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5, 6];
+    const dest = targetDays.filter((d) => d !== sourceDay);
+    setWeekly((w) => {
+      const cleared = w.filter((r) => !dest.includes(r.day_of_week));
+      const copies = dest.flatMap((d) =>
+        source.map((r) => ({ day_of_week: d, start_time: r.start_time, end_time: r.end_time }))
+      );
+      return [...cleared, ...copies];
+    });
+    toast.success(`Copied to ${target === "weekdays" ? "Mon–Fri" : "all days"} — remember to save`);
+  };
+
+
   const saveWeekly = async () => {
     for (const row of weekly) {
       if (row.end_time <= row.start_time) {
