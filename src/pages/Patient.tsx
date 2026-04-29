@@ -285,13 +285,22 @@ const DoctorsTab = () => {
 
   useEffect(() => {
     (async () => {
-      const { data, error } = await supabase
-        .from("doctors")
-        .select("*, profile:profiles(full_name)")
-        .eq("status", "approved")
-        .order("created_at", { ascending: false });
-      if (error) toast.error(error.message);
-      setDoctors(data ?? []);
+      const { data, error } = await supabase.functions.invoke("public-doctors", {
+        body: { limit: 100 },
+      });
+      if (error) {
+        toast.error(error.message);
+        setDoctors([]);
+        setLoading(false);
+        return;
+      }
+
+      const list = ((data as { doctors?: any[] })?.doctors ?? []).map((doctor) => ({
+        ...doctor,
+        profile: { full_name: doctor.full_name },
+      }));
+
+      setDoctors(list);
       setLoading(false);
     })();
   }, []);
