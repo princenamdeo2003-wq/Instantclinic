@@ -264,11 +264,23 @@ export const DoctorAvailability = ({ doctorId, slotMinutes, onSlotChanged }: {
             const dayRows = weekly.map((row, idx) => ({ row, idx })).filter((x) => x.row.day_of_week === d.v);
             return (
               <div key={d.v} className="border rounded-lg p-3">
-                <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
                   <Badge variant="outline" className="font-medium">{d.label}</Badge>
-                  <Button size="sm" variant="ghost" onClick={() => addWeekly(d.v)}>
-                    <Plus className="w-3.5 h-3.5" /> Add window
-                  </Button>
+                  <div className="flex items-center gap-1 flex-wrap">
+                    {dayRows.length > 0 && (
+                      <>
+                        <Button size="sm" variant="ghost" onClick={() => duplicateDay(d.v, "weekdays")} title="Copy to Mon–Fri">
+                          <CopyPlus className="w-3.5 h-3.5" /> Mon–Fri
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={() => duplicateDay(d.v, "all")} title="Copy to all days">
+                          <CopyPlus className="w-3.5 h-3.5" /> All days
+                        </Button>
+                      </>
+                    )}
+                    <Button size="sm" variant="ghost" onClick={() => addWeekly(d.v)}>
+                      <Plus className="w-3.5 h-3.5" /> Add window
+                    </Button>
+                  </div>
                 </div>
                 {dayRows.length === 0 ? (
                   <div className="text-xs text-muted-foreground">Closed</div>
