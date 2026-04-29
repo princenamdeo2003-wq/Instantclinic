@@ -364,6 +364,84 @@ export const DoctorAvailability = ({ doctorId, slotMinutes, onSlotChanged }: {
           </div>
         )}
       </Card>
+
+      <Dialog open={recurOpen} onOpenChange={setRecurOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Add recurring date override</DialogTitle>
+            <DialogDescription>
+              Apply the same override to every selected weekday across a date range.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <Label className="text-xs">Start date</Label>
+                <Input type="date" value={recur.startDate}
+                  onChange={(e) => setRecur((s) => ({ ...s, startDate: e.target.value }))} />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs">End date</Label>
+                <Input type="date" value={recur.endDate}
+                  onChange={(e) => setRecur((s) => ({ ...s, endDate: e.target.value }))} />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label className="text-xs">Type</Label>
+              <Select value={recur.kind} onValueChange={(v) => setRecur((s) => ({ ...s, kind: v as any }))}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="closed">Closed (block)</SelectItem>
+                  <SelectItem value="open">Extra hours (open)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label className="text-xs">Repeat on</Label>
+              <div className="flex flex-wrap gap-2">
+                {DAYS.map((d) => {
+                  const checked = recur.days.includes(d.v);
+                  return (
+                    <label key={d.v} className="flex items-center gap-1.5 border rounded-md px-2 py-1 cursor-pointer">
+                      <Checkbox checked={checked} onCheckedChange={(c) => {
+                        setRecur((s) => ({
+                          ...s,
+                          days: c ? [...s.days, d.v].sort() : s.days.filter((x) => x !== d.v),
+                        }));
+                      }} />
+                      <span className="text-sm">{d.label}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+            {recur.kind === "open" && (
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <Label className="text-xs">From</Label>
+                  <Input type="time" value={recur.start_time}
+                    onChange={(e) => setRecur((s) => ({ ...s, start_time: e.target.value }))} />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-xs">To</Label>
+                  <Input type="time" value={recur.end_time}
+                    onChange={(e) => setRecur((s) => ({ ...s, end_time: e.target.value }))} />
+                </div>
+              </div>
+            )}
+            <div className="space-y-1">
+              <Label className="text-xs">Note (optional)</Label>
+              <Input value={recur.note}
+                onChange={(e) => setRecur((s) => ({ ...s, note: e.target.value }))}
+                placeholder="e.g. Vacation, Conference" />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setRecurOpen(false)}>Cancel</Button>
+            <Button variant="hero" onClick={addRecurringOverride}>Add overrides</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
