@@ -312,12 +312,15 @@ export const DoctorAvailability = ({ doctorId, slotMinutes, onSlotChanged }: {
             <h2 className="font-semibold">Date overrides</h2>
             <p className="text-xs text-muted-foreground">Block a day off, or open extra hours on a specific date.</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-2 flex-wrap">
             <Button onClick={() => addOverride("closed")} size="sm" variant="outline">
               <CalendarOff className="w-4 h-4" /> Block date
             </Button>
             <Button onClick={() => addOverride("open")} size="sm" variant="outline">
               <CalendarPlus className="w-4 h-4" /> Add hours
+            </Button>
+            <Button onClick={() => setRecurOpen(true)} size="sm" variant="outline">
+              <Repeat className="w-4 h-4" /> Recurring
             </Button>
             <Button onClick={saveOverrides} size="sm" variant="hero">Save</Button>
           </div>
