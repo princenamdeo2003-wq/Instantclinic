@@ -22,7 +22,7 @@ const Testimonials = () => (
       <div className="max-w-2xl mb-14">
         <p className="text-sm font-semibold text-primary uppercase tracking-widest mb-4">Patient stories</p>
         <h2 className="font-display text-4xl lg:text-5xl font-semibold tracking-tight">
-          Loved by patients across the country.
+          Loved by patients across India.
         </h2>
       </div>
 
