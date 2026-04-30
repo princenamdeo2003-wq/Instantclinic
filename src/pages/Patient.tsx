@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Routes, Route, Navigate, Link } from "react-router-dom";
 import { DashboardShell } from "@/components/DashboardShell";
 import { useAuth } from "@/hooks/useAuth";
@@ -283,6 +283,7 @@ const DoctorsTab = () => {
   const [doctors, setDoctors] = useState<any[]>([]);
   const [bookOpen, setBookOpen] = useState<string | null>(null);
   const [presetSlot, setPresetSlot] = useState<string>("");
+  const [autoConfirm, setAutoConfirm] = useState<boolean>(false);
   const [nextSlots, setNextSlots] = useState<Record<string, { time: string; slotMinutes: number }[]>>({});
 
   useEffect(() => {
@@ -324,12 +325,15 @@ const DoctorsTab = () => {
     const params = new URLSearchParams(window.location.search);
     const doc = params.get("doctor");
     const slot = params.get("slot");
+    const confirm = params.get("confirm") === "1";
     if (doc) {
       if (slot) setPresetSlot(slot);
+      if (confirm) setAutoConfirm(true);
       setBookOpen(doc);
       const url = new URL(window.location.href);
       url.searchParams.delete("doctor");
       url.searchParams.delete("slot");
+      url.searchParams.delete("confirm");
       window.history.replaceState({}, "", url.toString());
     }
   }, []);
@@ -377,7 +381,8 @@ const DoctorsTab = () => {
                     <button
                       key={s.time}
                       type="button"
-                      onClick={() => { setPresetSlot(s.time); setBookOpen(d.id); }}
+                      title="Book this slot in one click"
+                      onClick={() => { setPresetSlot(s.time); setAutoConfirm(true); setBookOpen(d.id); }}
                       className="text-xs px-2.5 py-1 rounded-md border border-border bg-secondary/40 hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors"
                     >
                       {label}
@@ -392,11 +397,16 @@ const DoctorsTab = () => {
               <span className="text-muted-foreground">Fee </span>
               <span className="font-semibold">₹{Number(d.consultation_fee || 0).toLocaleString("en-IN")}</span>
             </div>
-            <Dialog open={bookOpen === d.id} onOpenChange={(o) => { setBookOpen(o ? d.id : null); if (!o) setPresetSlot(""); }}>
+            <Dialog open={bookOpen === d.id} onOpenChange={(o) => { setBookOpen(o ? d.id : null); if (!o) { setPresetSlot(""); setAutoConfirm(false); } }}>
               <DialogTrigger asChild>
-                <Button size="sm" variant="hero" className="rounded-full" onClick={() => setPresetSlot("")}>Book</Button>
+                <Button size="sm" variant="hero" className="rounded-full" onClick={() => { setPresetSlot(""); setAutoConfirm(false); }}>Book</Button>
               </DialogTrigger>
-              <BookDialog doctor={d} initialSlot={bookOpen === d.id ? presetSlot : ""} onDone={() => { setBookOpen(null); setPresetSlot(""); }} />
+              <BookDialog
+                doctor={d}
+                initialSlot={bookOpen === d.id ? presetSlot : ""}
+                autoConfirm={bookOpen === d.id ? autoConfirm : false}
+                onDone={() => { setBookOpen(null); setPresetSlot(""); setAutoConfirm(false); }}
+              />
             </Dialog>
           </div>
         </Card>
@@ -405,7 +415,7 @@ const DoctorsTab = () => {
   );
 };
 
-const BookDialog = ({ doctor, onDone, initialSlot }: { doctor: any; onDone: () => void; initialSlot?: string }) => {
+const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm }: { doctor: any; onDone: () => void; initialSlot?: string; autoConfirm?: boolean }) => {
   const { user } = useAuth();
   const [busy, setBusy] = useState(false);
   const [date, setDate] = useState<string>(() => {
@@ -483,15 +493,14 @@ const BookDialog = ({ doctor, onDone, initialSlot }: { doctor: any; onDone: () =
     throw enriched;
   };
 
-  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const confirmBooking = async (slotIso: string) => {
     setErrorInfo(null);
-    if (!user) return toast.error("Please sign in to book");
-    if (!selectedSlot) return toast.error("Pick a time slot");
+    if (!user) { toast.error("Please sign in to book"); return; }
+    if (!slotIso) { toast.error("Pick a time slot"); return; }
     setBusy(true);
     let stage = "book appointment";
     try {
-      await callBookingFunction(selectedSlot);
+      await callBookingFunction(slotIso);
       sessionStorage.removeItem("ic_quick_consult");
       toast.success("Appointment requested — awaiting doctor confirmation");
       onDone();
@@ -507,6 +516,24 @@ const BookDialog = ({ doctor, onDone, initialSlot }: { doctor: any; onDone: () =
       setBusy(false);
     }
   };
+
+  const submit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    void confirmBooking(selectedSlot);
+  };
+
+  // One-click "Book now": auto-confirm as soon as the preset slot is verified available.
+  const autoFiredRef = useRef(false);
+  useEffect(() => {
+    if (!autoConfirm || autoFiredRef.current) return;
+    if (!initialSlot || slotsLoading || busy) return;
+    if (selectedSlot !== initialSlot) return;
+    const match = slots.find((s) => s.time === initialSlot);
+    if (match && match.available) {
+      autoFiredRef.current = true;
+      void confirmBooking(initialSlot);
+    }
+  }, [autoConfirm, initialSlot, selectedSlot, slots, slotsLoading, busy]);
 
   const availableSlots = slots.filter((s) => s.available);
 
