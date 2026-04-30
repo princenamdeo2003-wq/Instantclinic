@@ -325,12 +325,15 @@ const DoctorsTab = () => {
     const params = new URLSearchParams(window.location.search);
     const doc = params.get("doctor");
     const slot = params.get("slot");
+    const confirm = params.get("confirm") === "1";
     if (doc) {
       if (slot) setPresetSlot(slot);
+      if (confirm) setAutoConfirm(true);
       setBookOpen(doc);
       const url = new URL(window.location.href);
       url.searchParams.delete("doctor");
       url.searchParams.delete("slot");
+      url.searchParams.delete("confirm");
       window.history.replaceState({}, "", url.toString());
     }
   }, []);
