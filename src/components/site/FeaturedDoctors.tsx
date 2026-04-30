@@ -270,7 +270,8 @@ const FeaturedDoctors = () => {
                             return (
                               <Link
                                 key={s.time}
-                                to={`/patient/doctors?doctor=${d.id}&slot=${encodeURIComponent(s.time)}`}
+                                to={`/patient/doctors?doctor=${d.id}&slot=${encodeURIComponent(s.time)}&confirm=1`}
+                                title="Book this slot in one click"
                                 className="text-xs px-2.5 py-1 rounded-md border border-border bg-secondary/40 hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors"
                               >
                                 {label}
