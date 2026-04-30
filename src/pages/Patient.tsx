@@ -390,18 +390,27 @@ const DoctorsTab = () => {
   );
 };
 
-const BookDialog = ({ doctor, onDone }: { doctor: any; onDone: () => void }) => {
+const BookDialog = ({ doctor, onDone, initialSlot }: { doctor: any; onDone: () => void; initialSlot?: string }) => {
   const { user } = useAuth();
   const [busy, setBusy] = useState(false);
-  const [date, setDate] = useState<string>(() => new Date().toISOString().slice(0, 10));
-  const [selectedSlot, setSelectedSlot] = useState<string>("");
+  const [date, setDate] = useState<string>(() => {
+    if (initialSlot) {
+      const d = new Date(initialSlot);
+      if (!Number.isNaN(d.getTime())) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+    }
+    return new Date().toISOString().slice(0, 10);
+  });
+  const [selectedSlot, setSelectedSlot] = useState<string>(initialSlot ?? "");
   const [reason, setReason] = useState("");
   const [errorInfo, setErrorInfo] = useState<{ stage: string; message: string; code?: string; details?: string; hint?: string } | null>(null);
   const [slotsLoading, setSlotsLoading] = useState(false);
   const [slots, setSlots] = useState<{ time: string; available: boolean; past: boolean }[]>([]);
 
-  // Prefill from Quick Consult draft
+  // Prefill from Quick Consult draft (only when no preset slot)
   useEffect(() => {
+    if (initialSlot) return;
     try {
       const raw = sessionStorage.getItem("ic_quick_consult");
       if (!raw) return;
@@ -412,14 +421,14 @@ const BookDialog = ({ doctor, onDone }: { doctor: any; onDone: () => void }) => 
         if (!Number.isNaN(d.getTime())) setDate(d.toISOString().slice(0, 10));
       }
     } catch { /* ignore */ }
-  }, []);
+  }, [initialSlot]);
 
   // Load slots whenever date changes
   useEffect(() => {
     let cancelled = false;
     if (!date) return;
     setSlotsLoading(true);
-    setSelectedSlot("");
+    setSelectedSlot((prev) => (initialSlot && prev === initialSlot ? prev : ""));
     (async () => {
       const { data, error } = await supabase.functions.invoke("list-slots", {
         body: { doctorId: doctor.id, date, tzOffsetMinutes: new Date().getTimezoneOffset() },
@@ -430,11 +439,15 @@ const BookDialog = ({ doctor, onDone }: { doctor: any; onDone: () => void }) => 
         setSlotsLoading(false);
         return;
       }
-      setSlots((data as any)?.slots ?? []);
+      const list = (data as any)?.slots ?? [];
+      setSlots(list);
+      if (initialSlot && list.some((s: any) => s.time === initialSlot && s.available)) {
+        setSelectedSlot(initialSlot);
+      }
       setSlotsLoading(false);
     })();
     return () => { cancelled = true; };
-  }, [doctor.id, date]);
+  }, [doctor.id, date, initialSlot]);
 
   const callBookingFunction = async (whenIso: string) => {
     const { data, error } = await supabase.functions.invoke("book-appointment", {
