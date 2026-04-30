@@ -116,6 +116,7 @@ const FeaturedDoctors = () => {
   const [loading, setLoading] = useState(true);
   const [specialty, setSpecialty] = useState<string>("all");
   const [location, setLocation] = useState<string>("");
+  const [nextSlots, setNextSlots] = useState<Record<string, { time: string }[]>>({});
 
   useEffect(() => {
     (async () => {
@@ -129,8 +130,21 @@ const FeaturedDoctors = () => {
         return;
       }
 
-      setDoctors(((data as { doctors?: (DoctorRow & { full_name?: string | null })[] })?.doctors ?? []));
+      const list = ((data as { doctors?: (DoctorRow & { full_name?: string | null })[] })?.doctors ?? []);
+      setDoctors(list);
       setLoading(false);
+
+      if (list.length > 0) {
+        const { data: ns } = await supabase.functions.invoke("next-slots", {
+          body: {
+            doctorIds: list.map((d) => d.id),
+            tzOffsetMinutes: new Date().getTimezoneOffset(),
+            perDoctor: 2,
+            lookaheadDays: 14,
+          },
+        });
+        setNextSlots(((ns as any)?.slots) ?? {});
+      }
     })();
   }, []);
 
