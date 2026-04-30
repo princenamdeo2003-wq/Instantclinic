@@ -345,16 +345,43 @@ const DoctorsTab = () => {
             </div>
           )}
           {d.bio && <p className="text-sm text-muted-foreground mt-3 line-clamp-3">{d.bio}</p>}
+          <div className="mt-4">
+            <div className="text-xs font-medium text-muted-foreground mb-2">Next available</div>
+            {nextSlots[d.id] === undefined ? (
+              <div className="flex gap-1.5">
+                {[0, 1, 2].map((i) => <div key={i} className="h-7 w-20 rounded-md bg-muted animate-pulse" />)}
+              </div>
+            ) : nextSlots[d.id].length === 0 ? (
+              <div className="text-xs text-muted-foreground italic">No openings in the next 14 days</div>
+            ) : (
+              <div className="flex flex-wrap gap-1.5">
+                {nextSlots[d.id].map((s) => {
+                  const dt = new Date(s.time);
+                  const label = `${format(dt, "EEE, MMM d")} · ${format(dt, "h:mm a")}`;
+                  return (
+                    <button
+                      key={s.time}
+                      type="button"
+                      onClick={() => { setPresetSlot(s.time); setBookOpen(d.id); }}
+                      className="text-xs px-2.5 py-1 rounded-md border border-border bg-secondary/40 hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors"
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
           <div className="flex items-center justify-between mt-5 pt-4 border-t">
             <div className="text-sm">
               <span className="text-muted-foreground">Fee </span>
               <span className="font-semibold">₹{Number(d.consultation_fee || 0).toLocaleString("en-IN")}</span>
             </div>
-            <Dialog open={bookOpen === d.id} onOpenChange={(o) => setBookOpen(o ? d.id : null)}>
+            <Dialog open={bookOpen === d.id} onOpenChange={(o) => { setBookOpen(o ? d.id : null); if (!o) setPresetSlot(""); }}>
               <DialogTrigger asChild>
-                <Button size="sm" variant="hero" className="rounded-full">Book</Button>
+                <Button size="sm" variant="hero" className="rounded-full" onClick={() => setPresetSlot("")}>Book</Button>
               </DialogTrigger>
-              <BookDialog doctor={d} onDone={() => setBookOpen(null)} />
+              <BookDialog doctor={d} initialSlot={bookOpen === d.id ? presetSlot : ""} onDone={() => { setBookOpen(null); setPresetSlot(""); }} />
             </Dialog>
           </div>
         </Card>
