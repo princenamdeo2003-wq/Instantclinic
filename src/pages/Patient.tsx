@@ -493,15 +493,14 @@ const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm }: { doctor: any;
     throw enriched;
   };
 
-  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const confirmBooking = async (slotIso: string) => {
     setErrorInfo(null);
-    if (!user) return toast.error("Please sign in to book");
-    if (!selectedSlot) return toast.error("Pick a time slot");
+    if (!user) { toast.error("Please sign in to book"); return; }
+    if (!slotIso) { toast.error("Pick a time slot"); return; }
     setBusy(true);
     let stage = "book appointment";
     try {
-      await callBookingFunction(selectedSlot);
+      await callBookingFunction(slotIso);
       sessionStorage.removeItem("ic_quick_consult");
       toast.success("Appointment requested — awaiting doctor confirmation");
       onDone();
@@ -517,6 +516,24 @@ const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm }: { doctor: any;
       setBusy(false);
     }
   };
+
+  const submit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    void confirmBooking(selectedSlot);
+  };
+
+  // One-click "Book now": auto-confirm as soon as the preset slot is verified available.
+  const autoFiredRef = useRef(false);
+  useEffect(() => {
+    if (!autoConfirm || autoFiredRef.current) return;
+    if (!initialSlot || slotsLoading || busy) return;
+    if (selectedSlot !== initialSlot) return;
+    const match = slots.find((s) => s.time === initialSlot);
+    if (match && match.available) {
+      autoFiredRef.current = true;
+      void confirmBooking(initialSlot);
+    }
+  }, [autoConfirm, initialSlot, selectedSlot, slots, slotsLoading, busy]);
 
   const availableSlots = slots.filter((s) => s.available);
 
