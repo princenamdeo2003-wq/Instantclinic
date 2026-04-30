@@ -359,12 +359,36 @@ const AppointmentsTab = () => {
     const { data: d } = await supabase.from("doctors").select("id, status").eq("user_id", user.id).maybeSingle();
     if (!d) { setLoading(false); return; }
     setDoctorId(d.id);
-    const { data } = await supabase
+    const { data: appts, error: apptsErr } = await supabase
       .from("appointments")
-      .select("*, patient:patients(id, user_id, profile:profiles!inner(full_name, email))")
+      .select("*, patient:patients(id, user_id)")
       .eq("doctor_id", d.id)
       .order("scheduled_at", { ascending: false });
-    setItems(data ?? []);
+    if (apptsErr) {
+      toast.error(apptsErr.message);
+      setLoading(false);
+      return;
+    }
+    const userIds = Array.from(
+      new Set((appts ?? []).map((a: any) => a.patient?.user_id).filter(Boolean)),
+    );
+    let profileMap: Record<string, { full_name: string | null; email: string | null }> = {};
+    if (userIds.length) {
+      const { data: profs } = await supabase
+        .from("profiles")
+        .select("user_id, full_name, email")
+        .in("user_id", userIds);
+      profileMap = Object.fromEntries(
+        (profs ?? []).map((p: any) => [p.user_id, { full_name: p.full_name, email: p.email }]),
+      );
+    }
+    const merged = (appts ?? []).map((a: any) => ({
+      ...a,
+      patient: a.patient
+        ? { ...a.patient, profile: profileMap[a.patient.user_id] ?? { full_name: null, email: null } }
+        : null,
+    }));
+    setItems(merged);
     setLoading(false);
   };
 
