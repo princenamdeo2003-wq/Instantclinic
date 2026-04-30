@@ -282,6 +282,8 @@ const DoctorsTab = () => {
   const [loading, setLoading] = useState(true);
   const [doctors, setDoctors] = useState<any[]>([]);
   const [bookOpen, setBookOpen] = useState<string | null>(null);
+  const [presetSlot, setPresetSlot] = useState<string>("");
+  const [nextSlots, setNextSlots] = useState<Record<string, { time: string; slotMinutes: number }[]>>({});
 
   useEffect(() => {
     (async () => {
@@ -302,7 +304,34 @@ const DoctorsTab = () => {
 
       setDoctors(list);
       setLoading(false);
+
+      if (list.length > 0) {
+        const { data: ns } = await supabase.functions.invoke("next-slots", {
+          body: {
+            doctorIds: list.map((d) => d.id),
+            tzOffsetMinutes: new Date().getTimezoneOffset(),
+            perDoctor: 3,
+            lookaheadDays: 14,
+          },
+        });
+        setNextSlots(((ns as any)?.slots) ?? {});
+      }
     })();
+  }, []);
+
+  // Deep-link: open booking dialog when ?doctor=&slot= is present (from homepage chips)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const doc = params.get("doctor");
+    const slot = params.get("slot");
+    if (doc) {
+      if (slot) setPresetSlot(slot);
+      setBookOpen(doc);
+      const url = new URL(window.location.href);
+      url.searchParams.delete("doctor");
+      url.searchParams.delete("slot");
+      window.history.replaceState({}, "", url.toString());
+    }
   }, []);
 
   if (loading) return <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />;
@@ -331,16 +360,43 @@ const DoctorsTab = () => {
             </div>
           )}
           {d.bio && <p className="text-sm text-muted-foreground mt-3 line-clamp-3">{d.bio}</p>}
+          <div className="mt-4">
+            <div className="text-xs font-medium text-muted-foreground mb-2">Next available</div>
+            {nextSlots[d.id] === undefined ? (
+              <div className="flex gap-1.5">
+                {[0, 1, 2].map((i) => <div key={i} className="h-7 w-20 rounded-md bg-muted animate-pulse" />)}
+              </div>
+            ) : nextSlots[d.id].length === 0 ? (
+              <div className="text-xs text-muted-foreground italic">No openings in the next 14 days</div>
+            ) : (
+              <div className="flex flex-wrap gap-1.5">
+                {nextSlots[d.id].map((s) => {
+                  const dt = new Date(s.time);
+                  const label = `${format(dt, "EEE, MMM d")} · ${format(dt, "h:mm a")}`;
+                  return (
+                    <button
+                      key={s.time}
+                      type="button"
+                      onClick={() => { setPresetSlot(s.time); setBookOpen(d.id); }}
+                      className="text-xs px-2.5 py-1 rounded-md border border-border bg-secondary/40 hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors"
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
           <div className="flex items-center justify-between mt-5 pt-4 border-t">
             <div className="text-sm">
               <span className="text-muted-foreground">Fee </span>
               <span className="font-semibold">₹{Number(d.consultation_fee || 0).toLocaleString("en-IN")}</span>
             </div>
-            <Dialog open={bookOpen === d.id} onOpenChange={(o) => setBookOpen(o ? d.id : null)}>
+            <Dialog open={bookOpen === d.id} onOpenChange={(o) => { setBookOpen(o ? d.id : null); if (!o) setPresetSlot(""); }}>
               <DialogTrigger asChild>
-                <Button size="sm" variant="hero" className="rounded-full">Book</Button>
+                <Button size="sm" variant="hero" className="rounded-full" onClick={() => setPresetSlot("")}>Book</Button>
               </DialogTrigger>
-              <BookDialog doctor={d} onDone={() => setBookOpen(null)} />
+              <BookDialog doctor={d} initialSlot={bookOpen === d.id ? presetSlot : ""} onDone={() => { setBookOpen(null); setPresetSlot(""); }} />
             </Dialog>
           </div>
         </Card>
@@ -349,18 +405,27 @@ const DoctorsTab = () => {
   );
 };
 
-const BookDialog = ({ doctor, onDone }: { doctor: any; onDone: () => void }) => {
+const BookDialog = ({ doctor, onDone, initialSlot }: { doctor: any; onDone: () => void; initialSlot?: string }) => {
   const { user } = useAuth();
   const [busy, setBusy] = useState(false);
-  const [date, setDate] = useState<string>(() => new Date().toISOString().slice(0, 10));
-  const [selectedSlot, setSelectedSlot] = useState<string>("");
+  const [date, setDate] = useState<string>(() => {
+    if (initialSlot) {
+      const d = new Date(initialSlot);
+      if (!Number.isNaN(d.getTime())) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+    }
+    return new Date().toISOString().slice(0, 10);
+  });
+  const [selectedSlot, setSelectedSlot] = useState<string>(initialSlot ?? "");
   const [reason, setReason] = useState("");
   const [errorInfo, setErrorInfo] = useState<{ stage: string; message: string; code?: string; details?: string; hint?: string } | null>(null);
   const [slotsLoading, setSlotsLoading] = useState(false);
   const [slots, setSlots] = useState<{ time: string; available: boolean; past: boolean }[]>([]);
 
-  // Prefill from Quick Consult draft
+  // Prefill from Quick Consult draft (only when no preset slot)
   useEffect(() => {
+    if (initialSlot) return;
     try {
       const raw = sessionStorage.getItem("ic_quick_consult");
       if (!raw) return;
@@ -371,14 +436,14 @@ const BookDialog = ({ doctor, onDone }: { doctor: any; onDone: () => void }) => 
         if (!Number.isNaN(d.getTime())) setDate(d.toISOString().slice(0, 10));
       }
     } catch { /* ignore */ }
-  }, []);
+  }, [initialSlot]);
 
   // Load slots whenever date changes
   useEffect(() => {
     let cancelled = false;
     if (!date) return;
     setSlotsLoading(true);
-    setSelectedSlot("");
+    setSelectedSlot((prev) => (initialSlot && prev === initialSlot ? prev : ""));
     (async () => {
       const { data, error } = await supabase.functions.invoke("list-slots", {
         body: { doctorId: doctor.id, date, tzOffsetMinutes: new Date().getTimezoneOffset() },
@@ -389,11 +454,15 @@ const BookDialog = ({ doctor, onDone }: { doctor: any; onDone: () => void }) => 
         setSlotsLoading(false);
         return;
       }
-      setSlots((data as any)?.slots ?? []);
+      const list = (data as any)?.slots ?? [];
+      setSlots(list);
+      if (initialSlot && list.some((s: any) => s.time === initialSlot && s.available)) {
+        setSelectedSlot(initialSlot);
+      }
       setSlotsLoading(false);
     })();
     return () => { cancelled = true; };
-  }, [doctor.id, date]);
+  }, [doctor.id, date, initialSlot]);
 
   const callBookingFunction = async (whenIso: string) => {
     const { data, error } = await supabase.functions.invoke("book-appointment", {

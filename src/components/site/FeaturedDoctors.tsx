@@ -116,6 +116,7 @@ const FeaturedDoctors = () => {
   const [loading, setLoading] = useState(true);
   const [specialty, setSpecialty] = useState<string>("all");
   const [location, setLocation] = useState<string>("");
+  const [nextSlots, setNextSlots] = useState<Record<string, { time: string }[]>>({});
 
   useEffect(() => {
     (async () => {
@@ -129,8 +130,21 @@ const FeaturedDoctors = () => {
         return;
       }
 
-      setDoctors(((data as { doctors?: (DoctorRow & { full_name?: string | null })[] })?.doctors ?? []));
+      const list = ((data as { doctors?: (DoctorRow & { full_name?: string | null })[] })?.doctors ?? []);
+      setDoctors(list);
       setLoading(false);
+
+      if (list.length > 0) {
+        const { data: ns } = await supabase.functions.invoke("next-slots", {
+          body: {
+            doctorIds: list.map((d) => d.id),
+            tzOffsetMinutes: new Date().getTimezoneOffset(),
+            perDoctor: 2,
+            lookaheadDays: 14,
+          },
+        });
+        setNextSlots(((ns as any)?.slots) ?? {});
+      }
     })();
   }, []);
 
@@ -240,6 +254,32 @@ const FeaturedDoctors = () => {
                         <span className="line-clamp-2">{d.address}</span>
                       </div>
                     )}
+                    <div className="mt-4">
+                      <div className="text-xs font-medium text-muted-foreground mb-2">Next available</div>
+                      {nextSlots[d.id] === undefined ? (
+                        <div className="flex gap-1.5">
+                          {[0, 1].map((k) => <div key={k} className="h-7 w-24 rounded-md bg-muted animate-pulse" />)}
+                        </div>
+                      ) : nextSlots[d.id].length === 0 ? (
+                        <div className="text-xs text-muted-foreground italic">No openings in the next 14 days</div>
+                      ) : (
+                        <div className="flex flex-wrap gap-1.5">
+                          {nextSlots[d.id].map((s) => {
+                            const dt = new Date(s.time);
+                            const label = `${dt.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })} · ${dt.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: true })}`;
+                            return (
+                              <Link
+                                key={s.time}
+                                to={`/patient/doctors?doctor=${d.id}&slot=${encodeURIComponent(s.time)}`}
+                                className="text-xs px-2.5 py-1 rounded-md border border-border bg-secondary/40 hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors"
+                              >
+                                {label}
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
                     <div className="mt-5 flex items-center justify-between">
                       <div className="text-sm">
                         {d.consultation_fee && d.consultation_fee > 0 ? (
