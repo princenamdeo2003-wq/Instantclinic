@@ -381,7 +381,8 @@ const DoctorsTab = () => {
                     <button
                       key={s.time}
                       type="button"
-                      onClick={() => { setPresetSlot(s.time); setBookOpen(d.id); }}
+                      title="Book this slot in one click"
+                      onClick={() => { setPresetSlot(s.time); setAutoConfirm(true); setBookOpen(d.id); }}
                       className="text-xs px-2.5 py-1 rounded-md border border-border bg-secondary/40 hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors"
                     >
                       {label}
