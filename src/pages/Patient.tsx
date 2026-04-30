@@ -415,7 +415,7 @@ const DoctorsTab = () => {
   );
 };
 
-const BookDialog = ({ doctor, onDone, initialSlot }: { doctor: any; onDone: () => void; initialSlot?: string }) => {
+const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm }: { doctor: any; onDone: () => void; initialSlot?: string; autoConfirm?: boolean }) => {
   const { user } = useAuth();
   const [busy, setBusy] = useState(false);
   const [date, setDate] = useState<string>(() => {
