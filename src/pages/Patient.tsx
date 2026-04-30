@@ -319,6 +319,21 @@ const DoctorsTab = () => {
     })();
   }, []);
 
+  // Deep-link: open booking dialog when ?doctor=&slot= is present (from homepage chips)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const doc = params.get("doctor");
+    const slot = params.get("slot");
+    if (doc) {
+      if (slot) setPresetSlot(slot);
+      setBookOpen(doc);
+      const url = new URL(window.location.href);
+      url.searchParams.delete("doctor");
+      url.searchParams.delete("slot");
+      window.history.replaceState({}, "", url.toString());
+    }
+  }, []);
+
   if (loading) return <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />;
 
   return (
