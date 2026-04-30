@@ -397,11 +397,16 @@ const DoctorsTab = () => {
               <span className="text-muted-foreground">Fee </span>
               <span className="font-semibold">₹{Number(d.consultation_fee || 0).toLocaleString("en-IN")}</span>
             </div>
-            <Dialog open={bookOpen === d.id} onOpenChange={(o) => { setBookOpen(o ? d.id : null); if (!o) setPresetSlot(""); }}>
+            <Dialog open={bookOpen === d.id} onOpenChange={(o) => { setBookOpen(o ? d.id : null); if (!o) { setPresetSlot(""); setAutoConfirm(false); } }}>
               <DialogTrigger asChild>
-                <Button size="sm" variant="hero" className="rounded-full" onClick={() => setPresetSlot("")}>Book</Button>
+                <Button size="sm" variant="hero" className="rounded-full" onClick={() => { setPresetSlot(""); setAutoConfirm(false); }}>Book</Button>
               </DialogTrigger>
-              <BookDialog doctor={d} initialSlot={bookOpen === d.id ? presetSlot : ""} onDone={() => { setBookOpen(null); setPresetSlot(""); }} />
+              <BookDialog
+                doctor={d}
+                initialSlot={bookOpen === d.id ? presetSlot : ""}
+                autoConfirm={bookOpen === d.id ? autoConfirm : false}
+                onDone={() => { setBookOpen(null); setPresetSlot(""); setAutoConfirm(false); }}
+              />
             </Dialog>
           </div>
         </Card>
