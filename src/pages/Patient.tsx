@@ -283,6 +283,7 @@ const DoctorsTab = () => {
   const [doctors, setDoctors] = useState<any[]>([]);
   const [bookOpen, setBookOpen] = useState<string | null>(null);
   const [presetSlot, setPresetSlot] = useState<string>("");
+  const [autoConfirm, setAutoConfirm] = useState<boolean>(false);
   const [nextSlots, setNextSlots] = useState<Record<string, { time: string; slotMinutes: number }[]>>({});
 
   useEffect(() => {
