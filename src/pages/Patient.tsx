@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Routes, Route, Navigate, Link } from "react-router-dom";
+import { Routes, Route, Navigate, Link, useNavigate } from "react-router-dom";
 import { DashboardShell } from "@/components/DashboardShell";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -279,12 +279,23 @@ const RecordsTab = () => {
 
 const DoctorsTab = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [doctors, setDoctors] = useState<any[]>([]);
   const [bookOpen, setBookOpen] = useState<string | null>(null);
   const [presetSlot, setPresetSlot] = useState<string>("");
   const [autoConfirm, setAutoConfirm] = useState<boolean>(false);
   const [nextSlots, setNextSlots] = useState<Record<string, { time: string; slotMinutes: number }[]>>({});
+
+  // After a successful booking from the slot chips, jump to the appointments tab so patients see it instantly.
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const detail = (e as CustomEvent<{ autoConfirm?: boolean }>).detail;
+      if (detail?.autoConfirm) navigate("/patient");
+    };
+    window.addEventListener("ic:appointment-booked", handler);
+    return () => window.removeEventListener("ic:appointment-booked", handler);
+  }, [navigate]);
 
   useEffect(() => {
     (async () => {
@@ -503,6 +514,7 @@ const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm }: { doctor: any;
       await callBookingFunction(slotIso);
       sessionStorage.removeItem("ic_quick_consult");
       toast.success("Appointment requested — awaiting doctor confirmation");
+      window.dispatchEvent(new CustomEvent("ic:appointment-booked", { detail: { slotIso, autoConfirm: !!autoConfirm } }));
       onDone();
     } catch (err: any) {
       stage = err?.stage || stage;
@@ -692,6 +704,13 @@ const AppointmentsTab = () => {
       )
       .subscribe();
     return () => { supabase.removeChannel(ch); };
+  }, [patientId]);
+
+  // Instant refresh after a booking is confirmed (works even before realtime arrives).
+  useEffect(() => {
+    const handler = () => { if (patientId) void load(patientId); };
+    window.addEventListener("ic:appointment-booked", handler);
+    return () => window.removeEventListener("ic:appointment-booked", handler);
   }, [patientId]);
 
   if (loading) return <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />;
