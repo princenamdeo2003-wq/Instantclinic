@@ -503,6 +503,7 @@ const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm }: { doctor: any;
       await callBookingFunction(slotIso);
       sessionStorage.removeItem("ic_quick_consult");
       toast.success("Appointment requested — awaiting doctor confirmation");
+      window.dispatchEvent(new CustomEvent("ic:appointment-booked", { detail: { slotIso, autoConfirm: !!autoConfirm } }));
       onDone();
     } catch (err: any) {
       stage = err?.stage || stage;
