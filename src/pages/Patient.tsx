@@ -632,12 +632,41 @@ const AppointmentsTab = () => {
   const load = async (pid?: string) => {
     const id = pid ?? patientId;
     if (!id) return;
-    const { data } = await supabase
+    const { data: appts, error } = await supabase
       .from("appointments")
-      .select("*, doctor:doctors(specialty, profile:profiles(full_name))")
+      .select("*")
       .eq("patient_id", id)
       .order("scheduled_at", { ascending: false });
-    setItems(data ?? []);
+    if (error) {
+      console.error("load appointments error", error);
+      setItems([]);
+      return;
+    }
+    const rows = appts ?? [];
+    const doctorIds = Array.from(new Set(rows.map((r: any) => r.doctor_id).filter(Boolean)));
+    let doctorMap = new Map<string, { specialty: string | null; user_id: string }>();
+    let profileMap = new Map<string, { full_name: string | null }>();
+    if (doctorIds.length) {
+      const { data: docs } = await supabase
+        .from("doctors")
+        .select("id, specialty, user_id")
+        .in("id", doctorIds);
+      (docs ?? []).forEach((d: any) => doctorMap.set(d.id, { specialty: d.specialty, user_id: d.user_id }));
+      const userIds = Array.from(new Set((docs ?? []).map((d: any) => d.user_id).filter(Boolean)));
+      if (userIds.length) {
+        const { data: profs } = await supabase
+          .from("profiles")
+          .select("user_id, full_name")
+          .in("user_id", userIds);
+        (profs ?? []).forEach((p: any) => profileMap.set(p.user_id, { full_name: p.full_name }));
+      }
+    }
+    const merged = rows.map((r: any) => {
+      const d = doctorMap.get(r.doctor_id);
+      const prof = d ? profileMap.get(d.user_id) : undefined;
+      return { ...r, doctor: d ? { specialty: d.specialty, profile: { full_name: prof?.full_name ?? null } } : null };
+    });
+    setItems(merged);
   };
 
   useEffect(() => {
