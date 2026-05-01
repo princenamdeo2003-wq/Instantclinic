@@ -370,7 +370,9 @@ const UploadDialog = ({
       setKind("old_prescription"); setLabel(""); setNotes(""); setFile(null);
       onDone();
     } catch (e: any) {
-      toast.error(friendlyUploadError(e));
+      console.error("[PatientRecords] upload failed", e);
+      const detail = e?.message || e?.error_description || "";
+      toast.error(`${friendlyUploadError(e)}${detail ? ` — ${detail}` : ""}`);
     } finally {
       setBusy(false);
     }
