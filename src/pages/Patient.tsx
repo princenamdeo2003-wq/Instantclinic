@@ -706,6 +706,13 @@ const AppointmentsTab = () => {
     return () => { supabase.removeChannel(ch); };
   }, [patientId]);
 
+  // Instant refresh after a booking is confirmed (works even before realtime arrives).
+  useEffect(() => {
+    const handler = () => { if (patientId) void load(patientId); };
+    window.addEventListener("ic:appointment-booked", handler);
+    return () => window.removeEventListener("ic:appointment-booked", handler);
+  }, [patientId]);
+
   if (loading) return <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />;
 
   return (
