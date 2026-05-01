@@ -738,12 +738,30 @@ const PrescriptionsTab = () => {
       if (!user) return;
       const { data: pat } = await supabase.from("patients").select("id").eq("user_id", user.id).maybeSingle();
       if (!pat) { setLoading(false); return; }
-      const { data } = await supabase
+      const { data: rxs } = await supabase
         .from("prescriptions")
-        .select("*, doctor:doctors(specialty, profile:profiles(full_name))")
+        .select("*")
         .eq("patient_id", pat.id)
         .order("issued_at", { ascending: false });
-      setItems(data ?? []);
+      const rows = rxs ?? [];
+      const doctorIds = Array.from(new Set(rows.map((r: any) => r.doctor_id).filter(Boolean)));
+      const doctorMap = new Map<string, any>();
+      const profileMap = new Map<string, any>();
+      if (doctorIds.length) {
+        const { data: docs } = await supabase.from("doctors").select("id, specialty, user_id").in("id", doctorIds);
+        (docs ?? []).forEach((d: any) => doctorMap.set(d.id, d));
+        const userIds = Array.from(new Set((docs ?? []).map((d: any) => d.user_id).filter(Boolean)));
+        if (userIds.length) {
+          const { data: profs } = await supabase.from("profiles").select("user_id, full_name").in("user_id", userIds);
+          (profs ?? []).forEach((p: any) => profileMap.set(p.user_id, p));
+        }
+      }
+      const merged = rows.map((r: any) => {
+        const d = doctorMap.get(r.doctor_id);
+        const prof = d ? profileMap.get(d.user_id) : null;
+        return { ...r, doctor: d ? { specialty: d.specialty, profile: { full_name: prof?.full_name ?? null } } : null };
+      });
+      setItems(merged);
       setLoading(false);
     })();
   }, [user]);
