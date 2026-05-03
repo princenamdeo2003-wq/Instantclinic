@@ -371,8 +371,23 @@ const UploadDialog = ({
       onDone();
     } catch (e: any) {
       console.error("[PatientRecords] upload failed", e);
-      const detail = e?.message || e?.error_description || "";
-      toast.error(`${friendlyUploadError(e)}${detail ? ` — ${detail}` : ""}`);
+      const parts = [
+        e?.message,
+        e?.error_description,
+        e?.error?.message,
+        e?.error,
+        e?.details,
+        e?.hint,
+        e?.statusCode ? `status ${e.statusCode}` : null,
+        e?.status ? `status ${e.status}` : null,
+      ]
+        .filter((p) => typeof p === "string" && p.trim().length > 0)
+        .filter((p, i, arr) => arr.indexOf(p) === i);
+      let detail = parts.join(" · ");
+      if (!detail) {
+        try { detail = JSON.stringify(e); } catch { detail = String(e); }
+      }
+      toast.error(`${friendlyUploadError(e)}${detail ? ` — ${detail}` : ""}`, { duration: 12000 });
     } finally {
       setBusy(false);
     }
