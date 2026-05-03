@@ -346,11 +346,25 @@ const UploadDialog = ({
         }
       }
 
-      // Force application/pdf for PDFs regardless of what the browser reported,
-      // so Supabase serves it with the right Content-Type for in-app preview.
+      // Live-fetch the auth user id so the storage path's first folder always
+      // matches auth.uid() — storage RLS requires (storage.foldername(name))[1] = auth.uid().
+      const { data: authData, error: authErr } = await supabase.auth.getUser();
+      if (authErr || !authData?.user?.id) {
+        throw new Error("You're signed out. Please sign in again to upload records.");
+      }
+      const authUid = authData.user.id;
+      if (userId && userId !== authUid) {
+        console.warn("[PatientRecords] prop userId does not match auth.uid()", { propUserId: userId, authUid });
+      }
+
       const contentType = isPdf ? "application/pdf" : mime;
 
-      const path = `${userId}/${kind}/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
+      const path = `${authUid}/${kind}/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
+      const firstFolder = path.split("/")[0];
+      if (firstFolder !== authUid) {
+        throw new Error(`Upload path must start with your user id (${authUid}) so storage policy allows it.`);
+      }
+
       const { error: upErr } = await supabase.storage
         .from("patient-documents")
         .upload(path, file, { contentType, upsert: false, cacheControl: "3600" });
