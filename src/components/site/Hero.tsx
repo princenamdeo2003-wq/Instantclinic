@@ -1,94 +1,89 @@
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Video, Shield, Clock } from "lucide-react";
+import { ArrowRight, Video, ShieldCheck } from "lucide-react";
 import heroDoctor from "@/assets/hero-doctor.jpg";
 import QuickConsultDialog from "@/components/site/QuickConsultDialog";
 
 const Hero = () => {
   return (
-    <section className="relative pt-32 pb-20 lg:pt-40 lg:pb-28 overflow-hidden bg-gradient-soft">
-      {/* decorative blobs */}
-      <div className="pointer-events-none absolute -top-32 -left-32 w-[480px] h-[480px] rounded-full bg-primary-glow/20 blur-3xl" />
-      <div className="pointer-events-none absolute top-40 -right-20 w-[420px] h-[420px] rounded-full bg-accent/15 blur-3xl" />
+    <section className="relative pt-28 pb-20 lg:pt-36 lg:pb-32 overflow-hidden bg-background">
+      {/* subtle editorial backdrop */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-soft opacity-60" />
+      <div className="pointer-events-none absolute -top-40 -left-24 w-[520px] h-[520px] rounded-full bg-primary-glow/10 blur-3xl" />
 
-      <div className="container relative grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-        <div className="animate-fade-up">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-background/80 backdrop-blur border border-border shadow-soft mb-6">
-            <span className="relative flex w-2 h-2">
+      <div className="container relative grid lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+        {/* Left: editorial copy */}
+        <div className="lg:col-span-7 animate-fade-up">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-card/70 backdrop-blur border border-border/70 mb-8">
+            <span className="relative flex w-1.5 h-1.5">
               <span className="animate-pulse-ring absolute inline-flex h-full w-full rounded-full bg-primary-glow" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
+              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-primary" />
             </span>
-            <span className="text-xs font-medium text-foreground">Doctors online now · Avg. wait 4 min</span>
+            <span className="text-[11px] tracking-[0.14em] uppercase font-medium text-foreground/80">
+              Doctors online · Avg. wait 4 min
+            </span>
           </div>
 
-          <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl font-semibold leading-[1.02] tracking-tight">
-            See a doctor in <span className="italic text-primary">minutes</span>, not weeks.
+          <h1 className="font-display text-[2.75rem] sm:text-6xl lg:text-[5.25rem] font-semibold leading-[0.98] tracking-[-0.02em] text-foreground">
+            Healthcare,
+            <br />
+            <span className="italic font-normal text-primary">on your time.</span>
           </h1>
 
-          <p className="mt-6 text-lg text-muted-foreground max-w-xl leading-relaxed">
-            Instant Clinic connects you to licensed physicians 24/7 for urgent care, prescriptions,
-            mental health and follow-ups — all from your phone.
+          <p className="mt-7 text-lg lg:text-xl text-muted-foreground max-w-xl leading-[1.55]">
+            Connect with licensed physicians in minutes — for urgent care,
+            prescriptions, follow-ups and mental health support.
           </p>
 
-          <div className="mt-9 flex flex-wrap gap-3 items-center">
+          <div className="mt-10 flex flex-wrap gap-3 items-center">
             <QuickConsultDialog
               trigger={
-                <Button variant="hero" size="xl" className="animate-pulse-ring shadow-elevated" aria-label="Start a quick consult">
+                <Button variant="hero" size="xl" className="shadow-elevated" aria-label="Start a quick consult">
                   <Video className="w-5 h-5" /> Consult now <ArrowRight className="w-5 h-5" />
                 </Button>
               }
             />
-            <a href="/auth?role=patient">
-              <Button variant="soft" size="lg">
-                Sign up as patient
-              </Button>
-            </a>
-            <a href="/auth?role=doctor">
-              <Button variant="accent" size="lg">
-                Join as doctor
-              </Button>
-            </a>
-            <a href="#how">
-              <Button variant="soft" size="lg">
-                How it works
-              </Button>
+            <a href="#how" className="text-sm font-medium text-foreground/70 hover:text-foreground underline-offset-4 hover:underline px-2 py-2">
+              See how it works
             </a>
           </div>
 
-          <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 text-sm text-muted-foreground">
-            <div className="flex items-center gap-2"><Shield className="w-4 h-4 text-primary" /> HIPAA compliant</div>
-            <div className="flex items-center gap-2"><Clock className="w-4 h-4 text-primary" /> 24/7 access</div>
-            <div className="flex items-center gap-2">⭐ 4.9 from 12k+ reviews</div>
+          {/* refined trust row */}
+          <div className="mt-12 pt-8 border-t border-border/60 flex flex-wrap items-center gap-x-10 gap-y-4 text-sm text-muted-foreground">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-primary" />
+              <span>HIPAA compliant</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="font-display text-foreground text-base font-semibold tracking-tight">4.9</span>
+              <span>· 12k+ patient reviews</span>
+            </div>
+            <div className="hidden sm:flex items-center gap-2">
+              <span className="font-display text-foreground text-base font-semibold tracking-tight">24/7</span>
+              <span>· Always available</span>
+            </div>
           </div>
         </div>
 
-        <div className="relative animate-fade-up" style={{ animationDelay: "0.15s" }}>
-          <div className="relative rounded-[2rem] overflow-hidden shadow-elevated">
+        {/* Right: portrait-style image, single floating card */}
+        <div className="lg:col-span-5 relative animate-fade-up" style={{ animationDelay: "0.15s" }}>
+          <div className="relative rounded-[2rem] overflow-hidden shadow-elevated bg-secondary">
             <img
               src={heroDoctor}
               alt="Telemedicine doctor on a video consultation with Instant Clinic"
-              width={1280}
+              width={1024}
               height={1280}
-              className="w-full h-full object-cover aspect-square"
+              className="w-full h-full object-cover aspect-[4/5]"
             />
-            <div className="absolute inset-0 bg-gradient-to-tr from-primary/20 via-transparent to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-foreground/30 via-transparent to-transparent" />
           </div>
 
-          {/* floating cards */}
-          <div className="absolute -left-4 lg:-left-10 bottom-10 bg-card rounded-2xl shadow-elevated p-4 flex items-center gap-3 animate-float w-[230px]">
-            <div className="w-10 h-10 rounded-xl bg-primary/10 grid place-items-center">
-              <Video className="w-5 h-5 text-primary" />
+          <div className="absolute -left-3 lg:-left-8 bottom-8 bg-card/95 backdrop-blur rounded-2xl shadow-elevated px-4 py-3 flex items-center gap-3 animate-float w-[230px] border border-border/60">
+            <div className="w-9 h-9 rounded-xl bg-primary/10 grid place-items-center shrink-0">
+              <Video className="w-4 h-4 text-primary" />
             </div>
-            <div>
-              <div className="text-xs text-muted-foreground">Live consultation</div>
-              <div className="text-sm font-semibold">Dr. Amara · 02:14</div>
-            </div>
-          </div>
-
-          <div className="absolute -right-2 lg:-right-6 top-12 bg-card rounded-2xl shadow-elevated p-4 animate-float w-[210px]" style={{ animationDelay: "1s" }}>
-            <div className="text-xs text-muted-foreground mb-1">Prescription sent</div>
-            <div className="text-sm font-semibold">Pharmacy · 0.4 mi away</div>
-            <div className="mt-2 h-1.5 rounded-full bg-secondary overflow-hidden">
-              <div className="h-full w-4/5 bg-gradient-accent rounded-full" />
+            <div className="min-w-0">
+              <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Live consultation</div>
+              <div className="text-sm font-semibold truncate">Dr. Amara · 02:14</div>
             </div>
           </div>
         </div>
