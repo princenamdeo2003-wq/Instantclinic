@@ -242,6 +242,7 @@ const AppointmentCard = ({
   a, doctorId, onChanged,
 }: { a: any; doctorId: string; onChanged: () => void }) => {
   const [rxOpen, setRxOpen] = useState(false);
+  const [recordsOpen, setRecordsOpen] = useState(false);
   const [busy, setBusy] = useState<null | "confirm" | "complete" | "cancel">(null);
 
   const confirm = async () => {
