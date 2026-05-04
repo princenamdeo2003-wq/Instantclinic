@@ -301,7 +301,10 @@ const AppointmentCard = ({
             </div>
           )}
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row shrink-0">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap shrink-0">
+          <Button size="sm" variant="outline" onClick={() => setRecordsOpen(true)}>
+            <FolderOpen className="w-4 h-4" /> Records
+          </Button>
           {a.status === "pending" && (
             <>
               <Button size="sm" variant="hero" onClick={confirm} disabled={busy !== null}>
