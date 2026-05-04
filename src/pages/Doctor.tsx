@@ -349,6 +349,15 @@ const AppointmentCard = ({
           )}
         </div>
       </div>
+      {a.patient?.id && (
+        <PatientRecordsViewer
+          open={recordsOpen}
+          onOpenChange={setRecordsOpen}
+          patientId={a.patient.id}
+          patientUserId={a.patient.user_id ?? null}
+          patientName={a.patient?.profile?.full_name ?? null}
+        />
+      )}
     </Card>
   );
 };
