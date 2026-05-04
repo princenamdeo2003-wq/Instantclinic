@@ -13,7 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import {
   Loader2, Video, FileText, CheckCircle2, Clock, Copy, X, Upload,
-  Trash2, Plus, Paperclip, Download,
+  Trash2, Plus, Paperclip, Download, FolderOpen,
 } from "lucide-react";
 import { toast } from "sonner";
 import { generateJitsiLink } from "@/lib/jitsi";
@@ -22,6 +22,7 @@ import { DoctorShareCard } from "@/components/DoctorShareCard";
 import { DoctorPhotoUpload } from "@/components/DoctorPhotoUpload";
 import { PaymentQRUpload } from "@/components/PaymentQRUpload";
 import { DoctorAvailability } from "@/components/DoctorAvailability";
+import { PatientRecordsViewer } from "@/components/PatientRecordsViewer";
 
 type DoctorRow = {
   id: string; user_id: string; registration_no: string; qualifications: string;
