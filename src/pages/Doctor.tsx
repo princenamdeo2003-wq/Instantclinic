@@ -13,7 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import {
   Loader2, Video, FileText, CheckCircle2, Clock, Copy, X, Upload,
-  Trash2, Plus, Paperclip, Download,
+  Trash2, Plus, Paperclip, Download, FolderOpen,
 } from "lucide-react";
 import { toast } from "sonner";
 import { generateJitsiLink } from "@/lib/jitsi";
@@ -22,6 +22,7 @@ import { DoctorShareCard } from "@/components/DoctorShareCard";
 import { DoctorPhotoUpload } from "@/components/DoctorPhotoUpload";
 import { PaymentQRUpload } from "@/components/PaymentQRUpload";
 import { DoctorAvailability } from "@/components/DoctorAvailability";
+import { PatientRecordsViewer } from "@/components/PatientRecordsViewer";
 
 type DoctorRow = {
   id: string; user_id: string; registration_no: string; qualifications: string;
@@ -241,6 +242,7 @@ const AppointmentCard = ({
   a, doctorId, onChanged,
 }: { a: any; doctorId: string; onChanged: () => void }) => {
   const [rxOpen, setRxOpen] = useState(false);
+  const [recordsOpen, setRecordsOpen] = useState(false);
   const [busy, setBusy] = useState<null | "confirm" | "complete" | "cancel">(null);
 
   const confirm = async () => {
@@ -299,7 +301,10 @@ const AppointmentCard = ({
             </div>
           )}
         </div>
-        <div className="flex flex-col gap-2 sm:flex-row shrink-0">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap shrink-0">
+          <Button size="sm" variant="outline" onClick={() => setRecordsOpen(true)}>
+            <FolderOpen className="w-4 h-4" /> Records
+          </Button>
           {a.status === "pending" && (
             <>
               <Button size="sm" variant="hero" onClick={confirm} disabled={busy !== null}>
@@ -344,6 +349,15 @@ const AppointmentCard = ({
           )}
         </div>
       </div>
+      {a.patient?.id && (
+        <PatientRecordsViewer
+          open={recordsOpen}
+          onOpenChange={setRecordsOpen}
+          patientId={a.patient.id}
+          patientUserId={a.patient.user_id ?? null}
+          patientName={a.patient?.profile?.full_name ?? null}
+        />
+      )}
     </Card>
   );
 };
