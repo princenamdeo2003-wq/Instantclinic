@@ -13,8 +13,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import {
   Loader2, Video, FileText, CheckCircle2, Clock, Copy, X, Upload,
-  Trash2, Plus, Paperclip, Download, FolderOpen,
+  Trash2, Plus, Paperclip, Download, FolderOpen, MessageCircle,
 } from "lucide-react";
+import { AppointmentChat } from "@/components/AppointmentChat";
 import { toast } from "sonner";
 import { generateJitsiLink } from "@/lib/jitsi";
 import { format, isAfter, isBefore } from "date-fns";
