@@ -244,6 +244,7 @@ const AppointmentCard = ({
 }: { a: any; doctorId: string; onChanged: () => void }) => {
   const [rxOpen, setRxOpen] = useState(false);
   const [recordsOpen, setRecordsOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
   const [busy, setBusy] = useState<null | "confirm" | "complete" | "cancel">(null);
 
   const confirm = async () => {
