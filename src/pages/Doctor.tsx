@@ -13,8 +13,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import {
   Loader2, Video, FileText, CheckCircle2, Clock, Copy, X, Upload,
-  Trash2, Plus, Paperclip, Download, FolderOpen,
+  Trash2, Plus, Paperclip, Download, FolderOpen, MessageCircle,
 } from "lucide-react";
+import { AppointmentChat } from "@/components/AppointmentChat";
 import { toast } from "sonner";
 import { generateJitsiLink } from "@/lib/jitsi";
 import { format, isAfter, isBefore } from "date-fns";
@@ -243,6 +244,7 @@ const AppointmentCard = ({
 }: { a: any; doctorId: string; onChanged: () => void }) => {
   const [rxOpen, setRxOpen] = useState(false);
   const [recordsOpen, setRecordsOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
   const [busy, setBusy] = useState<null | "confirm" | "complete" | "cancel">(null);
 
   const confirm = async () => {
@@ -317,6 +319,9 @@ const AppointmentCard = ({
           )}
           {a.status === "confirmed" && (
             <>
+              <Button size="sm" variant="outline" onClick={() => setChatOpen(true)}>
+                <MessageCircle className="w-4 h-4" /> Chat
+              </Button>
               <Dialog open={rxOpen} onOpenChange={setRxOpen}>
                 <DialogTrigger asChild>
                   <Button size="sm" variant="soft"><FileText className="w-4 h-4" /> Prescribe</Button>
@@ -336,16 +341,21 @@ const AppointmentCard = ({
             </>
           )}
           {a.status === "completed" && (
-            <Dialog open={rxOpen} onOpenChange={setRxOpen}>
-              <DialogTrigger asChild>
-                <Button size="sm" variant="soft"><FileText className="w-4 h-4" /> Add prescription</Button>
-              </DialogTrigger>
-              <PrescriptionDialog
-                appointment={a}
-                doctorId={doctorId}
-                onDone={() => { setRxOpen(false); onChanged(); }}
-              />
-            </Dialog>
+            <>
+              <Button size="sm" variant="outline" onClick={() => setChatOpen(true)}>
+                <MessageCircle className="w-4 h-4" /> Chat
+              </Button>
+              <Dialog open={rxOpen} onOpenChange={setRxOpen}>
+                <DialogTrigger asChild>
+                  <Button size="sm" variant="soft"><FileText className="w-4 h-4" /> Add prescription</Button>
+                </DialogTrigger>
+                <PrescriptionDialog
+                  appointment={a}
+                  doctorId={doctorId}
+                  onDone={() => { setRxOpen(false); onChanged(); }}
+                />
+              </Dialog>
+            </>
           )}
         </div>
       </div>
@@ -356,6 +366,14 @@ const AppointmentCard = ({
           patientId={a.patient.id}
           patientUserId={a.patient.user_id ?? null}
           patientName={a.patient?.profile?.full_name ?? null}
+        />
+      )}
+      {(a.status === "confirmed" || a.status === "completed") && (
+        <AppointmentChat
+          open={chatOpen}
+          onOpenChange={setChatOpen}
+          appointmentId={a.id}
+          counterpartName={a.patient?.profile?.full_name ?? "Patient"}
         />
       )}
     </Card>

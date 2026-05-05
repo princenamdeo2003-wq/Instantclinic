@@ -14,7 +14,8 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
-import { Loader2, Video, Calendar, FileText, Stethoscope, MapPin, FolderHeart, User } from "lucide-react";
+import { Loader2, Video, Calendar, FileText, Stethoscope, MapPin, FolderHeart, User, MessageCircle } from "lucide-react";
+import { AppointmentChat } from "@/components/AppointmentChat";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { PatientRecords } from "@/components/PatientRecords";
@@ -718,32 +719,53 @@ const AppointmentsTab = () => {
   return (
     <div className="space-y-3">
       {items.length === 0 && <Card className="p-8 text-center text-muted-foreground">No appointments yet. <Link to="/patient/doctors" className="text-primary hover:underline">Find a doctor</Link>.</Card>}
-      {items.map((a) => (
-        <Card key={a.id} className="p-5">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="flex-1">
-              <div className="flex items-center gap-2 mb-1">
-                <span className="font-semibold">Dr. {a.doctor?.profile?.full_name}</span>
-                {a.status === "pending" && <Badge variant="secondary">Awaiting confirmation</Badge>}
-                {a.status === "confirmed" && <Badge className="bg-primary text-primary-foreground">Confirmed</Badge>}
-                {a.status === "completed" && <Badge variant="outline">Completed</Badge>}
-                {a.status === "cancelled" && <Badge variant="destructive">Cancelled</Badge>}
-              </div>
-              {a.doctor?.specialty && <div className="text-xs text-muted-foreground">{a.doctor.specialty}</div>}
-              <div className="text-sm text-muted-foreground mt-1">
-                <Calendar className="w-3.5 h-3.5 inline mr-1" /> {format(new Date(a.scheduled_at), "MMM d, yyyy 'at' h:mm a")}
-              </div>
-              {a.reason && <div className="text-sm mt-2">{a.reason}</div>}
-            </div>
-            {a.meeting_link && a.status === "confirmed" && (
-              <a href={a.meeting_link} target="_blank" rel="noreferrer">
-                <Button size="sm" variant="hero"><Video className="w-4 h-4" /> Join</Button>
-              </a>
-            )}
-          </div>
-        </Card>
-      ))}
+      {items.map((a) => <PatientApptCard key={a.id} a={a} />)}
     </div>
+  );
+};
+
+const PatientApptCard = ({ a }: { a: any }) => {
+  const [chatOpen, setChatOpen] = useState(false);
+  const canChat = a.status === "confirmed" || a.status === "completed";
+  return (
+    <Card className="p-5">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex-1">
+          <div className="flex items-center gap-2 mb-1">
+            <span className="font-semibold">Dr. {a.doctor?.profile?.full_name}</span>
+            {a.status === "pending" && <Badge variant="secondary">Awaiting confirmation</Badge>}
+            {a.status === "confirmed" && <Badge className="bg-primary text-primary-foreground">Confirmed</Badge>}
+            {a.status === "completed" && <Badge variant="outline">Completed</Badge>}
+            {a.status === "cancelled" && <Badge variant="destructive">Cancelled</Badge>}
+          </div>
+          {a.doctor?.specialty && <div className="text-xs text-muted-foreground">{a.doctor.specialty}</div>}
+          <div className="text-sm text-muted-foreground mt-1">
+            <Calendar className="w-3.5 h-3.5 inline mr-1" /> {format(new Date(a.scheduled_at), "MMM d, yyyy 'at' h:mm a")}
+          </div>
+          {a.reason && <div className="text-sm mt-2">{a.reason}</div>}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {canChat && (
+            <Button size="sm" variant="outline" onClick={() => setChatOpen(true)}>
+              <MessageCircle className="w-4 h-4" /> Chat
+            </Button>
+          )}
+          {a.meeting_link && a.status === "confirmed" && (
+            <a href={a.meeting_link} target="_blank" rel="noreferrer">
+              <Button size="sm" variant="hero"><Video className="w-4 h-4" /> Join</Button>
+            </a>
+          )}
+        </div>
+      </div>
+      {canChat && (
+        <AppointmentChat
+          open={chatOpen}
+          onOpenChange={setChatOpen}
+          appointmentId={a.id}
+          counterpartName={`Dr. ${a.doctor?.profile?.full_name ?? "Doctor"}`}
+        />
+      )}
+    </Card>
   );
 };
 
