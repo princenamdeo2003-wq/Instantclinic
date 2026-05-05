@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      appointment_messages: {
+        Row: {
+          appointment_id: string
+          body: string
+          created_at: string
+          id: string
+          sender_id: string
+        }
+        Insert: {
+          appointment_id: string
+          body: string
+          created_at?: string
+          id?: string
+          sender_id: string
+        }
+        Update: {
+          appointment_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          sender_id?: string
+        }
+        Relationships: []
+      }
       appointments: {
         Row: {
           created_at: string
@@ -469,6 +493,10 @@ export type Database = {
       }
     }
     Functions: {
+      can_chat_appointment: {
+        Args: { _appointment: string; _user: string }
+        Returns: boolean
+      }
       doctor_treats_patient: {
         Args: { _doctor_user: string; _patient_id: string }
         Returns: boolean
