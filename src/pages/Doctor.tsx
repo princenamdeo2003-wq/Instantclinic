@@ -341,16 +341,21 @@ const AppointmentCard = ({
             </>
           )}
           {a.status === "completed" && (
-            <Dialog open={rxOpen} onOpenChange={setRxOpen}>
-              <DialogTrigger asChild>
-                <Button size="sm" variant="soft"><FileText className="w-4 h-4" /> Add prescription</Button>
-              </DialogTrigger>
-              <PrescriptionDialog
-                appointment={a}
-                doctorId={doctorId}
-                onDone={() => { setRxOpen(false); onChanged(); }}
-              />
-            </Dialog>
+            <>
+              <Button size="sm" variant="outline" onClick={() => setChatOpen(true)}>
+                <MessageCircle className="w-4 h-4" /> Chat
+              </Button>
+              <Dialog open={rxOpen} onOpenChange={setRxOpen}>
+                <DialogTrigger asChild>
+                  <Button size="sm" variant="soft"><FileText className="w-4 h-4" /> Add prescription</Button>
+                </DialogTrigger>
+                <PrescriptionDialog
+                  appointment={a}
+                  doctorId={doctorId}
+                  onDone={() => { setRxOpen(false); onChanged(); }}
+                />
+              </Dialog>
+            </>
           )}
         </div>
       </div>
