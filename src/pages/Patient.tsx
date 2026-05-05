@@ -14,7 +14,8 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
-import { Loader2, Video, Calendar, FileText, Stethoscope, MapPin, FolderHeart, User } from "lucide-react";
+import { Loader2, Video, Calendar, FileText, Stethoscope, MapPin, FolderHeart, User, MessageCircle } from "lucide-react";
+import { AppointmentChat } from "@/components/AppointmentChat";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { PatientRecords } from "@/components/PatientRecords";
