@@ -368,6 +368,14 @@ const AppointmentCard = ({
           patientName={a.patient?.profile?.full_name ?? null}
         />
       )}
+      {(a.status === "confirmed" || a.status === "completed") && (
+        <AppointmentChat
+          open={chatOpen}
+          onOpenChange={setChatOpen}
+          appointmentId={a.id}
+          counterpartName={a.patient?.profile?.full_name ?? "Patient"}
+        />
+      )}
     </Card>
   );
 };
