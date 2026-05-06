@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Video, ShieldCheck } from "lucide-react";
+import { ArrowRight, Video, ShieldCheck, Building2 } from "lucide-react";
+import { Link } from "react-router-dom";
 import heroDoctor from "@/assets/hero-doctor.jpg";
 import QuickConsultDialog from "@/components/site/QuickConsultDialog";
 
@@ -42,6 +43,11 @@ const Hero = () => {
                 </Button>
               }
             />
+            <Link to="/#doctors">
+              <Button variant="soft" size="xl" aria-label="Book a physical clinic visit">
+                <Building2 className="w-5 h-5" /> Visit clinic
+              </Button>
+            </Link>
             <a href="#how" className="text-sm font-medium text-foreground/70 hover:text-foreground underline-offset-4 hover:underline px-2 py-2">
               See how it works
             </a>

@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Loader2, Stethoscope, MapPin, IndianRupee, ArrowRight, QrCode, Copy, MessageCircle } from "lucide-react";
+import { Loader2, Stethoscope, MapPin, IndianRupee, ArrowRight, QrCode, Copy, MessageCircle, Clock, Building2 } from "lucide-react";
 import { toast } from "sonner";
 
 const DoctorPublic = () => {
@@ -107,13 +107,31 @@ const DoctorPublic = () => {
             </div>
           </div>
 
-          {doctor.address && (
-            <div className="mt-4 p-4 rounded-2xl bg-muted/50 flex items-start gap-2">
-              <MapPin className="w-4 h-4 mt-0.5 text-primary shrink-0" />
-              <div>
-                <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Clinic address</div>
-                <div className="text-sm">{doctor.address}</div>
+          {(doctor.address || doctor.clinic_map_url || doctor.clinic_visit_hours) && (
+            <div className="mt-4 p-4 rounded-2xl bg-muted/50 space-y-3">
+              <div className="flex items-center gap-2">
+                <Building2 className="w-4 h-4 text-primary" />
+                <h3 className="font-semibold text-sm">Visit clinic in person</h3>
               </div>
+              {doctor.address && (
+                <div className="flex items-start gap-2">
+                  <MapPin className="w-4 h-4 mt-0.5 text-muted-foreground shrink-0" />
+                  <div className="text-sm">{doctor.address}</div>
+                </div>
+              )}
+              {doctor.clinic_visit_hours && (
+                <div className="flex items-start gap-2">
+                  <Clock className="w-4 h-4 mt-0.5 text-muted-foreground shrink-0" />
+                  <div className="text-sm">{doctor.clinic_visit_hours}</div>
+                </div>
+              )}
+              {doctor.clinic_map_url && (
+                <a href={doctor.clinic_map_url} target="_blank" rel="noopener noreferrer">
+                  <Button variant="soft" size="sm" className="rounded-full">
+                    <MapPin className="w-4 h-4" /> Open in Google Maps
+                  </Button>
+                </a>
+              )}
             </div>
           )}
 

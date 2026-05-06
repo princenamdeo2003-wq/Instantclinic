@@ -33,6 +33,8 @@ type DoctorRow = {
   upi_id: string | null;
   payment_qr_url: string | null;
   slot_minutes: number | null;
+  clinic_map_url: string | null;
+  clinic_visit_hours: string | null;
 };
 
 const AvailabilityTab = () => {
@@ -93,7 +95,12 @@ const ProfileTab = () => {
       bio: String(fd.get("bio") || "").trim() || null,
       consultation_fee: Number(fd.get("consultation_fee") || 0),
       upi_id: String(fd.get("upi_id") || "").trim() || null,
+      clinic_map_url: String(fd.get("clinic_map_url") || "").trim() || null,
+      clinic_visit_hours: String(fd.get("clinic_visit_hours") || "").trim() || null,
     };
+    if (payload.clinic_map_url && !/^https?:\/\//i.test(payload.clinic_map_url)) {
+      return toast.error("Clinic map link must start with http(s)://");
+    }
     if (payload.upi_id && !/^[\w.\-]{2,256}@[a-zA-Z]{2,64}$/.test(payload.upi_id)) {
       return toast.error("Enter a valid UPI ID like name@bank");
     }
@@ -162,6 +169,16 @@ const ProfileTab = () => {
             <div className="space-y-2">
               <Label htmlFor="address">Clinic address</Label>
               <Textarea id="address" name="address" defaultValue={doctor?.address ?? ""} rows={2} maxLength={500} />
+            </div>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="clinic_map_url">Google Maps link</Label>
+                <Input id="clinic_map_url" name="clinic_map_url" type="url" defaultValue={doctor?.clinic_map_url ?? ""} placeholder="https://maps.google.com/?q=…" maxLength={500} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="clinic_visit_hours">Physical visit hours</Label>
+                <Input id="clinic_visit_hours" name="clinic_visit_hours" defaultValue={doctor?.clinic_visit_hours ?? ""} placeholder="Mon–Sat, 5pm–8pm" maxLength={200} />
+              </div>
             </div>
             <div className="space-y-2">
               <Label htmlFor="bio">Short bio</Label>

@@ -173,7 +173,7 @@ const FeaturedDoctors = () => {
   if (!loading && doctors.length === 0) return null;
 
   return (
-    <section className="py-20 md:py-28 bg-secondary/30">
+    <section id="doctors" className="py-20 md:py-28 bg-secondary/30">
       <div className="container">
         <div className="max-w-2xl mb-8">
           <div className="text-sm font-medium text-primary uppercase tracking-wider mb-3">Our network</div>
