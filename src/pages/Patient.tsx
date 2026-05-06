@@ -339,14 +339,17 @@ const DoctorsTab = () => {
     const doc = params.get("doctor");
     const slot = params.get("slot");
     const confirm = params.get("confirm") === "1";
+    const visit = params.get("visit");
     if (doc) {
       if (slot) setPresetSlot(slot);
       if (confirm) setAutoConfirm(true);
+      if (visit === "clinic") setPresetVisitType("clinic");
       setBookOpen(doc);
       const url = new URL(window.location.href);
       url.searchParams.delete("doctor");
       url.searchParams.delete("slot");
       url.searchParams.delete("confirm");
+      url.searchParams.delete("visit");
       window.history.replaceState({}, "", url.toString());
     }
   }, []);
