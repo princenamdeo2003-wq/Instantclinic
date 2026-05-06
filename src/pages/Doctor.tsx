@@ -33,6 +33,8 @@ type DoctorRow = {
   upi_id: string | null;
   payment_qr_url: string | null;
   slot_minutes: number | null;
+  clinic_map_url: string | null;
+  clinic_visit_hours: string | null;
 };
 
 const AvailabilityTab = () => {
