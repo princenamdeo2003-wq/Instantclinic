@@ -563,6 +563,47 @@ const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm, initialVisitType
       </DialogHeader>
       <form onSubmit={submit} className="space-y-4">
         <div className="space-y-2">
+          <Label>Visit type</Label>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setVisitType("online")}
+              className={`flex items-center gap-2 rounded-lg border p-3 text-sm text-left transition-colors ${visitType === "online" ? "border-primary bg-primary/5" : "border-border hover:bg-secondary"}`}
+            >
+              <Video className="w-4 h-4 text-primary" />
+              <div>
+                <div className="font-medium">Online video</div>
+                <div className="text-xs text-muted-foreground">Consult from home</div>
+              </div>
+            </button>
+            <button
+              type="button"
+              onClick={() => setVisitType("clinic")}
+              disabled={!doctor.address && !doctor.clinic_map_url && !doctor.clinic_visit_hours}
+              className={`flex items-center gap-2 rounded-lg border p-3 text-sm text-left transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${visitType === "clinic" ? "border-primary bg-primary/5" : "border-border hover:bg-secondary"}`}
+            >
+              <Building2 className="w-4 h-4 text-primary" />
+              <div>
+                <div className="font-medium">Clinic visit</div>
+                <div className="text-xs text-muted-foreground">In person</div>
+              </div>
+            </button>
+          </div>
+          {visitType === "clinic" && (doctor.address || doctor.clinic_visit_hours || doctor.clinic_map_url) && (
+            <div className="rounded-lg border bg-muted/40 p-3 text-xs space-y-1.5 mt-1">
+              {doctor.address && (
+                <div className="flex items-start gap-2"><MapPin className="w-3.5 h-3.5 mt-0.5 text-primary shrink-0" />{doctor.address}</div>
+              )}
+              {doctor.clinic_visit_hours && (
+                <div className="flex items-start gap-2"><Clock className="w-3.5 h-3.5 mt-0.5 text-primary shrink-0" />{doctor.clinic_visit_hours}</div>
+              )}
+              {doctor.clinic_map_url && (
+                <a href={doctor.clinic_map_url} target="_blank" rel="noopener noreferrer" className="text-primary underline-offset-2 hover:underline inline-block">Open in Google Maps →</a>
+              )}
+            </div>
+          )}
+        </div>
+        <div className="space-y-2">
           <Label htmlFor="appt_date">Date</Label>
           <Input
             id="appt_date" type="date" required
