@@ -47,6 +47,7 @@ Deno.serve(async (req) => {
     const scheduledAt = body.scheduledAt?.trim();
     const reason = body.reason?.trim() || null;
     const mode = body.mode === "book" ? "book" : "availability";
+    const visitType = body.visitType === "clinic" ? "clinic" : "online";
 
     if (!doctorId || !scheduledAt) {
       return Response.json({ error: "Doctor and appointment time are required" }, { status: 400, headers: corsHeaders });
