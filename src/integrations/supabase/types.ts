@@ -169,6 +169,8 @@ export type Database = {
         Row: {
           address: string | null
           bio: string | null
+          clinic_map_url: string | null
+          clinic_visit_hours: string | null
           consultation_fee: number | null
           created_at: string
           id: string
@@ -186,6 +188,8 @@ export type Database = {
         Insert: {
           address?: string | null
           bio?: string | null
+          clinic_map_url?: string | null
+          clinic_visit_hours?: string | null
           consultation_fee?: number | null
           created_at?: string
           id?: string
@@ -203,6 +207,8 @@ export type Database = {
         Update: {
           address?: string | null
           bio?: string | null
+          clinic_map_url?: string | null
+          clinic_visit_hours?: string | null
           consultation_fee?: number | null
           created_at?: string
           id?: string
