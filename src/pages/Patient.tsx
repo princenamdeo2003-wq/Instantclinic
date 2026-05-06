@@ -784,6 +784,11 @@ const PatientApptCard = ({ a }: { a: any }) => {
             {a.status === "confirmed" && <Badge className="bg-primary text-primary-foreground">Confirmed</Badge>}
             {a.status === "completed" && <Badge variant="outline">Completed</Badge>}
             {a.status === "cancelled" && <Badge variant="destructive">Cancelled</Badge>}
+            {a.visit_type === "clinic" ? (
+              <Badge variant="outline" className="gap-1"><Building2 className="w-3 h-3" /> Clinic</Badge>
+            ) : (
+              <Badge variant="outline" className="gap-1"><Video className="w-3 h-3" /> Online</Badge>
+            )}
           </div>
           {a.doctor?.specialty && <div className="text-xs text-muted-foreground">{a.doctor.specialty}</div>}
           <div className="text-sm text-muted-foreground mt-1">
