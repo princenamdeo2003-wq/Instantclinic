@@ -10,6 +10,7 @@ type BookBody = {
   scheduledAt?: string;
   reason?: string;
   mode?: "availability" | "book";
+  visitType?: "online" | "clinic";
 };
 
 Deno.serve(async (req) => {
