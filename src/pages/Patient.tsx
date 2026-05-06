@@ -432,9 +432,10 @@ const DoctorsTab = () => {
   );
 };
 
-const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm }: { doctor: any; onDone: () => void; initialSlot?: string; autoConfirm?: boolean }) => {
+const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm, initialVisitType }: { doctor: any; onDone: () => void; initialSlot?: string; autoConfirm?: boolean; initialVisitType?: "online" | "clinic" }) => {
   const { user } = useAuth();
   const [busy, setBusy] = useState(false);
+  const [visitType, setVisitType] = useState<"online" | "clinic">(initialVisitType ?? "online");
   const [date, setDate] = useState<string>(() => {
     if (initialSlot) {
       const d = new Date(initialSlot);
