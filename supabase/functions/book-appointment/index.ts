@@ -142,6 +142,7 @@ Deno.serve(async (req) => {
         doctor_id: doctorId,
         scheduled_at: scheduledDate.toISOString(),
         reason,
+        visit_type: visitType,
       })
       .select("id")
       .maybeSingle();
