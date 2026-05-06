@@ -170,6 +170,16 @@ const ProfileTab = () => {
               <Label htmlFor="address">Clinic address</Label>
               <Textarea id="address" name="address" defaultValue={doctor?.address ?? ""} rows={2} maxLength={500} />
             </div>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="clinic_map_url">Google Maps link</Label>
+                <Input id="clinic_map_url" name="clinic_map_url" type="url" defaultValue={doctor?.clinic_map_url ?? ""} placeholder="https://maps.google.com/?q=…" maxLength={500} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="clinic_visit_hours">Physical visit hours</Label>
+                <Input id="clinic_visit_hours" name="clinic_visit_hours" defaultValue={doctor?.clinic_visit_hours ?? ""} placeholder="Mon–Sat, 5pm–8pm" maxLength={200} />
+              </div>
+            </div>
             <div className="space-y-2">
               <Label htmlFor="bio">Short bio</Label>
               <Textarea id="bio" name="bio" defaultValue={doctor?.bio ?? ""} rows={3} maxLength={1000} />
