@@ -494,7 +494,7 @@ const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm, initialVisitType
 
   const callBookingFunction = async (whenIso: string) => {
     const { data, error } = await supabase.functions.invoke("book-appointment", {
-      body: { doctorId: doctor.id, scheduledAt: whenIso, reason, mode: "book" },
+      body: { doctorId: doctor.id, scheduledAt: whenIso, reason, mode: "book", visitType },
     });
     if (!error) return data as any;
     let payload: any = null;
