@@ -50,6 +50,7 @@ export type Database = {
           scheduled_at: string
           status: Database["public"]["Enums"]["appointment_status"]
           updated_at: string
+          visit_type: Database["public"]["Enums"]["appointment_visit_type"]
         }
         Insert: {
           created_at?: string
@@ -62,6 +63,7 @@ export type Database = {
           scheduled_at: string
           status?: Database["public"]["Enums"]["appointment_status"]
           updated_at?: string
+          visit_type?: Database["public"]["Enums"]["appointment_visit_type"]
         }
         Update: {
           created_at?: string
@@ -74,6 +76,7 @@ export type Database = {
           scheduled_at?: string
           status?: Database["public"]["Enums"]["appointment_status"]
           updated_at?: string
+          visit_type?: Database["public"]["Enums"]["appointment_visit_type"]
         }
         Relationships: [
           {
@@ -522,6 +525,7 @@ export type Database = {
     Enums: {
       app_role: "admin" | "doctor" | "patient"
       appointment_status: "pending" | "confirmed" | "completed" | "cancelled"
+      appointment_visit_type: "online" | "clinic"
       doctor_status: "pending" | "approved" | "suspended"
       patient_document_kind:
         | "old_prescription"
@@ -657,6 +661,7 @@ export const Constants = {
     Enums: {
       app_role: ["admin", "doctor", "patient"],
       appointment_status: ["pending", "confirmed", "completed", "cancelled"],
+      appointment_visit_type: ["online", "clinic"],
       doctor_status: ["pending", "approved", "suspended"],
       patient_document_kind: [
         "old_prescription",

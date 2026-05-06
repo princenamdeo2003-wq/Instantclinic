@@ -14,7 +14,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
-import { Loader2, Video, Calendar, FileText, Stethoscope, MapPin, FolderHeart, User, MessageCircle } from "lucide-react";
+import { Loader2, Video, Calendar, FileText, Stethoscope, MapPin, FolderHeart, User, MessageCircle, Building2, Clock } from "lucide-react";
 import { AppointmentChat } from "@/components/AppointmentChat";
 import { toast } from "sonner";
 import { format } from "date-fns";
@@ -286,6 +286,7 @@ const DoctorsTab = () => {
   const [bookOpen, setBookOpen] = useState<string | null>(null);
   const [presetSlot, setPresetSlot] = useState<string>("");
   const [autoConfirm, setAutoConfirm] = useState<boolean>(false);
+  const [presetVisitType, setPresetVisitType] = useState<"online" | "clinic">("online");
   const [nextSlots, setNextSlots] = useState<Record<string, { time: string; slotMinutes: number }[]>>({});
 
   // After a successful booking from the slot chips, jump to the appointments tab so patients see it instantly.
@@ -338,14 +339,17 @@ const DoctorsTab = () => {
     const doc = params.get("doctor");
     const slot = params.get("slot");
     const confirm = params.get("confirm") === "1";
+    const visit = params.get("visit");
     if (doc) {
       if (slot) setPresetSlot(slot);
       if (confirm) setAutoConfirm(true);
+      if (visit === "clinic") setPresetVisitType("clinic");
       setBookOpen(doc);
       const url = new URL(window.location.href);
       url.searchParams.delete("doctor");
       url.searchParams.delete("slot");
       url.searchParams.delete("confirm");
+      url.searchParams.delete("visit");
       window.history.replaceState({}, "", url.toString());
     }
   }, []);
@@ -409,15 +413,16 @@ const DoctorsTab = () => {
               <span className="text-muted-foreground">Fee </span>
               <span className="font-semibold">₹{Number(d.consultation_fee || 0).toLocaleString("en-IN")}</span>
             </div>
-            <Dialog open={bookOpen === d.id} onOpenChange={(o) => { setBookOpen(o ? d.id : null); if (!o) { setPresetSlot(""); setAutoConfirm(false); } }}>
+            <Dialog open={bookOpen === d.id} onOpenChange={(o) => { setBookOpen(o ? d.id : null); if (!o) { setPresetSlot(""); setAutoConfirm(false); setPresetVisitType("online"); } }}>
               <DialogTrigger asChild>
-                <Button size="sm" variant="hero" className="rounded-full" onClick={() => { setPresetSlot(""); setAutoConfirm(false); }}>Book</Button>
+                <Button size="sm" variant="hero" className="rounded-full" onClick={() => { setPresetSlot(""); setAutoConfirm(false); setPresetVisitType("online"); }}>Book</Button>
               </DialogTrigger>
               <BookDialog
                 doctor={d}
                 initialSlot={bookOpen === d.id ? presetSlot : ""}
                 autoConfirm={bookOpen === d.id ? autoConfirm : false}
-                onDone={() => { setBookOpen(null); setPresetSlot(""); setAutoConfirm(false); }}
+                initialVisitType={bookOpen === d.id ? presetVisitType : "online"}
+                onDone={() => { setBookOpen(null); setPresetSlot(""); setAutoConfirm(false); setPresetVisitType("online"); }}
               />
             </Dialog>
           </div>
@@ -427,9 +432,10 @@ const DoctorsTab = () => {
   );
 };
 
-const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm }: { doctor: any; onDone: () => void; initialSlot?: string; autoConfirm?: boolean }) => {
+const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm, initialVisitType }: { doctor: any; onDone: () => void; initialSlot?: string; autoConfirm?: boolean; initialVisitType?: "online" | "clinic" }) => {
   const { user } = useAuth();
   const [busy, setBusy] = useState(false);
+  const [visitType, setVisitType] = useState<"online" | "clinic">(initialVisitType ?? "online");
   const [date, setDate] = useState<string>(() => {
     if (initialSlot) {
       const d = new Date(initialSlot);
@@ -488,7 +494,7 @@ const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm }: { doctor: any;
 
   const callBookingFunction = async (whenIso: string) => {
     const { data, error } = await supabase.functions.invoke("book-appointment", {
-      body: { doctorId: doctor.id, scheduledAt: whenIso, reason, mode: "book" },
+      body: { doctorId: doctor.id, scheduledAt: whenIso, reason, mode: "book", visitType },
     });
     if (!error) return data as any;
     let payload: any = null;
@@ -556,6 +562,47 @@ const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm }: { doctor: any;
         <DialogTitle>Book with Dr. {doctor.profile?.full_name}</DialogTitle>
       </DialogHeader>
       <form onSubmit={submit} className="space-y-4">
+        <div className="space-y-2">
+          <Label>Visit type</Label>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setVisitType("online")}
+              className={`flex items-center gap-2 rounded-lg border p-3 text-sm text-left transition-colors ${visitType === "online" ? "border-primary bg-primary/5" : "border-border hover:bg-secondary"}`}
+            >
+              <Video className="w-4 h-4 text-primary" />
+              <div>
+                <div className="font-medium">Online video</div>
+                <div className="text-xs text-muted-foreground">Consult from home</div>
+              </div>
+            </button>
+            <button
+              type="button"
+              onClick={() => setVisitType("clinic")}
+              disabled={!doctor.address && !doctor.clinic_map_url && !doctor.clinic_visit_hours}
+              className={`flex items-center gap-2 rounded-lg border p-3 text-sm text-left transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${visitType === "clinic" ? "border-primary bg-primary/5" : "border-border hover:bg-secondary"}`}
+            >
+              <Building2 className="w-4 h-4 text-primary" />
+              <div>
+                <div className="font-medium">Clinic visit</div>
+                <div className="text-xs text-muted-foreground">In person</div>
+              </div>
+            </button>
+          </div>
+          {visitType === "clinic" && (doctor.address || doctor.clinic_visit_hours || doctor.clinic_map_url) && (
+            <div className="rounded-lg border bg-muted/40 p-3 text-xs space-y-1.5 mt-1">
+              {doctor.address && (
+                <div className="flex items-start gap-2"><MapPin className="w-3.5 h-3.5 mt-0.5 text-primary shrink-0" />{doctor.address}</div>
+              )}
+              {doctor.clinic_visit_hours && (
+                <div className="flex items-start gap-2"><Clock className="w-3.5 h-3.5 mt-0.5 text-primary shrink-0" />{doctor.clinic_visit_hours}</div>
+              )}
+              {doctor.clinic_map_url && (
+                <a href={doctor.clinic_map_url} target="_blank" rel="noopener noreferrer" className="text-primary underline-offset-2 hover:underline inline-block">Open in Google Maps →</a>
+              )}
+            </div>
+          )}
+        </div>
         <div className="space-y-2">
           <Label htmlFor="appt_date">Date</Label>
           <Input
@@ -737,6 +784,11 @@ const PatientApptCard = ({ a }: { a: any }) => {
             {a.status === "confirmed" && <Badge className="bg-primary text-primary-foreground">Confirmed</Badge>}
             {a.status === "completed" && <Badge variant="outline">Completed</Badge>}
             {a.status === "cancelled" && <Badge variant="destructive">Cancelled</Badge>}
+            {a.visit_type === "clinic" ? (
+              <Badge variant="outline" className="gap-1"><Building2 className="w-3 h-3" /> Clinic</Badge>
+            ) : (
+              <Badge variant="outline" className="gap-1"><Video className="w-3 h-3" /> Online</Badge>
+            )}
           </div>
           {a.doctor?.specialty && <div className="text-xs text-muted-foreground">{a.doctor.specialty}</div>}
           <div className="text-sm text-muted-foreground mt-1">

@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Loader2, Stethoscope, MapPin, IndianRupee, ArrowRight, QrCode, Copy, MessageCircle, Clock, Building2 } from "lucide-react";
+import { Loader2, Stethoscope, MapPin, IndianRupee, ArrowRight, QrCode, Copy, MessageCircle, Clock, Building2, Video } from "lucide-react";
 import { toast } from "sonner";
 
 const DoctorPublic = () => {
@@ -183,11 +183,18 @@ const DoctorPublic = () => {
           )}
 
           <div className="mt-10 flex flex-wrap gap-3">
-            <Link to="/auth" className="flex-1 min-w-[200px]">
+            <Link to={`/patient/doctors?doctor=${doctor.id}`} className="flex-1 min-w-[200px]">
               <Button variant="hero" size="lg" className="w-full rounded-full">
-                Book appointment <ArrowRight className="w-4 h-4" />
+                <Video className="w-4 h-4" /> Book online consult
               </Button>
             </Link>
+            {(doctor.address || doctor.clinic_map_url || doctor.clinic_visit_hours) && (
+              <Link to={`/patient/doctors?doctor=${doctor.id}&visit=clinic`} className="flex-1 min-w-[200px]">
+                <Button variant="soft" size="lg" className="w-full rounded-full">
+                  <Building2 className="w-4 h-4" /> Book clinic visit
+                </Button>
+              </Link>
+            )}
             {doctor.profile?.phone && (
               <a
                 href={`https://wa.me/${String(doctor.profile.phone).replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Hi Dr. ${doctor.profile?.full_name ?? ""}, I'd like to book a consultation via Instant Clinic.`)}`}
@@ -200,11 +207,6 @@ const DoctorPublic = () => {
                 </Button>
               </a>
             )}
-            <Link to="/">
-              <Button variant="soft" size="lg" className="rounded-full">
-                Learn more
-              </Button>
-            </Link>
           </div>
         </Card>
 
