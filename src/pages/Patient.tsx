@@ -286,6 +286,7 @@ const DoctorsTab = () => {
   const [bookOpen, setBookOpen] = useState<string | null>(null);
   const [presetSlot, setPresetSlot] = useState<string>("");
   const [autoConfirm, setAutoConfirm] = useState<boolean>(false);
+  const [presetVisitType, setPresetVisitType] = useState<"online" | "clinic">("online");
   const [nextSlots, setNextSlots] = useState<Record<string, { time: string; slotMinutes: number }[]>>({});
 
   // After a successful booking from the slot chips, jump to the appointments tab so patients see it instantly.
