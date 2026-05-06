@@ -95,7 +95,12 @@ const ProfileTab = () => {
       bio: String(fd.get("bio") || "").trim() || null,
       consultation_fee: Number(fd.get("consultation_fee") || 0),
       upi_id: String(fd.get("upi_id") || "").trim() || null,
+      clinic_map_url: String(fd.get("clinic_map_url") || "").trim() || null,
+      clinic_visit_hours: String(fd.get("clinic_visit_hours") || "").trim() || null,
     };
+    if (payload.clinic_map_url && !/^https?:\/\//i.test(payload.clinic_map_url)) {
+      return toast.error("Clinic map link must start with http(s)://");
+    }
     if (payload.upi_id && !/^[\w.\-]{2,256}@[a-zA-Z]{2,64}$/.test(payload.upi_id)) {
       return toast.error("Enter a valid UPI ID like name@bank");
     }
