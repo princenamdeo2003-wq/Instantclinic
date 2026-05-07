@@ -14,6 +14,7 @@ import Patient from "./pages/Patient.tsx";
 import Admin from "./pages/Admin.tsx";
 import DoctorPublic from "./pages/DoctorPublic.tsx";
 import NotFound from "./pages/NotFound.tsx";
+import VideoCall from "./pages/VideoCall.tsx";
 
 const queryClient = new QueryClient();
 
