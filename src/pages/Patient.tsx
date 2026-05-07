@@ -18,6 +18,7 @@ import { Loader2, Video, Calendar, FileText, Stethoscope, MapPin, FolderHeart, U
 import { AppointmentChat } from "@/components/AppointmentChat";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import { roomNameFromLink } from "@/lib/jitsi";
 import { PatientRecords } from "@/components/PatientRecords";
 
 type PatientForm = {
@@ -802,11 +803,15 @@ const PatientApptCard = ({ a }: { a: any }) => {
               <MessageCircle className="w-4 h-4" /> Chat
             </Button>
           )}
-          {a.meeting_link && a.status === "confirmed" && (
-            <a href={a.meeting_link} target="_blank" rel="noreferrer">
-              <Button size="sm" variant="hero"><Video className="w-4 h-4" /> Join</Button>
-            </a>
-          )}
+          {a.meeting_link && a.status === "confirmed" && (() => {
+            const room = roomNameFromLink(a.meeting_link);
+            const href = room ? `/call/${encodeURIComponent(room)}` : a.meeting_link;
+            return (
+              <Link to={href}>
+                <Button size="sm" variant="hero"><Video className="w-4 h-4" /> Join call</Button>
+              </Link>
+            );
+          })()}
         </div>
       </div>
       {canChat && (
