@@ -18,6 +18,7 @@ import { Loader2, Video, Calendar, FileText, Stethoscope, MapPin, FolderHeart, U
 import { AppointmentChat } from "@/components/AppointmentChat";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import { roomNameFromLink } from "@/lib/jitsi";
 import { PatientRecords } from "@/components/PatientRecords";
 
 type PatientForm = {
