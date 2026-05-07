@@ -425,16 +425,16 @@ const AppointmentsTab = () => {
     if (userIds.length) {
       const { data: profs } = await supabase
         .from("profiles")
-        .select("user_id, full_name, email")
+        .select("user_id, full_name, email, phone")
         .in("user_id", userIds);
       profileMap = Object.fromEntries(
-        (profs ?? []).map((p: any) => [p.user_id, { full_name: p.full_name, email: p.email }]),
+        (profs ?? []).map((p: any) => [p.user_id, { full_name: p.full_name, email: p.email, phone: p.phone }]),
       );
     }
     const merged = (appts ?? []).map((a: any) => ({
       ...a,
       patient: a.patient
-        ? { ...a.patient, profile: profileMap[a.patient.user_id] ?? { full_name: null, email: null } }
+        ? { ...a.patient, profile: profileMap[a.patient.user_id] ?? { full_name: null, email: null, phone: null } }
         : null,
     }));
     setItems(merged);
