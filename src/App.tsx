@@ -34,6 +34,7 @@ const App = () => (
             <Route path="/patient/*" element={<ProtectedRoute requireRole="patient"><Patient /></ProtectedRoute>} />
             <Route path="/admin/*" element={<ProtectedRoute requireRole="admin"><Admin /></ProtectedRoute>} />
             <Route path="/d/:id" element={<DoctorPublic />} />
+            <Route path="/call/:room" element={<ProtectedRoute><VideoCall /></ProtectedRoute>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
