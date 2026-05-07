@@ -319,6 +319,22 @@ const AppointmentCard = ({
               </Button>
             </div>
           )}
+          {a.status === "confirmed" && a.patient?.profile?.phone && (() => {
+            const digits = String(a.patient.profile.phone).replace(/[^0-9]/g, "");
+            if (!digits) return null;
+            const msg = encodeURIComponent(
+              `Hi ${a.patient?.profile?.full_name ?? ""}, this is Dr. regarding your confirmed appointment on ${format(new Date(a.scheduled_at), "MMM d, yyyy 'at' h:mm a")}.`,
+            );
+            return (
+              <div className="mt-3">
+                <a href={`https://wa.me/${digits}?text=${msg}`} target="_blank" rel="noopener noreferrer">
+                  <Button size="sm" className="bg-[hsl(142_70%_45%)] text-white hover:bg-[hsl(142_70%_40%)]">
+                    <MessageCircle className="w-4 h-4" /> WhatsApp patient
+                  </Button>
+                </a>
+              </div>
+            );
+          })()}
         </div>
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap shrink-0">
           <Button size="sm" variant="outline" onClick={() => setRecordsOpen(true)}>
@@ -425,16 +441,16 @@ const AppointmentsTab = () => {
     if (userIds.length) {
       const { data: profs } = await supabase
         .from("profiles")
-        .select("user_id, full_name, email")
+        .select("user_id, full_name, email, phone")
         .in("user_id", userIds);
       profileMap = Object.fromEntries(
-        (profs ?? []).map((p: any) => [p.user_id, { full_name: p.full_name, email: p.email }]),
+        (profs ?? []).map((p: any) => [p.user_id, { full_name: p.full_name, email: p.email, phone: p.phone }]),
       );
     }
     const merged = (appts ?? []).map((a: any) => ({
       ...a,
       patient: a.patient
-        ? { ...a.patient, profile: profileMap[a.patient.user_id] ?? { full_name: null, email: null } }
+        ? { ...a.patient, profile: profileMap[a.patient.user_id] ?? { full_name: null, email: null, phone: null } }
         : null,
     }));
     setItems(merged);
