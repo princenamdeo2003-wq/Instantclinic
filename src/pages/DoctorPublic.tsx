@@ -32,7 +32,33 @@ const DoctorPublic = () => {
         };
         setDoctor(merged);
         if (doc.full_name) {
-          document.title = `Dr. ${doc.full_name} — Instant Clinic`;
+          const name = `Dr. ${doc.full_name}`;
+          const specialty = doc.specialty ? `${doc.specialty} · ` : "";
+          const desc = `Book a consultation with ${name}${doc.specialty ? `, ${doc.specialty}` : ""} on Instant Clinic. ${specialty}${doc.qualifications ?? ""}${doc.address ? ` · ${doc.address}` : ""}. Video, chat or in-clinic visit.`.slice(0, 300);
+          const canonical = `${window.location.origin}/d/${doc.id}`;
+          const physician: Record<string, any> = {
+            "@context": "https://schema.org",
+            "@type": "Physician",
+            name,
+            url: canonical,
+            image: doc.photo_url || undefined,
+            medicalSpecialty: doc.specialty || undefined,
+            description: doc.bio || undefined,
+            identifier: doc.registration_no || undefined,
+          };
+          if (doc.address || doc.clinic_map_url) {
+            physician.address = { "@type": "PostalAddress", streetAddress: doc.address || undefined };
+            physician.hasMap = doc.clinic_map_url || undefined;
+          }
+          if (doc.clinic_visit_hours) physician.openingHours = doc.clinic_visit_hours;
+          applySeo({
+            title: `${name}${doc.specialty ? ` — ${doc.specialty}` : ""} | Instant Clinic`,
+            description: desc,
+            canonical,
+            image: doc.photo_url || undefined,
+            type: "profile",
+            jsonLd: physician,
+          });
         }
       }
       setLoading(false);
