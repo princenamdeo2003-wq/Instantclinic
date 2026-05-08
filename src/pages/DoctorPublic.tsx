@@ -121,14 +121,23 @@ const DoctorPublic = () => {
             <div className="flex-1 min-w-0">
               <h1 className="font-display text-3xl lg:text-4xl font-semibold tracking-tight">
                 Dr. {doctor.profile?.full_name}
+                {doctor.specialty ? ` — ${doctor.specialty}` : ""}
               </h1>
               {doctor.specialty && (
-                <div className="text-primary font-medium mt-1">{doctor.specialty}</div>
+                <h2 className="text-primary font-medium mt-1 text-base">
+                  {doctor.specialty} consultant on Instant Clinic
+                </h2>
               )}
-              <div className="text-sm text-muted-foreground mt-1">{doctor.qualifications}</div>
+              <p className="text-sm text-muted-foreground mt-1">{doctor.qualifications}</p>
               <Badge className="mt-3 bg-primary text-primary-foreground">✓ Verified by Instant Clinic</Badge>
             </div>
           </div>
+
+          <p className="sr-only">
+            Book an online video or in-clinic consultation with Dr. {doctor.profile?.full_name}
+            {doctor.specialty ? `, ${doctor.specialty}` : ""}
+            {doctor.address ? ` in ${doctor.address}` : ""}. Verified doctor on Instant Clinic.
+          </p>
 
           {doctor.bio && (
             <div className="mt-8">
