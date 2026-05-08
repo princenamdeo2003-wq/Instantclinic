@@ -166,7 +166,7 @@ const DoctorPublic = () => {
             <div className="mt-4 p-4 rounded-2xl bg-muted/50 space-y-3">
               <div className="flex items-center gap-2">
                 <Building2 className="w-4 h-4 text-primary" />
-                <h3 className="font-semibold text-sm">Visit clinic in person</h3>
+                <h2 className="font-semibold text-sm">Visit Dr. {doctor.profile?.full_name}'s clinic in person</h2>
               </div>
               {doctor.address && (
                 <div className="flex items-start gap-2">
