@@ -6,6 +6,7 @@ type MetaInput = {
   canonical?: string;
   image?: string;
   type?: string; // og:type
+  keywords?: string[];
   jsonLd?: Record<string, any> | Record<string, any>[];
 };
 
