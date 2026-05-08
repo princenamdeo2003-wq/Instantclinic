@@ -10,17 +10,16 @@ import Testimonials from "@/components/site/Testimonials";
 import CTA from "@/components/site/CTA";
 import Footer from "@/components/site/Footer";
 import { useEffect } from "react";
+import { applySeo } from "@/lib/seo";
 
 const Index = () => {
   useEffect(() => {
-    document.title = "Instant Clinic — See a doctor online in minutes";
-    const meta = document.querySelector('meta[name="description"]') || document.createElement("meta");
-    meta.setAttribute("name", "description");
-    meta.setAttribute(
-      "content",
-      "Instant Clinic is 24/7 telemedicine — connect with licensed doctors for urgent care, prescriptions, mental health and chronic care from your phone."
-    );
-    if (!meta.parentNode) document.head.appendChild(meta);
+    applySeo({
+      title: "Instant Clinic — Online doctor consultation 24/7 in India",
+      description:
+        "Instant Clinic connects patients with verified doctors via video, chat or in-clinic visit. Book appointments, get prescriptions and quick medical advice 24/7.",
+      canonical: `${window.location.origin}/`,
+    });
   }, []);
 
   return (
