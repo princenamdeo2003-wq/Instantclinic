@@ -194,7 +194,7 @@ const DoctorPublic = () => {
             <div className="mt-4 p-5 rounded-2xl border bg-gradient-to-br from-primary/5 to-accent/5">
               <div className="flex items-center gap-2 mb-3">
                 <QrCode className="w-4 h-4 text-primary" />
-                <h3 className="font-semibold text-sm">Pay consultation fee</h3>
+                <h2 className="font-semibold text-sm">Pay Dr. {doctor.profile?.full_name}'s consultation fee</h2>
               </div>
               <div className="flex flex-col sm:flex-row gap-5 items-center sm:items-start">
                 {doctor.payment_qr_url && (
