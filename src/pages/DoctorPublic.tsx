@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Loader2, Stethoscope, MapPin, IndianRupee, ArrowRight, QrCode, Copy, MessageCircle, Clock, Building2, Video } from "lucide-react";
 import { toast } from "sonner";
+import { applySeo } from "@/lib/seo";
 
 const DoctorPublic = () => {
   const { id } = useParams();
