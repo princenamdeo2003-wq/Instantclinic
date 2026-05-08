@@ -51,12 +51,29 @@ const DoctorPublic = () => {
             physician.hasMap = doc.clinic_map_url || undefined;
           }
           if (doc.clinic_visit_hours) physician.openingHours = doc.clinic_visit_hours;
+          const city = (doc.address || "").split(",").slice(-2, -1)[0]?.trim();
+          const keywords = [
+            name,
+            `${name} doctor`,
+            `${name} appointment`,
+            `${name} online consultation`,
+            doc.specialty,
+            doc.specialty && `${doc.specialty} doctor`,
+            doc.specialty && `best ${doc.specialty}`,
+            city && `${doc.specialty ?? "doctor"} in ${city}`,
+            city && `${name} ${city}`,
+            doc.qualifications,
+            "book doctor appointment",
+            "online doctor consultation",
+            "Instant Clinic",
+          ].filter(Boolean) as string[];
           applySeo({
             title: `${name}${doc.specialty ? ` — ${doc.specialty}` : ""} | Instant Clinic`,
             description: desc,
             canonical,
             image: doc.photo_url || undefined,
             type: "profile",
+            keywords,
             jsonLd: physician,
           });
         }
@@ -104,20 +121,31 @@ const DoctorPublic = () => {
             <div className="flex-1 min-w-0">
               <h1 className="font-display text-3xl lg:text-4xl font-semibold tracking-tight">
                 Dr. {doctor.profile?.full_name}
+                {doctor.specialty ? ` — ${doctor.specialty}` : ""}
               </h1>
               {doctor.specialty && (
-                <div className="text-primary font-medium mt-1">{doctor.specialty}</div>
+                <h2 className="text-primary font-medium mt-1 text-base">
+                  {doctor.specialty} consultant on Instant Clinic
+                </h2>
               )}
-              <div className="text-sm text-muted-foreground mt-1">{doctor.qualifications}</div>
+              <p className="text-sm text-muted-foreground mt-1">{doctor.qualifications}</p>
               <Badge className="mt-3 bg-primary text-primary-foreground">✓ Verified by Instant Clinic</Badge>
             </div>
           </div>
 
+          <p className="sr-only">
+            Book an online video or in-clinic consultation with Dr. {doctor.profile?.full_name}
+            {doctor.specialty ? `, ${doctor.specialty}` : ""}
+            {doctor.address ? ` in ${doctor.address}` : ""}. Verified doctor on Instant Clinic.
+          </p>
+
           {doctor.bio && (
-            <div className="mt-8">
-              <h2 className="text-xs uppercase tracking-widest text-muted-foreground font-semibold mb-2">About</h2>
+            <section className="mt-8">
+              <h2 className="text-xs uppercase tracking-widest text-muted-foreground font-semibold mb-2">
+                About Dr. {doctor.profile?.full_name}
+              </h2>
               <p className="text-foreground/90 leading-relaxed">{doctor.bio}</p>
-            </div>
+            </section>
           )}
 
           <div className="mt-8 grid sm:grid-cols-2 gap-4">
@@ -138,7 +166,7 @@ const DoctorPublic = () => {
             <div className="mt-4 p-4 rounded-2xl bg-muted/50 space-y-3">
               <div className="flex items-center gap-2">
                 <Building2 className="w-4 h-4 text-primary" />
-                <h3 className="font-semibold text-sm">Visit clinic in person</h3>
+                <h2 className="font-semibold text-sm">Visit Dr. {doctor.profile?.full_name}'s clinic in person</h2>
               </div>
               {doctor.address && (
                 <div className="flex items-start gap-2">
@@ -166,7 +194,7 @@ const DoctorPublic = () => {
             <div className="mt-4 p-5 rounded-2xl border bg-gradient-to-br from-primary/5 to-accent/5">
               <div className="flex items-center gap-2 mb-3">
                 <QrCode className="w-4 h-4 text-primary" />
-                <h3 className="font-semibold text-sm">Pay consultation fee</h3>
+                <h2 className="font-semibold text-sm">Pay Dr. {doctor.profile?.full_name}'s consultation fee</h2>
               </div>
               <div className="flex flex-col sm:flex-row gap-5 items-center sm:items-start">
                 {doctor.payment_qr_url && (
