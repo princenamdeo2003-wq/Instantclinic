@@ -51,12 +51,29 @@ const DoctorPublic = () => {
             physician.hasMap = doc.clinic_map_url || undefined;
           }
           if (doc.clinic_visit_hours) physician.openingHours = doc.clinic_visit_hours;
+          const city = (doc.address || "").split(",").slice(-2, -1)[0]?.trim();
+          const keywords = [
+            name,
+            `${name} doctor`,
+            `${name} appointment`,
+            `${name} online consultation`,
+            doc.specialty,
+            doc.specialty && `${doc.specialty} doctor`,
+            doc.specialty && `best ${doc.specialty}`,
+            city && `${doc.specialty ?? "doctor"} in ${city}`,
+            city && `${name} ${city}`,
+            doc.qualifications,
+            "book doctor appointment",
+            "online doctor consultation",
+            "Instant Clinic",
+          ].filter(Boolean) as string[];
           applySeo({
             title: `${name}${doc.specialty ? ` — ${doc.specialty}` : ""} | Instant Clinic`,
             description: desc,
             canonical,
             image: doc.photo_url || undefined,
             type: "profile",
+            keywords,
             jsonLd: physician,
           });
         }
