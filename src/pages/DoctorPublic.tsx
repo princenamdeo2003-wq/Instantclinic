@@ -140,10 +140,12 @@ const DoctorPublic = () => {
           </p>
 
           {doctor.bio && (
-            <div className="mt-8">
-              <h2 className="text-xs uppercase tracking-widest text-muted-foreground font-semibold mb-2">About</h2>
+            <section className="mt-8">
+              <h2 className="text-xs uppercase tracking-widest text-muted-foreground font-semibold mb-2">
+                About Dr. {doctor.profile?.full_name}
+              </h2>
               <p className="text-foreground/90 leading-relaxed">{doctor.bio}</p>
-            </div>
+            </section>
           )}
 
           <div className="mt-8 grid sm:grid-cols-2 gap-4">
