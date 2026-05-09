@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 
+Sitemap: https://vrvcngcuxocxtsrckmth.supabase.co/functions/v1/sitemap-index
 Sitemap: https://vrvcngcuxocxtsrckmth.supabase.co/functions/v1/sitemap
