@@ -310,6 +310,31 @@ const DoctorPublic = () => {
               </a>
             )}
           </div>
+
+          <section className="mt-10" aria-labelledby="faq-heading">
+            <div className="flex items-center gap-2 mb-3">
+              <HelpCircle className="w-4 h-4 text-primary" />
+              <h2 id="faq-heading" className="font-display text-xl font-semibold">
+                FAQs about Dr. {doctor.profile?.full_name}
+              </h2>
+            </div>
+            <p className="text-sm text-muted-foreground mb-4">
+              Common questions patients ask about consulting Dr. {doctor.profile?.full_name}
+              {doctor.specialty ? ` (${doctor.specialty})` : ""} on Instant Clinic.
+            </p>
+            <Accordion type="single" collapsible className="w-full">
+              {buildFaqs(doctor).map((f, i) => (
+                <AccordionItem key={i} value={`faq-${i}`}>
+                  <AccordionTrigger className="text-left">
+                    <h3 className="text-sm font-medium">{f.q}</h3>
+                  </AccordionTrigger>
+                  <AccordionContent className="text-sm text-foreground/90 leading-relaxed">
+                    {f.a}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </section>
         </Card>
 
         <p className="text-center text-xs text-muted-foreground mt-6">
