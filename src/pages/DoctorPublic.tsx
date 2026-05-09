@@ -104,6 +104,16 @@ const DoctorPublic = () => {
             "online doctor consultation",
             "Instant Clinic",
           ].filter(Boolean) as string[];
+          const faqs = buildFaqs({ ...doc, profile: merged.profile });
+          const faqLd = {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: faqs.map((f) => ({
+              "@type": "Question",
+              name: f.q,
+              acceptedAnswer: { "@type": "Answer", text: f.a },
+            })),
+          };
           applySeo({
             title: `${name}${doc.specialty ? ` — ${doc.specialty}` : ""} | Instant Clinic`,
             description: desc,
@@ -111,7 +121,7 @@ const DoctorPublic = () => {
             image: doc.photo_url || undefined,
             type: "profile",
             keywords,
-            jsonLd: physician,
+            jsonLd: [physician, faqLd],
           });
         }
       }
