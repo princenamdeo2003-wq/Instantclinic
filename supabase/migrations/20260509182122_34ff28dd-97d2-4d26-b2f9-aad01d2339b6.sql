@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.notify_indexnow_doctor_approved() FROM PUBLIC, anon, authenticated;
