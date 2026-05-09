@@ -5,9 +5,46 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Loader2, Stethoscope, MapPin, IndianRupee, ArrowRight, QrCode, Copy, MessageCircle, Clock, Building2, Video } from "lucide-react";
+import { Loader2, Stethoscope, MapPin, IndianRupee, ArrowRight, QrCode, Copy, MessageCircle, Clock, Building2, Video, HelpCircle } from "lucide-react";
 import { toast } from "sonner";
 import { applySeo } from "@/lib/seo";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+
+const buildFaqs = (doc: any) => {
+  const name = `Dr. ${doc.full_name ?? doc.profile?.full_name ?? ""}`.trim();
+  const specialty = doc.specialty || "general medicine";
+  const fee = doc.consultation_fee ? `₹${Number(doc.consultation_fee).toLocaleString("en-IN")}` : "the listed consultation fee";
+  const address = doc.address || "the clinic address shown on this page";
+  const hours = doc.clinic_visit_hours || "the visit hours listed on this page";
+  return [
+    {
+      q: `How do I book an appointment with ${name}?`,
+      a: `You can book an online video consultation or an in-clinic visit with ${name} directly on this page using the "Book online consult" or "Book clinic visit" buttons. You'll get an instant confirmation on Instant Clinic.`,
+    },
+    {
+      q: `What is ${name}'s consultation fee?`,
+      a: `${name}'s consultation fee is ${fee}. You can pay securely using UPI (GPay, PhonePe, Paytm) by scanning the QR code on this profile.`,
+    },
+    {
+      q: `What is ${name}'s specialty and qualifications?`,
+      a: `${name} specializes in ${specialty}${doc.qualifications ? ` and holds the following qualifications: ${doc.qualifications}` : ""}. ${name} is a verified doctor on Instant Clinic${doc.registration_no ? ` (Reg. No. ${doc.registration_no})` : ""}.`,
+    },
+    {
+      q: `Where is ${name}'s clinic located?`,
+      a: `${name}'s clinic is at ${address}. Visit hours: ${hours}. You can open the location directly in Google Maps from this page.`,
+    },
+    {
+      q: `Can I consult ${name} online over video?`,
+      a: `Yes. ${name} offers online video consultations on Instant Clinic. Pick a slot, pay the fee, and join the secure video call from your browser at the booked time — no app install required.`,
+    },
+    {
+      q: `How can I contact ${name} on WhatsApp?`,
+      a: doc.profile?.phone || doc.phone
+        ? `You can chat with ${name} directly on WhatsApp using the "Chat on WhatsApp" button on this profile.`
+        : `${name} can be reached after booking a consultation through Instant Clinic.`,
+    },
+  ];
+};
 
 const DoctorPublic = () => {
   const { id } = useParams();
@@ -67,6 +104,16 @@ const DoctorPublic = () => {
             "online doctor consultation",
             "Instant Clinic",
           ].filter(Boolean) as string[];
+          const faqs = buildFaqs({ ...doc, profile: merged.profile });
+          const faqLd = {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: faqs.map((f) => ({
+              "@type": "Question",
+              name: f.q,
+              acceptedAnswer: { "@type": "Answer", text: f.a },
+            })),
+          };
           applySeo({
             title: `${name}${doc.specialty ? ` — ${doc.specialty}` : ""} | Instant Clinic`,
             description: desc,
@@ -74,7 +121,7 @@ const DoctorPublic = () => {
             image: doc.photo_url || undefined,
             type: "profile",
             keywords,
-            jsonLd: physician,
+            jsonLd: [physician, faqLd],
           });
         }
       }
@@ -263,6 +310,31 @@ const DoctorPublic = () => {
               </a>
             )}
           </div>
+
+          <section className="mt-10" aria-labelledby="faq-heading">
+            <div className="flex items-center gap-2 mb-3">
+              <HelpCircle className="w-4 h-4 text-primary" />
+              <h2 id="faq-heading" className="font-display text-xl font-semibold">
+                FAQs about Dr. {doctor.profile?.full_name}
+              </h2>
+            </div>
+            <p className="text-sm text-muted-foreground mb-4">
+              Common questions patients ask about consulting Dr. {doctor.profile?.full_name}
+              {doctor.specialty ? ` (${doctor.specialty})` : ""} on Instant Clinic.
+            </p>
+            <Accordion type="single" collapsible className="w-full">
+              {buildFaqs(doctor).map((f, i) => (
+                <AccordionItem key={i} value={`faq-${i}`}>
+                  <AccordionTrigger className="text-left">
+                    <h3 className="text-sm font-medium">{f.q}</h3>
+                  </AccordionTrigger>
+                  <AccordionContent className="text-sm text-foreground/90 leading-relaxed">
+                    {f.a}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </section>
         </Card>
 
         <p className="text-center text-xs text-muted-foreground mt-6">
