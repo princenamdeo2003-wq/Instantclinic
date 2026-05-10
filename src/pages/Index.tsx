@@ -11,14 +11,100 @@ import CTA from "@/components/site/CTA";
 import Footer from "@/components/site/Footer";
 import { useEffect } from "react";
 import { applySeo } from "@/lib/seo";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { HelpCircle } from "lucide-react";
+
+const HOMEPAGE_FAQS = [
+  {
+    q: "What is Instant Clinic?",
+    a: "Instant Clinic is an online healthcare platform that connects patients in India with verified doctors for video consultations, chat-based advice and in-clinic visits — available 24/7 with instant booking confirmations.",
+  },
+  {
+    q: "How do I book an online doctor consultation?",
+    a: "Browse verified doctors by specialty or city, pick a time slot that works for you, pay the consultation fee securely via UPI (GPay, PhonePe, Paytm), and join the video call from your browser at the booked time. No app download required.",
+  },
+  {
+    q: "Are the doctors on Instant Clinic verified?",
+    a: "Yes. Every doctor on Instant Clinic is manually verified by our team — including their medical registration number, qualifications and clinic details — before their profile goes live.",
+  },
+  {
+    q: "How much does an online consultation cost?",
+    a: "Each doctor sets their own consultation fee, displayed transparently on their profile. Most consultations on Instant Clinic range between ₹200 and ₹800.",
+  },
+  {
+    q: "Can I get a digital prescription?",
+    a: "Yes. After your consultation, the doctor can issue a digital prescription that you can download, share with a pharmacy, and access anytime in your patient dashboard.",
+  },
+  {
+    q: "Is my health data private and secure?",
+    a: "Absolutely. All consultations, messages and medical records are encrypted and accessible only to you and the treating doctor. We never share your data with third parties.",
+  },
+];
 
 const Index = () => {
   useEffect(() => {
+    const origin = window.location.origin;
     applySeo({
       title: "Instant Clinic — Online doctor consultation 24/7 in India",
       description:
         "Instant Clinic connects patients with verified doctors via video, chat or in-clinic visit. Book appointments, get prescriptions and quick medical advice 24/7.",
-      canonical: `${window.location.origin}/`,
+      canonical: `${origin}/`,
+      keywords: [
+        "online doctor consultation",
+        "book doctor appointment online",
+        "video consultation doctor India",
+        "online doctor 24/7",
+        "digital prescription",
+        "telemedicine India",
+        "Instant Clinic",
+      ],
+      jsonLd: [
+        {
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: "Instant Clinic",
+          url: origin,
+          logo: `${origin}/favicon.ico`,
+          sameAs: ["https://instantclinic.online"],
+          description:
+            "Instant Clinic connects patients with verified doctors for online video consultations, chat and in-clinic visits across India.",
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "Instant Clinic",
+          url: origin,
+          potentialAction: {
+            "@type": "SearchAction",
+            target: `${origin}/doctors?q={search_term_string}`,
+            "query-input": "required name=search_term_string",
+          },
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "MedicalBusiness",
+          name: "Instant Clinic",
+          url: origin,
+          medicalSpecialty: [
+            "GeneralPractice",
+            "Pediatric",
+            "Dermatologic",
+            "Cardiovascular",
+            "Gynecologic",
+            "Psychiatric",
+          ],
+          areaServed: { "@type": "Country", name: "India" },
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: HOMEPAGE_FAQS.map((f) => ({
+            "@type": "Question",
+            name: f.q,
+            acceptedAnswer: { "@type": "Answer", text: f.a },
+          })),
+        },
+      ],
     });
   }, []);
 
@@ -33,6 +119,34 @@ const Index = () => {
       <Pricing />
       <HealthAwareness />
       <Stats />
+
+      <section id="faq" aria-labelledby="home-faq-heading" className="py-16 lg:py-24 bg-muted/30">
+        <div className="container max-w-3xl">
+          <div className="flex items-center gap-2 mb-3">
+            <HelpCircle className="w-5 h-5 text-primary" />
+            <span className="text-xs uppercase tracking-widest text-primary font-semibold">FAQ</span>
+          </div>
+          <h2 id="home-faq-heading" className="font-display text-3xl lg:text-4xl font-semibold tracking-tight mb-3">
+            Frequently asked questions about online doctor consultations
+          </h2>
+          <p className="text-muted-foreground mb-8">
+            Everything you need to know about booking verified doctors on Instant Clinic.
+          </p>
+          <Accordion type="single" collapsible className="w-full">
+            {HOMEPAGE_FAQS.map((f, i) => (
+              <AccordionItem key={i} value={`home-faq-${i}`}>
+                <AccordionTrigger className="text-left">
+                  <h3 className="text-base font-medium">{f.q}</h3>
+                </AccordionTrigger>
+                <AccordionContent className="text-sm text-foreground/90 leading-relaxed">
+                  {f.a}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </div>
+      </section>
+
       <CTA />
       <Footer />
     </main>

@@ -2,6 +2,16 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.8";
 
 const SITE = "https://instantclinic.online";
 
+const slugify = (s: string) =>
+  s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+const extractCity = (address?: string | null) => {
+  if (!address) return null;
+  const parts = address.split(",").map((p) => p.trim()).filter(Boolean);
+  if (parts.length < 2) return null;
+  return parts[parts.length - 2] || parts[parts.length - 1];
+};
+
 Deno.serve(async () => {
   const admin = createClient(
     Deno.env.get("SUPABASE_URL")!,
@@ -11,19 +21,37 @@ Deno.serve(async () => {
 
   const { data: doctors } = await admin
     .from("doctors")
-    .select("id, updated_at")
+    .select("id, updated_at, specialty, address")
     .eq("status", "approved");
 
   const today = new Date().toISOString().slice(0, 10);
   const urls: string[] = [
     `<url><loc>${SITE}/</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>`,
-    `<url><loc>${SITE}/auth</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>`,
+    `<url><loc>${SITE}/doctors</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>`,
+    `<url><loc>${SITE}/auth</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>`,
   ];
+
+  const specialties = new Set<string>();
+  const cities = new Set<string>();
 
   for (const d of doctors ?? []) {
     const lastmod = (d.updated_at ?? today).slice(0, 10);
     urls.push(
       `<url><loc>${SITE}/d/${d.id}</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>`,
+    );
+    if (d.specialty) specialties.add(slugify(d.specialty));
+    const c = extractCity(d.address);
+    if (c) cities.add(slugify(c));
+  }
+
+  for (const s of specialties) {
+    urls.push(
+      `<url><loc>${SITE}/doctors/specialty/${s}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>`,
+    );
+  }
+  for (const c of cities) {
+    urls.push(
+      `<url><loc>${SITE}/doctors/in/${c}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>`,
     );
   }
 

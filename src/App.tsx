@@ -13,6 +13,7 @@ import Doctor from "./pages/Doctor.tsx";
 import Patient from "./pages/Patient.tsx";
 import Admin from "./pages/Admin.tsx";
 import DoctorPublic from "./pages/DoctorPublic.tsx";
+import BrowseDoctors from "./pages/BrowseDoctors.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import VideoCall from "./pages/VideoCall.tsx";
 
@@ -34,6 +35,9 @@ const App = () => (
             <Route path="/patient/*" element={<ProtectedRoute requireRole="patient"><Patient /></ProtectedRoute>} />
             <Route path="/admin/*" element={<ProtectedRoute requireRole="admin"><Admin /></ProtectedRoute>} />
             <Route path="/d/:id" element={<DoctorPublic />} />
+            <Route path="/doctors" element={<BrowseDoctors mode="all" />} />
+            <Route path="/doctors/specialty/:specialty" element={<BrowseDoctors mode="specialty" />} />
+            <Route path="/doctors/in/:city" element={<BrowseDoctors mode="city" />} />
             <Route path="/call/:room" element={<ProtectedRoute><VideoCall /></ProtectedRoute>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
