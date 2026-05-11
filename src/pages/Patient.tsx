@@ -519,9 +519,25 @@ const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm, initialVisitType
     if (!slotIso) { toast.error("Pick a time slot"); return; }
     setBusy(true);
     let stage = "book appointment";
+    analytics.bookingStarted({
+      doctor_id: doctor.id,
+      doctor_name: (doctor as any)?.full_name,
+      specialty: (doctor as any)?.specialty,
+      visit_type: visitType,
+      scheduled_at: slotIso,
+    });
     try {
-      await callBookingFunction(slotIso);
+      const result = await callBookingFunction(slotIso);
       sessionStorage.removeItem("ic_quick_consult");
+      analytics.bookingCompleted({
+        doctor_id: doctor.id,
+        doctor_name: (doctor as any)?.full_name,
+        specialty: (doctor as any)?.specialty,
+        visit_type: visitType,
+        scheduled_at: slotIso,
+        appointment_id: (result as any)?.appointmentId,
+        auto_confirm: !!autoConfirm,
+      });
       toast.success("Appointment requested — awaiting doctor confirmation");
       window.dispatchEvent(new CustomEvent("ic:appointment-booked", { detail: { slotIso, autoConfirm: !!autoConfirm } }));
       onDone();
@@ -531,6 +547,13 @@ const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm, initialVisitType
         stage,
         message: err?.message || String(err) || "Unknown error",
         code: err?.code, details: err?.details, hint: err?.hint,
+      });
+      analytics.bookingFailed({
+        doctor_id: doctor.id,
+        visit_type: visitType,
+        stage,
+        error_code: err?.code,
+        error_message: err?.message,
       });
       toast.error(err?.message || "Could not request appointment.");
     } finally {
