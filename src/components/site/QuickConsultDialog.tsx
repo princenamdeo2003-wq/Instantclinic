@@ -47,6 +47,10 @@ const QuickConsultDialog = ({ trigger }: Props) => {
     setBusy(true);
     try {
       sessionStorage.setItem("ic_quick_consult", JSON.stringify(parsed.data));
+      analytics.consultDraftSubmitted({
+        preferred_window: parsed.data.preferredWindow,
+        symptom_length: parsed.data.symptoms.length,
+      });
       toast.success("Saved — sign up to confirm your appointment");
       setOpen(false);
       navigate("/auth?role=patient&intent=consult");
