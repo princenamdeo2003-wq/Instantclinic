@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import { format } from "date-fns";
 import { roomNameFromLink } from "@/lib/jitsi";
 import { PatientRecords } from "@/components/PatientRecords";
+import { analytics } from "@/lib/analytics";
 
 type PatientForm = {
   date_of_birth: string;
