@@ -13,6 +13,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { ArrowRight, Loader2 } from "lucide-react";
+import { analytics } from "@/lib/analytics";
 
 const schema = z.object({
   symptoms: z.string().trim().min(4, "Briefly describe your symptoms").max(500, "Keep it under 500 characters"),
@@ -46,6 +47,10 @@ const QuickConsultDialog = ({ trigger }: Props) => {
     setBusy(true);
     try {
       sessionStorage.setItem("ic_quick_consult", JSON.stringify(parsed.data));
+      analytics.consultDraftSubmitted({
+        preferred_window: parsed.data.preferredWindow,
+        symptom_length: parsed.data.symptoms.length,
+      });
       toast.success("Saved — sign up to confirm your appointment");
       setOpen(false);
       navigate("/auth?role=patient&intent=consult");
@@ -55,7 +60,7 @@ const QuickConsultDialog = ({ trigger }: Props) => {
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (o) analytics.consultStarted(); }}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
