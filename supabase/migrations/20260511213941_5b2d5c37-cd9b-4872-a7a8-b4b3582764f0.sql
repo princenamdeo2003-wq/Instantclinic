@@ -1,0 +1,1 @@
+ALTER TABLE public.appointment_messages REPLICA IDENTITY FULL;
