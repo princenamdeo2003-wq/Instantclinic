@@ -13,6 +13,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { ArrowRight, Loader2 } from "lucide-react";
+import { analytics } from "@/lib/analytics";
 
 const schema = z.object({
   symptoms: z.string().trim().min(4, "Briefly describe your symptoms").max(500, "Keep it under 500 characters"),
