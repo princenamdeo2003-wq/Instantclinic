@@ -79,9 +79,6 @@ export const AppointmentChat = ({
         return data;
       });
     };
-    const interval = window.setInterval(poll, () => realtimeConnected ? 15000 : 4000 as never);
-    // setInterval doesn't support dynamic delay; use a recursive timeout instead
-    window.clearInterval(interval);
     let timer: number | undefined;
     const schedule = () => {
       timer = window.setTimeout(async () => {
