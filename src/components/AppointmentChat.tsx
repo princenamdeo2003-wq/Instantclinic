@@ -47,13 +47,27 @@ export const AppointmentChat = ({
     messagesRef.current = messages;
   }, [messages]);
 
-  const mergeNewer = useCallback((incoming: Msg[]) => {
+  const upsertMessages = useCallback((incoming: Msg[]) => {
     if (!incoming.length) return;
     setMessages((prev) => {
-      const seen = new Set(prev.map((m) => m.id));
-      const additions = incoming.filter((m) => !seen.has(m.id));
-      if (!additions.length) return prev;
-      return [...prev, ...additions].sort(
+      const map = new Map(prev.map((m) => [m.id, m]));
+      let changed = false;
+      for (const m of incoming) {
+        const existing = map.get(m.id);
+        if (!existing) {
+          map.set(m.id, m);
+          changed = true;
+        } else if (
+          existing.delivered_at !== m.delivered_at ||
+          existing.read_at !== m.read_at ||
+          existing.body !== m.body
+        ) {
+          map.set(m.id, { ...existing, ...m });
+          changed = true;
+        }
+      }
+      if (!changed) return prev;
+      return Array.from(map.values()).sort(
         (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
       );
     });
