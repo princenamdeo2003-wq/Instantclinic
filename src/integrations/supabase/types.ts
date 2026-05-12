@@ -19,21 +19,27 @@ export type Database = {
           appointment_id: string
           body: string
           created_at: string
+          delivered_at: string | null
           id: string
+          read_at: string | null
           sender_id: string
         }
         Insert: {
           appointment_id: string
           body: string
           created_at?: string
+          delivered_at?: string | null
           id?: string
+          read_at?: string | null
           sender_id: string
         }
         Update: {
           appointment_id?: string
           body?: string
           created_at?: string
+          delivered_at?: string | null
           id?: string
+          read_at?: string | null
           sender_id?: string
         }
         Relationships: []
