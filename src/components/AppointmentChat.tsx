@@ -311,8 +311,17 @@ export const AppointmentChat = ({
                         }`}
                       >
                         <div className="whitespace-pre-wrap break-words">{m.body}</div>
-                        <div className={`text-[10px] mt-1 ${mine ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
-                          {format(new Date(m.created_at), "MMM d, h:mm a")}
+                        <div className={`text-[10px] mt-1 flex items-center gap-1 ${mine ? "text-primary-foreground/70 justify-end" : "text-muted-foreground"}`}>
+                          <span>{format(new Date(m.created_at), "MMM d, h:mm a")}</span>
+                          {mine && (
+                            m.read_at ? (
+                              <CheckCheck className="w-3.5 h-3.5 text-sky-300" aria-label="Read" />
+                            ) : m.delivered_at ? (
+                              <CheckCheck className="w-3.5 h-3.5" aria-label="Delivered" />
+                            ) : (
+                              <Check className="w-3.5 h-3.5" aria-label="Sent" />
+                            )
+                          )}
                         </div>
                       </div>
                     </div>
