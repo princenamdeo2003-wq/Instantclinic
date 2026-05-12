@@ -49,6 +49,7 @@ export const AppointmentChat = ({
       else setMessages(data ?? []);
       setLoading(false);
     })();
+    let realtimeConnected = false;
     const ch = supabase
       .channel(`appt-chat-${appointmentId}`)
       .on(
@@ -60,9 +61,42 @@ export const AppointmentChat = ({
           );
         },
       )
-      .subscribe();
+      .subscribe((status) => {
+        realtimeConnected = status === "SUBSCRIBED";
+      });
+
+    // Fallback polling in case websockets are blocked or realtime is delayed
+    const poll = async () => {
+      if (cancelled || document.hidden) return;
+      const { data, error } = await supabase
+        .from("appointment_messages")
+        .select("*")
+        .eq("appointment_id", appointmentId)
+        .order("created_at", { ascending: true });
+      if (cancelled || error || !data) return;
+      setMessages((prev) => {
+        if (prev.length === data.length && prev.every((m, i) => m.id === data[i].id)) return prev;
+        return data;
+      });
+    };
+    let timer: number | undefined;
+    const schedule = () => {
+      timer = window.setTimeout(async () => {
+        await poll();
+        if (!cancelled) schedule();
+      }, realtimeConnected ? 15000 : 4000);
+    };
+    schedule();
+
+    const onVisible = () => {
+      if (!document.hidden) poll();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+
     return () => {
       cancelled = true;
+      if (timer) window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
       supabase.removeChannel(ch);
     };
   }, [open, appointmentId]);
