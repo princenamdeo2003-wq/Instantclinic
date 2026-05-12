@@ -108,39 +108,42 @@ export const AppointmentChat = ({
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "appointment_messages", filter: `appointment_id=eq.${appointmentId}` },
-        (payload) => mergeNewer([payload.new as Msg]),
+        (payload) => upsertMessages([payload.new as Msg]),
+      )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "appointment_messages", filter: `appointment_id=eq.${appointmentId}` },
+        (payload) => upsertMessages([payload.new as Msg]),
       )
       .subscribe((status) => {
         realtimeConnected = status === "SUBSCRIBED";
       });
 
-    // Incremental polling: only fetch messages newer than the latest we have.
-    const pollNewer = async () => {
+    // Polling fallback: refresh the most recent page so we pick up new messages
+    // and receipt updates (delivered_at / read_at) even if websockets are blocked.
+    const pollRecent = async () => {
       if (cancelledRef.current || document.hidden) return;
-      const last = messagesRef.current[messagesRef.current.length - 1];
-      let q = supabase
+      const { data, error } = await supabase
         .from("appointment_messages")
         .select("*")
         .eq("appointment_id", appointmentId)
-        .order("created_at", { ascending: true })
+        .order("created_at", { ascending: false })
         .limit(PAGE_SIZE);
-      if (last) q = q.gt("created_at", last.created_at);
-      const { data, error } = await q;
       if (cancelledRef.current || error || !data) return;
-      mergeNewer(data);
+      upsertMessages([...data].reverse());
     };
 
     let timer: number | undefined;
     const schedule = () => {
       timer = window.setTimeout(async () => {
-        await pollNewer();
+        await pollRecent();
         if (!cancelledRef.current) schedule();
       }, realtimeConnected ? 15000 : 4000);
     };
     schedule();
 
     const onVisible = () => {
-      if (!document.hidden) pollNewer();
+      if (!document.hidden) pollRecent();
     };
     document.addEventListener("visibilitychange", onVisible);
 
@@ -150,7 +153,7 @@ export const AppointmentChat = ({
       document.removeEventListener("visibilitychange", onVisible);
       supabase.removeChannel(ch);
     };
-  }, [open, appointmentId, mergeNewer]);
+  }, [open, appointmentId, upsertMessages]);
 
   // Auto-scroll to bottom only when a new message arrives at the end (not when loading older).
   const lastId = messages[messages.length - 1]?.id;
