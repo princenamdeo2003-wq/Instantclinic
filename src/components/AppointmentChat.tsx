@@ -211,6 +211,44 @@ export const AppointmentChat = ({
     if (el && el.scrollTop < 60) loadOlder();
   }, [hasMore, loadingOlder, loading, loadOlder]);
 
+  // Mark counterpart messages as delivered (when chat mounts) and as read (when visible).
+  useEffect(() => {
+    if (!open || !user || loading) return;
+    const now = new Date().toISOString();
+    const visible = !document.hidden;
+
+    const undelivered = messages.filter((m) => m.sender_id !== user.id && !m.delivered_at).map((m) => m.id);
+    const unread = visible
+      ? messages.filter((m) => m.sender_id !== user.id && !m.read_at).map((m) => m.id)
+      : [];
+
+    if (unread.length) {
+      supabase
+        .from("appointment_messages")
+        .update({ read_at: now, delivered_at: now })
+        .in("id", unread)
+        .then(({ error }) => {
+          if (!error) {
+            setMessages((prev) =>
+              prev.map((m) => (unread.includes(m.id) ? { ...m, read_at: m.read_at ?? now, delivered_at: m.delivered_at ?? now } : m)),
+            );
+          }
+        });
+    } else if (undelivered.length) {
+      supabase
+        .from("appointment_messages")
+        .update({ delivered_at: now })
+        .in("id", undelivered)
+        .then(({ error }) => {
+          if (!error) {
+            setMessages((prev) =>
+              prev.map((m) => (undelivered.includes(m.id) ? { ...m, delivered_at: m.delivered_at ?? now } : m)),
+            );
+          }
+        });
+    }
+  }, [open, user, loading, messages]);
+
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     const body = text.trim();
