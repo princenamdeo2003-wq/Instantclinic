@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Loader2, Send } from "lucide-react";
+import { Check, CheckCheck, Loader2, Send } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { format } from "date-fns";
 import { toast } from "sonner";
@@ -14,6 +14,8 @@ type Msg = {
   sender_id: string;
   body: string;
   created_at: string;
+  delivered_at: string | null;
+  read_at: string | null;
 };
 
 const PAGE_SIZE = 30;
