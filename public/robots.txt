@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 
+Sitemap: https://www.instantclinic.online/sitemap.xml
 Sitemap: https://vrvcngcuxocxtsrckmth.supabase.co/functions/v1/sitemap-index
 Sitemap: https://vrvcngcuxocxtsrckmth.supabase.co/functions/v1/sitemap
