@@ -204,7 +204,7 @@ const Auth = () => {
           <h2 className="font-display text-5xl font-semibold leading-tight">
             Care that meets you <em className="italic">where you are</em>.
           </h2>
-          <p className="mt-5 text-primary-foreground/75 max-w-md">
+          <p className="mt-5 text-primary-foreground/90 max-w-md">
             Sign in with email, password, or a one-time code — all in one place.
           </p>
         </div>
