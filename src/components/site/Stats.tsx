@@ -11,7 +11,7 @@ const Stats = () => (
       {stats.map((s) => (
         <div key={s.l} className="text-center lg:text-left">
           <div className="font-display text-4xl lg:text-5xl font-semibold tracking-tight">{s.v}</div>
-          <div className="mt-2 text-sm text-primary-foreground/70">{s.l}</div>
+          <div className="mt-2 text-sm text-primary-foreground/90">{s.l}</div>
         </div>
       ))}
     </div>

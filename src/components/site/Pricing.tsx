@@ -57,12 +57,12 @@ const Pricing = () => (
               </span>
             )}
             <h3 className="font-display text-2xl font-semibold">{p.name}</h3>
-            <p className={`text-sm mt-1 ${p.highlighted ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
+            <p className={`text-sm mt-1 ${p.highlighted ? "text-primary-foreground/90" : "text-muted-foreground"}`}>
               {p.desc}
             </p>
             <div className="mt-6 flex items-baseline gap-1">
               <span className="font-display text-5xl font-semibold">{p.price}</span>
-              <span className={p.highlighted ? "text-primary-foreground/70" : "text-muted-foreground"}>{p.cadence}</span>
+              <span className={p.highlighted ? "text-primary-foreground/90" : "text-muted-foreground"}>{p.cadence}</span>
             </div>
 
             <ul className="mt-7 space-y-3">
