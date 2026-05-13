@@ -79,6 +79,10 @@ const Hero = () => {
               width={1024}
               height={1280}
               className="w-full h-full object-cover aspect-[4/5]"
+              loading="eager"
+              decoding="async"
+              // @ts-ignore - valid HTML attribute
+              fetchpriority="high"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-foreground/30 via-transparent to-transparent" />
           </div>
