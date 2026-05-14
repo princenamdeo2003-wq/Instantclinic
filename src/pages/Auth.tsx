@@ -37,7 +37,12 @@ const Auth = () => {
   const [forgotEmail, setForgotEmail] = useState("");
 
   useEffect(() => {
-    document.title = "Sign in — Instant Clinic";
+    applySeo({
+      title: "Sign in or create account — Instant Clinic",
+      description:
+        "Sign in to Instant Clinic or create a free account to book verified doctors, manage appointments and access digital prescriptions 24/7.",
+      canonical: `${window.location.origin}/auth`,
+    });
   }, []);
 
   useEffect(() => {
