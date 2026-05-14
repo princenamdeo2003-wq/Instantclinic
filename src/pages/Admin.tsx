@@ -79,6 +79,17 @@ const Admin = () => {
 
   useEffect(() => { load(); }, []);
 
+  useEffect(() => {
+    import("@/lib/seo").then(({ applySeo }) =>
+      applySeo({
+        title: "Admin console — Instant Clinic",
+        description:
+          "Verify doctors, manage admins and monitor platform activity from the Instant Clinic admin console.",
+        canonical: `${window.location.origin}/admin`,
+      })
+    );
+  }, []);
+
   const updateStatus = async (id: string, status: "approved" | "suspended" | "pending") => {
     const { error } = await supabase.from("doctors").update({ status }).eq("id", id);
     if (error) toast.error(error.message); else { toast.success(`Doctor ${status}`); load(); }
