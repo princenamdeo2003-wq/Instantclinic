@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -6,11 +6,21 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Stethoscope, User, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { applySeo } from "@/lib/seo";
 
 const Onboarding = () => {
   const { user, refreshRoles } = useAuth();
   const navigate = useNavigate();
   const [busy, setBusy] = useState<"doctor" | "patient" | null>(null);
+
+  useEffect(() => {
+    applySeo({
+      title: "Choose your role — Instant Clinic onboarding",
+      description:
+        "Tell us if you're joining Instant Clinic as a patient seeking online consultations or a verified doctor offering appointments.",
+      canonical: `${window.location.origin}/onboarding`,
+    });
+  }, []);
 
   const choose = async (role: "doctor" | "patient") => {
     if (!user) return;

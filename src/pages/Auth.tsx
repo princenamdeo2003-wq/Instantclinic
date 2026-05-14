@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { Stethoscope, Loader2, Smartphone, Mail, KeyRound, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
+import { applySeo } from "@/lib/seo";
 
 const emailSchema = z.string().trim().email("Enter a valid email").max(255);
 const passwordSchema = z.string().min(6, "Min 6 characters").max(72);
@@ -36,7 +37,12 @@ const Auth = () => {
   const [forgotEmail, setForgotEmail] = useState("");
 
   useEffect(() => {
-    document.title = "Sign in — Instant Clinic";
+    applySeo({
+      title: "Sign in or create account — Instant Clinic",
+      description:
+        "Sign in to Instant Clinic or create a free account to book verified doctors, manage appointments and access digital prescriptions 24/7.",
+      canonical: `${window.location.origin}/auth`,
+    });
   }, []);
 
   useEffect(() => {
