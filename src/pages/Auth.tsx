@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { Stethoscope, Loader2, Smartphone, Mail, KeyRound, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
+import { applySeo } from "@/lib/seo";
 
 const emailSchema = z.string().trim().email("Enter a valid email").max(255);
 const passwordSchema = z.string().min(6, "Min 6 characters").max(72);
