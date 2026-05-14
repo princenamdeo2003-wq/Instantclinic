@@ -971,6 +971,16 @@ const Patient = () => {
     { to: "/patient/records", label: "My records" },
     { to: "/patient/profile", label: "Profile" },
   ];
+  useEffect(() => {
+    import("@/lib/seo").then(({ applySeo }) =>
+      applySeo({
+        title: "My health dashboard — Instant Clinic",
+        description:
+          "View upcoming consultations, prescriptions and medical records, and book verified doctors from your Instant Clinic patient dashboard.",
+        canonical: `${window.location.origin}/patient`,
+      })
+    );
+  }, []);
   return (
     <DashboardShell nav={nav} title="My health">
       <Routes>
