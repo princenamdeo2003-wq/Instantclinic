@@ -71,7 +71,8 @@ const DoctorPublic = () => {
         if (doc.full_name) {
           const name = `Dr. ${doc.full_name}`;
           const specialty = doc.specialty ? `${doc.specialty} · ` : "";
-          const desc = `Book a consultation with ${name}${doc.specialty ? `, ${doc.specialty}` : ""} on Instant Clinic. ${specialty}${doc.qualifications ?? ""}${doc.address ? ` · ${doc.address}` : ""}. Video, chat or in-clinic visit.`.slice(0, 300);
+          const rawDesc = `Book a consultation with ${name}${doc.specialty ? `, ${doc.specialty}` : ""} on Instant Clinic. ${specialty}${doc.qualifications ?? ""}${doc.address ? ` · ${doc.address}` : ""}. Video, chat or in-clinic visit.`;
+          const desc = rawDesc.length > 157 ? `${rawDesc.slice(0, 157).trimEnd()}…` : rawDesc;
           const canonical = `${window.location.origin}/d/${doc.id}`;
           const physician: Record<string, any> = {
             "@context": "https://schema.org",
