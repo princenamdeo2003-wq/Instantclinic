@@ -24,7 +24,13 @@ const ResetPassword = () => {
   const [pw2, setPw2] = useState("");
 
   useEffect(() => {
-    document.title = "Reset password — Instant Clinic";
+    import("@/lib/seo").then(({ applySeo }) =>
+      applySeo({
+        title: "Reset your password — Instant Clinic",
+        description: "Securely set a new password for your Instant Clinic account.",
+        canonical: `${window.location.origin}/reset-password`,
+      })
+    );
   }, []);
 
   // The recovery link Supabase sends opens this page with a session
