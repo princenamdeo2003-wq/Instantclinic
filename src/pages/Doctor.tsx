@@ -744,6 +744,16 @@ const Doctor = () => {
     { to: "/doctor/availability", label: "Availability" },
     { to: "/doctor/profile", label: "Profile" },
   ];
+  useEffect(() => {
+    import("@/lib/seo").then(({ applySeo }) =>
+      applySeo({
+        title: "Doctor dashboard — Instant Clinic",
+        description:
+          "Manage your Instant Clinic appointments, set availability and update your professional profile from the doctor dashboard.",
+        canonical: `${window.location.origin}/doctor`,
+      })
+    );
+  }, []);
   return (
     <DashboardShell nav={nav} title="Doctor dashboard">
       <Routes>
