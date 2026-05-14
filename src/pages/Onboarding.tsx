@@ -13,6 +13,15 @@ const Onboarding = () => {
   const navigate = useNavigate();
   const [busy, setBusy] = useState<"doctor" | "patient" | null>(null);
 
+  useEffect(() => {
+    applySeo({
+      title: "Choose your role — Instant Clinic onboarding",
+      description:
+        "Tell us if you're joining Instant Clinic as a patient seeking online consultations or a verified doctor offering appointments.",
+      canonical: `${window.location.origin}/onboarding`,
+    });
+  }, []);
+
   const choose = async (role: "doctor" | "patient") => {
     if (!user) return;
     setBusy(role);
