@@ -1,11 +1,18 @@
 import { useLocation } from "react-router-dom";
 import { useEffect } from "react";
+import { applySeo } from "@/lib/seo";
 
 const NotFound = () => {
   const location = useLocation();
 
   useEffect(() => {
     console.error("404 Error: User attempted to access non-existent route:", location.pathname);
+    applySeo({
+      title: "Page not found (404) — Instant Clinic",
+      description:
+        "The page you're looking for doesn't exist. Return to Instant Clinic to book verified doctors for online consultations.",
+      canonical: `${window.location.origin}${location.pathname}`,
+    });
   }, [location.pathname]);
 
   return (
