@@ -92,7 +92,7 @@ const DoctorPublic = () => {
             physician.hasMap = doc.clinic_map_url || undefined;
           }
           if (doc.clinic_visit_hours) physician.openingHours = doc.clinic_visit_hours;
-          const city = (doc.address || "").split(",").slice(-2, -1)[0]?.trim();
+          // city already computed above
           const keywords = [
             name,
             `${name} doctor`,
