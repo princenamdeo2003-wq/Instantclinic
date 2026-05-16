@@ -10,6 +10,8 @@ import { Loader2, MapPin, Stethoscope, IndianRupee, ArrowRight } from "lucide-re
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
 
+const SITE = "https://www.instantclinic.online";
+
 const titleCase = (s: string) =>
   s.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()).trim();
 
@@ -24,6 +26,16 @@ const extractCity = (address?: string | null) => {
 };
 
 type Mode = "all" | "specialty" | "city";
+
+const setRobots = (content: string) => {
+  let el = document.head.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
+  if (!el) {
+    el = document.createElement("meta");
+    el.setAttribute("name", "robots");
+    document.head.appendChild(el);
+  }
+  el.setAttribute("content", content);
+};
 
 const BrowseDoctors = ({ mode }: { mode: Mode }) => {
   const params = useParams();
@@ -60,45 +72,132 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
     [doctors],
   );
 
+  // For specialty pages: which cities have this specialty (and vice versa) → cross-link combos
+  const crossLinkCities = useMemo(() => {
+    if (mode !== "specialty") return [];
+    return Array.from(
+      new Set(filtered.map((d) => extractCity(d.address)).filter(Boolean)),
+    ) as string[];
+  }, [filtered, mode]);
+
+  const crossLinkSpecialties = useMemo(() => {
+    if (mode !== "city") return [];
+    return Array.from(
+      new Set(filtered.map((d) => d.specialty).filter(Boolean)),
+    ) as string[];
+  }, [filtered, mode]);
+
   useEffect(() => {
-    const origin = window.location.origin;
     let title = "Find verified doctors near you | Instant Clinic";
     let description =
       "Browse verified doctors on Instant Clinic. Book online video consultations or in-clinic visits across India — 24/7 appointments, secure payments, instant confirmations.";
-    let canonical = `${origin}/doctors`;
-    let h1 = "Find verified doctors on Instant Clinic";
+    let canonical = `${SITE}/doctors`;
 
     if (mode === "specialty" && label) {
       title = `${label} doctors — book online consultation | Instant Clinic`;
       description = `Consult verified ${label} specialists on Instant Clinic. Book a video consultation or in-clinic visit, view fees, qualifications and availability.`;
-      canonical = `${origin}/doctors/specialty/${slug}`;
-      h1 = `${label} doctors`;
+      canonical = `${SITE}/doctors/specialty/${slug}`;
     } else if (mode === "city" && label) {
       title = `Doctors in ${label} — book online consultation | Instant Clinic`;
       description = `Find verified doctors practicing in ${label}. Book online video consultations or in-clinic visits on Instant Clinic — view fees, specialties and availability.`;
-      canonical = `${origin}/doctors/in/${slug}`;
-      h1 = `Doctors in ${label}`;
+      canonical = `${SITE}/doctors/in/${slug}`;
     }
 
+    // Thin/empty filter pages: noindex to avoid low-value pages diluting site quality.
+    // Re-enable indexing once we have results.
+    if (!loading && (mode === "specialty" || mode === "city") && filtered.length === 0) {
+      setRobots("noindex, follow");
+    } else {
+      setRobots("index, follow");
+    }
+
+    // Physician schema inside ItemList — richer than plain ListItems for Google.
     const itemList = {
       "@context": "https://schema.org",
       "@type": "ItemList",
       itemListElement: filtered.slice(0, 50).map((d, i) => ({
         "@type": "ListItem",
         position: i + 1,
-        url: `${origin}/d/${d.id}`,
-        name: `Dr. ${d.full_name}${d.specialty ? ` — ${d.specialty}` : ""}`,
+        item: {
+          "@type": "Physician",
+          "@id": `${SITE}/d/${d.id}`,
+          url: `${SITE}/d/${d.id}`,
+          name: `Dr. ${d.full_name}`,
+          ...(d.specialty ? { medicalSpecialty: d.specialty } : {}),
+          ...(d.photo_url ? { image: d.photo_url } : {}),
+          ...(d.address
+            ? {
+                address: { "@type": "PostalAddress", streetAddress: d.address },
+              }
+            : {}),
+          ...(d.consultation_fee
+            ? {
+                priceRange: `₹${Number(d.consultation_fee).toLocaleString("en-IN")}`,
+              }
+            : {}),
+        },
       })),
     };
+
     const breadcrumb = {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: `${origin}/` },
-        { "@type": "ListItem", position: 2, name: "Doctors", item: `${origin}/doctors` },
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+        { "@type": "ListItem", position: 2, name: "Doctors", item: `${SITE}/doctors` },
         ...(label
           ? [{ "@type": "ListItem", position: 3, name: label, item: canonical }]
           : []),
+      ],
+    };
+
+    const subject =
+      mode === "specialty" && label
+        ? `a ${label} specialist`
+        : mode === "city" && label
+        ? `a doctor in ${label}`
+        : "a doctor";
+
+    const faqPage = {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: [
+        {
+          "@type": "Question",
+          name: `How do I book ${subject} on Instant Clinic?`,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text:
+              "Pick a verified doctor, choose an available time slot, and pay securely by UPI. You'll get an instant confirmation and a video-call link (for online consults) or clinic address (for in-person visits).",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "Are the doctors on Instant Clinic verified?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text:
+              "Yes. Every doctor on Instant Clinic submits their medical-council registration number and qualifications, which are reviewed before their profile goes live.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "Can I consult online or do I need to visit a clinic?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text:
+              "Both. Doctors offer secure video consultations and, where listed, in-clinic visits. You choose what suits you at booking time.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "Will I get a digital prescription?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text:
+              "Yes. After the consultation, the doctor issues a digital prescription you can download from your patient dashboard and share with any pharmacy.",
+          },
+        },
       ],
     };
 
@@ -113,12 +212,40 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
         label && `${label} doctor`,
         label && mode === "specialty" && `best ${label}`,
         label && mode === "city" && `doctors in ${label}`,
+        "video consultation India",
         "Instant Clinic",
       ].filter(Boolean) as string[],
-      jsonLd: [itemList, breadcrumb],
+      jsonLd: [itemList, breadcrumb, faqPage],
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, label, slug, filtered.length]);
+  }, [mode, label, slug, filtered.length, loading]);
+
+  const faqs = useMemo(() => {
+    const subject =
+      mode === "specialty" && label
+        ? `a ${label} specialist`
+        : mode === "city" && label
+        ? `a doctor in ${label}`
+        : "a doctor";
+    return [
+      {
+        q: `How do I book ${subject} on Instant Clinic?`,
+        a: "Pick a verified doctor, choose an available time slot, and pay securely by UPI. You'll get an instant confirmation and a video-call link (for online consults) or clinic address (for in-person visits).",
+      },
+      {
+        q: "Are the doctors on Instant Clinic verified?",
+        a: "Yes. Every doctor submits their medical-council registration number and qualifications, which we review before their profile goes live.",
+      },
+      {
+        q: "Can I consult online or do I need to visit a clinic?",
+        a: "Both. Doctors offer secure video consultations and, where listed, in-clinic visits. You choose what suits you at booking time.",
+      },
+      {
+        q: "Will I get a digital prescription?",
+        a: "Yes. After the consultation, the doctor issues a digital prescription you can download from your patient dashboard and share with any pharmacy.",
+      },
+    ];
+  }, [mode, label]);
 
   return (
     <>
@@ -192,6 +319,42 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
                 )}
               </section>
 
+              {/* Cross-link: specialty page → cities where this specialty is available */}
+              {mode === "specialty" && label && crossLinkCities.length > 0 && (
+                <section className="mt-14">
+                  <h2 className="font-display text-2xl font-semibold mb-4">{label} doctors by city</h2>
+                  <ul className="flex flex-wrap gap-2">
+                    {crossLinkCities.map((c) => (
+                      <li key={c}>
+                        <Link to={`/doctors/in/${slugify(c)}`}>
+                          <Badge variant="secondary" className="text-sm py-1.5 px-3 hover:bg-primary hover:text-primary-foreground transition-colors">
+                            {label} doctors in {c}
+                          </Badge>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              {/* Cross-link: city page → specialties available in this city */}
+              {mode === "city" && label && crossLinkSpecialties.length > 0 && (
+                <section className="mt-14">
+                  <h2 className="font-display text-2xl font-semibold mb-4">Specialties available in {label}</h2>
+                  <ul className="flex flex-wrap gap-2">
+                    {crossLinkSpecialties.map((s) => (
+                      <li key={s}>
+                        <Link to={`/doctors/specialty/${slugify(s)}`}>
+                          <Badge variant="secondary" className="text-sm py-1.5 px-3 hover:bg-primary hover:text-primary-foreground transition-colors">
+                            {s} doctors
+                          </Badge>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
               {mode !== "specialty" && allSpecialties.length > 0 && (
                 <section className="mt-14">
                   <h2 className="font-display text-2xl font-semibold mb-4">Browse by specialty</h2>
@@ -225,6 +388,18 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
                   </ul>
                 </section>
               )}
+
+              <section className="mt-14">
+                <h2 className="font-display text-2xl font-semibold mb-4">Frequently asked questions</h2>
+                <div className="space-y-3">
+                  {faqs.map((f) => (
+                    <Card key={f.q} className="p-5">
+                      <h3 className="font-semibold">{f.q}</h3>
+                      <p className="text-sm text-muted-foreground mt-2">{f.a}</p>
+                    </Card>
+                  ))}
+                </div>
+              </section>
             </>
           )}
         </div>
