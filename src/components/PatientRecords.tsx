@@ -304,13 +304,25 @@ const UploadDialog = ({
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [retryPrompt, setRetryPrompt] = useState<{ reason: string } | null>(null);
+  const [inlineError, setInlineError] = useState<string | null>(null);
+  const [inlineInfo, setInlineInfo] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const onFile = (f: File | null) => {
+    setInlineError(null);
     if (!f) { setFile(null); return; }
-    if (f.size === 0) { toast.error("This file appears to be empty. Please choose another."); return; }
-    if (f.size > MAX_BYTES) { toast.error("File must be under 15 MB"); return; }
+    if (f.size === 0) {
+      setInlineError("This file appears to be empty. Please choose another.");
+      toast.error("This file appears to be empty. Please choose another.");
+      return;
+    }
+    if (f.size > MAX_BYTES) {
+      setInlineError("File must be under 15 MB.");
+      toast.error("File must be under 15 MB");
+      return;
+    }
     if (!isAllowed(f, ALLOWED_MIME, ALLOWED_EXT)) {
+      setInlineError(`Only PDF or image files are allowed. Got: "${f.type || "unknown type"}" (${f.name}).`);
       toast.error("Only PDF or image files (JPG, PNG, WebP, HEIC) are allowed");
       return;
     }
