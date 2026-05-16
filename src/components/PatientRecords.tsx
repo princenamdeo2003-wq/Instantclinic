@@ -492,6 +492,18 @@ const UploadDialog = ({
           )}
         </div>
 
+        {inlineInfo && !inlineError && (
+          <div className="rounded-md border border-primary/30 bg-primary/5 px-3 py-2 text-sm text-foreground">
+            {inlineInfo}
+          </div>
+        )}
+        {inlineError && (
+          <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive whitespace-pre-wrap break-words">
+            <div className="font-medium mb-1">Upload failed</div>
+            {inlineError}
+          </div>
+        )}
+
         <DialogFooter>
           <Button type="submit" variant="hero" disabled={busy || !file}>
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
