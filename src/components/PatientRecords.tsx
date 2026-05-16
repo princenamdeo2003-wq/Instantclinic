@@ -304,13 +304,25 @@ const UploadDialog = ({
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [retryPrompt, setRetryPrompt] = useState<{ reason: string } | null>(null);
+  const [inlineError, setInlineError] = useState<string | null>(null);
+  const [inlineInfo, setInlineInfo] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const onFile = (f: File | null) => {
+    setInlineError(null);
     if (!f) { setFile(null); return; }
-    if (f.size === 0) { toast.error("This file appears to be empty. Please choose another."); return; }
-    if (f.size > MAX_BYTES) { toast.error("File must be under 15 MB"); return; }
+    if (f.size === 0) {
+      setInlineError("This file appears to be empty. Please choose another.");
+      toast.error("This file appears to be empty. Please choose another.");
+      return;
+    }
+    if (f.size > MAX_BYTES) {
+      setInlineError("File must be under 15 MB.");
+      toast.error("File must be under 15 MB");
+      return;
+    }
     if (!isAllowed(f, ALLOWED_MIME, ALLOWED_EXT)) {
+      setInlineError(`Only PDF or image files are allowed. Got: "${f.type || "unknown type"}" (${f.name}).`);
       toast.error("Only PDF or image files (JPG, PNG, WebP, HEIC) are allowed");
       return;
     }
@@ -320,16 +332,19 @@ const UploadDialog = ({
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!file) { toast.error("Choose a file to upload"); return; }
+    setInlineError(null);
+    setInlineInfo(null);
+    if (!file) {
+      setInlineError("Choose a file to upload.");
+      toast.error("Choose a file to upload");
+      return;
+    }
     setBusy(true);
     try {
       const ext = getExt(file) || "bin";
       const mime = resolveMime(file);
       const isPdf = ext === "pdf" || mime === "application/pdf";
 
-      // Extra safety for PDFs handed off from iOS share sheets, Files.app, or
-      // cloud providers (iCloud Drive, Google Drive). These can arrive as
-      // tiny placeholders or with the wrong MIME and silently corrupt the upload.
       if (isPdf) {
         if (file.size < MIN_PDF_BYTES) {
           setFile(null);
@@ -346,8 +361,6 @@ const UploadDialog = ({
         }
       }
 
-      // Live-fetch the auth user id so the storage path's first folder always
-      // matches auth.uid() — storage RLS requires (storage.foldername(name))[1] = auth.uid().
       const { data: authData, error: authErr } = await supabase.auth.getUser();
       if (authErr || !authData?.user?.id) {
         throw new Error("You're signed out. Please sign in again to upload records.");
@@ -358,18 +371,15 @@ const UploadDialog = ({
       }
 
       const contentType = isPdf ? "application/pdf" : mime;
-
       const path = `${authUid}/${kind}/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
-      const firstFolder = path.split("/")[0];
-      if (firstFolder !== authUid) {
-        throw new Error(`Upload path must start with your user id (${authUid}) so storage policy allows it.`);
-      }
 
+      setInlineInfo("Uploading file…");
       const { error: upErr } = await supabase.storage
         .from("patient-documents")
         .upload(path, file, { contentType, upsert: false, cacheControl: "3600" });
       if (upErr) throw upErr;
 
+      setInlineInfo("Saving record…");
       const { error } = await supabase.from("patient_documents").insert({
         patient_id: patientId,
         kind,
@@ -380,6 +390,8 @@ const UploadDialog = ({
         size_bytes: file.size,
       });
       if (error) throw error;
+
+      setInlineInfo("Saved! Refreshing your records…");
       toast.success("Record saved");
       setKind("old_prescription"); setLabel(""); setNotes(""); setFile(null);
       onDone();
@@ -401,7 +413,11 @@ const UploadDialog = ({
       if (!detail) {
         try { detail = JSON.stringify(e); } catch { detail = String(e); }
       }
-      toast.error(`${friendlyUploadError(e)}${detail ? ` — ${detail}` : ""}`, { duration: 12000 });
+      const friendly = friendlyUploadError(e);
+      const full = `${friendly}${detail ? ` — ${detail}` : ""}`;
+      setInlineError(full);
+      setInlineInfo(null);
+      toast.error(full, { duration: 12000 });
     } finally {
       setBusy(false);
     }
@@ -475,6 +491,18 @@ const UploadDialog = ({
             </button>
           )}
         </div>
+
+        {inlineInfo && !inlineError && (
+          <div className="rounded-md border border-primary/30 bg-primary/5 px-3 py-2 text-sm text-foreground">
+            {inlineInfo}
+          </div>
+        )}
+        {inlineError && (
+          <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive whitespace-pre-wrap break-words">
+            <div className="font-medium mb-1">Upload failed</div>
+            {inlineError}
+          </div>
+        )}
 
         <DialogFooter>
           <Button type="submit" variant="hero" disabled={busy || !file}>
