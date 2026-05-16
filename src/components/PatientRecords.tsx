@@ -332,16 +332,19 @@ const UploadDialog = ({
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!file) { toast.error("Choose a file to upload"); return; }
+    setInlineError(null);
+    setInlineInfo(null);
+    if (!file) {
+      setInlineError("Choose a file to upload.");
+      toast.error("Choose a file to upload");
+      return;
+    }
     setBusy(true);
     try {
       const ext = getExt(file) || "bin";
       const mime = resolveMime(file);
       const isPdf = ext === "pdf" || mime === "application/pdf";
 
-      // Extra safety for PDFs handed off from iOS share sheets, Files.app, or
-      // cloud providers (iCloud Drive, Google Drive). These can arrive as
-      // tiny placeholders or with the wrong MIME and silently corrupt the upload.
       if (isPdf) {
         if (file.size < MIN_PDF_BYTES) {
           setFile(null);
@@ -358,8 +361,6 @@ const UploadDialog = ({
         }
       }
 
-      // Live-fetch the auth user id so the storage path's first folder always
-      // matches auth.uid() — storage RLS requires (storage.foldername(name))[1] = auth.uid().
       const { data: authData, error: authErr } = await supabase.auth.getUser();
       if (authErr || !authData?.user?.id) {
         throw new Error("You're signed out. Please sign in again to upload records.");
@@ -370,18 +371,15 @@ const UploadDialog = ({
       }
 
       const contentType = isPdf ? "application/pdf" : mime;
-
       const path = `${authUid}/${kind}/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
-      const firstFolder = path.split("/")[0];
-      if (firstFolder !== authUid) {
-        throw new Error(`Upload path must start with your user id (${authUid}) so storage policy allows it.`);
-      }
 
+      setInlineInfo("Uploading file…");
       const { error: upErr } = await supabase.storage
         .from("patient-documents")
         .upload(path, file, { contentType, upsert: false, cacheControl: "3600" });
       if (upErr) throw upErr;
 
+      setInlineInfo("Saving record…");
       const { error } = await supabase.from("patient_documents").insert({
         patient_id: patientId,
         kind,
@@ -392,6 +390,8 @@ const UploadDialog = ({
         size_bytes: file.size,
       });
       if (error) throw error;
+
+      setInlineInfo("Saved! Refreshing your records…");
       toast.success("Record saved");
       setKind("old_prescription"); setLabel(""); setNotes(""); setFile(null);
       onDone();
@@ -413,7 +413,11 @@ const UploadDialog = ({
       if (!detail) {
         try { detail = JSON.stringify(e); } catch { detail = String(e); }
       }
-      toast.error(`${friendlyUploadError(e)}${detail ? ` — ${detail}` : ""}`, { duration: 12000 });
+      const friendly = friendlyUploadError(e);
+      const full = `${friendly}${detail ? ` — ${detail}` : ""}`;
+      setInlineError(full);
+      setInlineInfo(null);
+      toast.error(full, { duration: 12000 });
     } finally {
       setBusy(false);
     }
