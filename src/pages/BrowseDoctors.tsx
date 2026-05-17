@@ -125,33 +125,42 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
     let title = "Find verified doctors near you | Instant Clinic";
     let description =
       "Browse verified doctors on Instant Clinic. Book online video consultations or in-clinic visits across India — 24/7 appointments, secure payments, instant confirmations.";
-    let canonical = `${SITE}/doctors`;
 
     if (mode === "specialty" && label) {
       title = `${label} doctors — book online consultation | Instant Clinic`;
       description = `Consult verified ${label} specialists on Instant Clinic. Book a video consultation or in-clinic visit, view fees, qualifications and availability.`;
-      canonical = `${SITE}/doctors/specialty/${slug}`;
     } else if (mode === "city" && label) {
       title = `Doctors in ${label} — book online consultation | Instant Clinic`;
       description = `Find verified doctors practicing in ${label}. Book online video consultations or in-clinic visits on Instant Clinic — view fees, specialties and availability.`;
-      canonical = `${SITE}/doctors/in/${slug}`;
     }
 
-    // Thin/empty filter pages: noindex to avoid low-value pages diluting site quality.
-    // Re-enable indexing once we have results.
-    if (!loading && (mode === "specialty" || mode === "city") && filtered.length === 0) {
+    if (page > 1) {
+      title = title.replace(" | Instant Clinic", ` — page ${page} | Instant Clinic`);
+      description = `Page ${page}. ${description}`;
+    }
+
+    const canonical = pageUrl(page);
+
+    // noindex when: out-of-range/invalid page, or empty filter results.
+    if (!loading && (pageOutOfRange || ((mode === "specialty" || mode === "city") && filtered.length === 0))) {
       setRobots("noindex, follow");
     } else {
       setRobots("index, follow");
     }
 
-    // Physician schema inside ItemList — richer than plain ListItems for Google.
+    // rel=prev / rel=next for paginated series
+    setPrevNextLinks(
+      page > 1 ? pageUrl(page - 1) : null,
+      !loading && page < totalPages ? pageUrl(page + 1) : null,
+    );
+
+    // Physician schema inside ItemList — only the current page's doctors.
     const itemList = {
       "@context": "https://schema.org",
       "@type": "ItemList",
-      itemListElement: filtered.slice(0, 50).map((d, i) => ({
+      itemListElement: paginated.map((d, i) => ({
         "@type": "ListItem",
-        position: i + 1,
+        position: (page - 1) * PAGE_SIZE + i + 1,
         item: {
           "@type": "Physician",
           "@id": `${SITE}/d/${d.id}`,
@@ -160,14 +169,10 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
           ...(d.specialty ? { medicalSpecialty: d.specialty } : {}),
           ...(d.photo_url ? { image: d.photo_url } : {}),
           ...(d.address
-            ? {
-                address: { "@type": "PostalAddress", streetAddress: d.address },
-              }
+            ? { address: { "@type": "PostalAddress", streetAddress: d.address } }
             : {}),
           ...(d.consultation_fee
-            ? {
-                priceRange: `₹${Number(d.consultation_fee).toLocaleString("en-IN")}`,
-              }
+            ? { priceRange: `₹${Number(d.consultation_fee).toLocaleString("en-IN")}` }
             : {}),
         },
       })),
@@ -180,7 +185,7 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
         { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
         { "@type": "ListItem", position: 2, name: "Doctors", item: `${SITE}/doctors` },
         ...(label
-          ? [{ "@type": "ListItem", position: 3, name: label, item: canonical }]
+          ? [{ "@type": "ListItem", position: 3, name: label, item: baseCanonical }]
           : []),
       ],
     };
@@ -192,48 +197,17 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
         ? `a doctor in ${label}`
         : "a doctor";
 
-    const faqPage = {
+    // FAQ schema only on page 1 to avoid duplicate-content signals across paginated pages.
+    const faqPage = page === 1 ? {
       "@context": "https://schema.org",
       "@type": "FAQPage",
       mainEntity: [
-        {
-          "@type": "Question",
-          name: `How do I book ${subject} on Instant Clinic?`,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text:
-              "Pick a verified doctor, choose an available time slot, and pay securely by UPI. You'll get an instant confirmation and a video-call link (for online consults) or clinic address (for in-person visits).",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "Are the doctors on Instant Clinic verified?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text:
-              "Yes. Every doctor on Instant Clinic submits their medical-council registration number and qualifications, which are reviewed before their profile goes live.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "Can I consult online or do I need to visit a clinic?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text:
-              "Both. Doctors offer secure video consultations and, where listed, in-clinic visits. You choose what suits you at booking time.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "Will I get a digital prescription?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text:
-              "Yes. After the consultation, the doctor issues a digital prescription you can download from your patient dashboard and share with any pharmacy.",
-          },
-        },
+        { "@type": "Question", name: `How do I book ${subject} on Instant Clinic?`, acceptedAnswer: { "@type": "Answer", text: "Pick a verified doctor, choose an available time slot, and pay securely by UPI. You'll get an instant confirmation and a video-call link (for online consults) or clinic address (for in-person visits)." } },
+        { "@type": "Question", name: "Are the doctors on Instant Clinic verified?", acceptedAnswer: { "@type": "Answer", text: "Yes. Every doctor on Instant Clinic submits their medical-council registration number and qualifications, which are reviewed before their profile goes live." } },
+        { "@type": "Question", name: "Can I consult online or do I need to visit a clinic?", acceptedAnswer: { "@type": "Answer", text: "Both. Doctors offer secure video consultations and, where listed, in-clinic visits. You choose what suits you at booking time." } },
+        { "@type": "Question", name: "Will I get a digital prescription?", acceptedAnswer: { "@type": "Answer", text: "Yes. After the consultation, the doctor issues a digital prescription you can download from your patient dashboard and share with any pharmacy." } },
       ],
-    };
+    } : null;
 
     applySeo({
       title,
@@ -249,10 +223,10 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
         "video consultation India",
         "Instant Clinic",
       ].filter(Boolean) as string[],
-      jsonLd: [itemList, breadcrumb, faqPage],
+      jsonLd: [itemList, breadcrumb, ...(faqPage ? [faqPage] : [])],
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, label, slug, filtered.length, loading]);
+  }, [mode, label, slug, filtered.length, loading, page, totalPages, pageOutOfRange]);
 
   const faqs = useMemo(() => {
     const subject =
