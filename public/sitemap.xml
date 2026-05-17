@@ -1,18 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://www.instantclinic.online/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://www.instantclinic.online/doctors</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://www.instantclinic.online/auth</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.3</priority>
-  </url>
-</urlset>
+<!--
+  This is a sitemap index. The actual URLs (including dynamic doctor profiles
+  /d/{id}, specialty pages /doctors/specialty/{slug}, and city pages
+  /doctors/in/{slug}) are generated live from the database by the sitemap
+  edge function below, so crawlers always see fresh content.
+
+  /reset-password and /onboarding are intentionally excluded — they are
+  utility/auth routes that should not be indexed.
+-->
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap>
+    <loc>https://vrvcngcuxocxtsrckmth.supabase.co/functions/v1/sitemap</loc>
+  </sitemap>
+</sitemapindex>
