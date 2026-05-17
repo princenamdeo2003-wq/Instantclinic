@@ -255,6 +255,11 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
     ];
   }, [mode, label]);
 
+  // Redirect /page/1 → base (canonical form). Also redirect invalid page tokens.
+  if (pageParam && (!pageIsValid || parsedPage === 1)) {
+    return <Navigate to={basePath} replace />;
+  }
+
   return (
     <>
       <Header />
