@@ -372,6 +372,8 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
                 </nav>
               )}
 
+              {page === 1 && (
+                <>
               {/* Cross-link: specialty page → cities where this specialty is available */}
               {mode === "specialty" && label && crossLinkCities.length > 0 && (
                 <section className="mt-14">
@@ -453,6 +455,8 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
                   ))}
                 </div>
               </section>
+                </>
+              )}
             </>
           )}
         </div>
