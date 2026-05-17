@@ -57,13 +57,25 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
   const slug = mode === "specialty" ? params.specialty : mode === "city" ? params.city : null;
   const label = slug ? titleCase(slug) : null;
 
+  const pageParam = params.page;
+  const parsedPage = pageParam ? Number(pageParam) : 1;
+  const pageIsValid = !pageParam || (/^\d+$/.test(pageParam) && parsedPage >= 1);
+  const page = pageIsValid && parsedPage >= 1 ? parsedPage : 1;
+
+  const basePath =
+    mode === "specialty" ? `/doctors/specialty/${slug}`
+    : mode === "city" ? `/doctors/in/${slug}`
+    : `/doctors`;
+  const baseCanonical = `${SITE}${basePath}`;
+  const pageUrl = (n: number) => (n <= 1 ? baseCanonical : `${baseCanonical}/page/${n}`);
+
   const [loading, setLoading] = useState(true);
   const [doctors, setDoctors] = useState<any[]>([]);
 
   useEffect(() => {
     (async () => {
       setLoading(true);
-      const { data } = await supabase.functions.invoke("public-doctors", { body: { limit: 100 } });
+      const { data } = await supabase.functions.invoke("public-doctors", { body: { limit: 500 } });
       const all = (data as any)?.doctors ?? [];
       setDoctors(all);
       setLoading(false);
@@ -77,6 +89,13 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
     }
     return doctors.filter((d) => slugify(extractCity(d.address) || "") === slug);
   }, [doctors, mode, label, slug]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const pageOutOfRange = !loading && (page > totalPages || !pageIsValid);
+  const paginated = useMemo(
+    () => filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+    [filtered, page],
+  );
 
   const allSpecialties = useMemo(
     () => Array.from(new Set(doctors.map((d) => d.specialty).filter(Boolean))) as string[],
