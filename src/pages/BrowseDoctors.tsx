@@ -295,7 +295,7 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
           ) : (
             <>
               <section className="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {filtered.map((d) => (
+                {paginated.map((d) => (
                   <Link key={d.id} to={`/d/${d.id}`} className="block">
                     <Card className="p-5 h-full hover:shadow-elegant transition-shadow">
                       <div className="flex gap-3">
@@ -324,13 +324,53 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
                     </Card>
                   </Link>
                 ))}
-                {filtered.length === 0 && (
+                {paginated.length === 0 && (
                   <Card className="p-8 text-center sm:col-span-2 lg:col-span-3">
-                    <p className="text-muted-foreground">No verified doctors yet for this filter. Check back soon — new doctors join Instant Clinic every week.</p>
-                    <Link to="/doctors" className="inline-block mt-4"><Button variant="hero">Browse all doctors <ArrowRight className="w-4 h-4" /></Button></Link>
+                    <p className="text-muted-foreground">
+                      {pageOutOfRange
+                        ? `Page ${page} is out of range. There are only ${totalPages} page${totalPages === 1 ? "" : "s"} of results.`
+                        : "No verified doctors yet for this filter. Check back soon — new doctors join Instant Clinic every week."}
+                    </p>
+                    <Link to={basePath} className="inline-block mt-4">
+                      <Button variant="hero">
+                        {pageOutOfRange ? "Back to page 1" : "Browse all doctors"} <ArrowRight className="w-4 h-4" />
+                      </Button>
+                    </Link>
                   </Card>
                 )}
               </section>
+
+              {totalPages > 1 && (
+                <nav aria-label="Pagination" className="mt-10 flex items-center justify-center gap-2 flex-wrap">
+                  {page > 1 ? (
+                    <Button asChild variant="outline" size="sm">
+                      <Link to={pageUrl(page - 1)} rel="prev" aria-label="Previous page">
+                        <ChevronLeft className="w-4 h-4" /> Previous
+                      </Link>
+                    </Button>
+                  ) : (
+                    <Button variant="outline" size="sm" disabled><ChevronLeft className="w-4 h-4" /> Previous</Button>
+                  )}
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+                    n === page ? (
+                      <Button key={n} variant="default" size="sm" aria-current="page" disabled>{n}</Button>
+                    ) : (
+                      <Button key={n} asChild variant="ghost" size="sm">
+                        <Link to={pageUrl(n)} aria-label={`Page ${n}`}>{n}</Link>
+                      </Button>
+                    )
+                  ))}
+                  {page < totalPages ? (
+                    <Button asChild variant="outline" size="sm">
+                      <Link to={pageUrl(page + 1)} rel="next" aria-label="Next page">
+                        Next <ChevronRight className="w-4 h-4" />
+                      </Link>
+                    </Button>
+                  ) : (
+                    <Button variant="outline" size="sm" disabled>Next <ChevronRight className="w-4 h-4" /></Button>
+                  )}
+                </nav>
+              )}
 
               {/* Cross-link: specialty page → cities where this specialty is available */}
               {mode === "specialty" && label && crossLinkCities.length > 0 && (
