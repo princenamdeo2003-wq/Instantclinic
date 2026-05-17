@@ -1,14 +1,29 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, Navigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { applySeo } from "@/lib/seo";
 import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Loader2, MapPin, Stethoscope, IndianRupee, ArrowRight } from "lucide-react";
+import { Loader2, MapPin, Stethoscope, IndianRupee, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
+
+const PAGE_SIZE = 12;
+
+const setPrevNextLinks = (prev: string | null, next: string | null) => {
+  document.head.querySelectorAll('link[data-seo-pagination="1"]').forEach((el) => el.remove());
+  const add = (rel: "prev" | "next", href: string) => {
+    const l = document.createElement("link");
+    l.setAttribute("rel", rel);
+    l.setAttribute("href", href);
+    l.dataset.seoPagination = "1";
+    document.head.appendChild(l);
+  };
+  if (prev) add("prev", prev);
+  if (next) add("next", next);
+};
 
 const SITE = "https://www.instantclinic.online";
 
