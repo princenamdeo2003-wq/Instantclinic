@@ -11,7 +11,8 @@ const NotFound = () => {
       title: "Page not found (404) — Instant Clinic",
       description:
         "The page you're looking for doesn't exist. Return to Instant Clinic to book verified doctors for online consultations.",
-      canonical: `${window.location.origin}${location.pathname}`,
+      canonical: `https://www.instantclinic.online${location.pathname}`,
+      robots: "noindex, follow",
     });
   }, [location.pathname]);
 
