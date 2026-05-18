@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Loader2, Stethoscope, MapPin, IndianRupee, ArrowRight, QrCode, Copy, MessageCircle, Clock, Building2, Video, HelpCircle } from "lucide-react";
 import { toast } from "sonner";
 import { applySeo } from "@/lib/seo";
+import { SITE_URL } from "@/lib/seoHelpers";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 const buildFaqs = (doc: any) => {
@@ -76,7 +77,7 @@ const DoctorPublic = () => {
           const specForTitle = doc.specialty || "General Physician";
           const rawDesc = `Consult ${name}, experienced ${specForTitle} doctor${city ? ` in ${city}` : ""} via Instant Clinic. Book online consultation, digital prescription, and follow-up care instantly.`;
           const desc = rawDesc.length > 157 ? `${rawDesc.slice(0, 157).trimEnd()}…` : rawDesc;
-          const canonical = `${window.location.origin}/d/${doc.id}`;
+          const canonical = `${SITE_URL}/d/${doc.id}`;
           const physician: Record<string, any> = {
             "@context": "https://schema.org",
             "@type": "Physician",
@@ -87,8 +88,13 @@ const DoctorPublic = () => {
             description: doc.bio || undefined,
             identifier: doc.registration_no || undefined,
           };
-          if (doc.address || doc.clinic_map_url) {
-            physician.address = { "@type": "PostalAddress", streetAddress: doc.address || undefined };
+          if (doc.address || doc.clinic_map_url || city) {
+            physician.address = {
+              "@type": "PostalAddress",
+              streetAddress: doc.address || undefined,
+              addressLocality: city || undefined,
+              addressCountry: "India",
+            };
             physician.hasMap = doc.clinic_map_url || undefined;
           }
           if (doc.clinic_visit_hours) physician.openingHours = doc.clinic_visit_hours;
@@ -118,19 +124,18 @@ const DoctorPublic = () => {
               acceptedAnswer: { "@type": "Answer", text: f.a },
             })),
           };
-          const origin = window.location.origin;
           const breadcrumbLd = {
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Home", item: `${origin}/` },
-              { "@type": "ListItem", position: 2, name: "Doctors", item: `${origin}/doctors` },
+              { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+              { "@type": "ListItem", position: 2, name: "Doctors", item: `${SITE_URL}/doctors` },
               ...(doc.specialty
                 ? [{
                     "@type": "ListItem",
                     position: 3,
                     name: `${doc.specialty} doctors`,
-                    item: `${origin}/doctors/specialty/${doc.specialty.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`,
+                    item: `${SITE_URL}/doctors/specialty/${doc.specialty.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`,
                   }]
                 : []),
               { "@type": "ListItem", position: doc.specialty ? 4 : 3, name, item: canonical },
