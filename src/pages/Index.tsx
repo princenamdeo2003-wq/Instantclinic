@@ -65,7 +65,7 @@ const Index = () => {
           name: "Instant Clinic",
           url: origin,
           logo: `${origin}/favicon.ico`,
-          sameAs: ["https://instantclinic.online"],
+          sameAs: ["https://www.instantclinic.online"],
           description:
             "Instant Clinic connects patients with verified doctors for online video consultations, chat and in-clinic visits across India.",
         },
