@@ -85,7 +85,8 @@ const Admin = () => {
         title: "Admin console — Instant Clinic",
         description:
           "Verify doctors, manage admins and monitor platform activity from the Instant Clinic admin console.",
-        canonical: `${window.location.origin}/admin`,
+        canonical: "https://www.instantclinic.online/admin",
+        robots: "noindex, nofollow",
       })
     );
   }, []);

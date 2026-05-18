@@ -41,7 +41,8 @@ const Auth = () => {
       title: "Sign in or create account — Instant Clinic",
       description:
         "Sign in to Instant Clinic or create a free account to book verified doctors, manage appointments and access digital prescriptions 24/7.",
-      canonical: `${window.location.origin}/auth`,
+      canonical: "https://www.instantclinic.online/auth",
+      robots: "noindex, follow",
     });
   }, []);
 

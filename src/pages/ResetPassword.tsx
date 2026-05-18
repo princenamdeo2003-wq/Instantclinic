@@ -28,7 +28,8 @@ const ResetPassword = () => {
       applySeo({
         title: "Reset your password — Instant Clinic",
         description: "Securely set a new password for your Instant Clinic account.",
-        canonical: `${window.location.origin}/reset-password`,
+        canonical: "https://www.instantclinic.online/reset-password",
+        robots: "noindex, nofollow",
       })
     );
   }, []);

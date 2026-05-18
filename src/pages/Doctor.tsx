@@ -750,7 +750,8 @@ const Doctor = () => {
         title: "Doctor dashboard — Instant Clinic",
         description:
           "Manage your Instant Clinic appointments, set availability and update your professional profile from the doctor dashboard.",
-        canonical: `${window.location.origin}/doctor`,
+        canonical: "https://www.instantclinic.online/doctor",
+        robots: "noindex, nofollow",
       })
     );
   }, []);

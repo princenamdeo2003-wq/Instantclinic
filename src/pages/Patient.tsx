@@ -977,7 +977,8 @@ const Patient = () => {
         title: "My health dashboard — Instant Clinic",
         description:
           "View upcoming consultations, prescriptions and medical records, and book verified doctors from your Instant Clinic patient dashboard.",
-        canonical: `${window.location.origin}/patient`,
+        canonical: "https://www.instantclinic.online/patient",
+        robots: "noindex, nofollow",
       })
     );
   }, []);
