@@ -77,7 +77,7 @@ const DoctorPublic = () => {
           const specForTitle = doc.specialty || "General Physician";
           const rawDesc = `Consult ${name}, experienced ${specForTitle} doctor${city ? ` in ${city}` : ""} via Instant Clinic. Book online consultation, digital prescription, and follow-up care instantly.`;
           const desc = rawDesc.length > 157 ? `${rawDesc.slice(0, 157).trimEnd()}…` : rawDesc;
-          const canonical = `${window.location.origin}/d/${doc.id}`;
+          const canonical = `${SITE_URL}/d/${doc.id}`;
           const physician: Record<string, any> = {
             "@context": "https://schema.org",
             "@type": "Physician",
@@ -88,8 +88,13 @@ const DoctorPublic = () => {
             description: doc.bio || undefined,
             identifier: doc.registration_no || undefined,
           };
-          if (doc.address || doc.clinic_map_url) {
-            physician.address = { "@type": "PostalAddress", streetAddress: doc.address || undefined };
+          if (doc.address || doc.clinic_map_url || city) {
+            physician.address = {
+              "@type": "PostalAddress",
+              streetAddress: doc.address || undefined,
+              addressLocality: city || undefined,
+              addressCountry: "India",
+            };
             physician.hasMap = doc.clinic_map_url || undefined;
           }
           if (doc.clinic_visit_hours) physician.openingHours = doc.clinic_visit_hours;
