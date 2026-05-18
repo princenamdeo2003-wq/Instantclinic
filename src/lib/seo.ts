@@ -28,10 +28,11 @@ const setMeta = (name: string, content: string, attr: "name" | "property" = "nam
   }, (el) => el.setAttribute("content", content));
 };
 
-export const applySeo = ({ title, description, canonical, image, type = "website", keywords, jsonLd }: MetaInput) => {
+export const applySeo = ({ title, description, canonical, image, type = "website", keywords, robots, jsonLd }: MetaInput) => {
   if (keywords?.length) {
     setMeta("keywords", Array.from(new Set(keywords.filter(Boolean))).join(", "));
   }
+  setMeta("robots", robots ?? "index, follow, max-image-preview:large");
   if (title) {
     document.title = title;
     setMeta("og:title", title, "property");
