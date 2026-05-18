@@ -124,19 +124,18 @@ const DoctorPublic = () => {
               acceptedAnswer: { "@type": "Answer", text: f.a },
             })),
           };
-          const origin = window.location.origin;
           const breadcrumbLd = {
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Home", item: `${origin}/` },
-              { "@type": "ListItem", position: 2, name: "Doctors", item: `${origin}/doctors` },
+              { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+              { "@type": "ListItem", position: 2, name: "Doctors", item: `${SITE_URL}/doctors` },
               ...(doc.specialty
                 ? [{
                     "@type": "ListItem",
                     position: 3,
                     name: `${doc.specialty} doctors`,
-                    item: `${origin}/doctors/specialty/${doc.specialty.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`,
+                    item: `${SITE_URL}/doctors/specialty/${doc.specialty.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`,
                   }]
                 : []),
               { "@type": "ListItem", position: doc.specialty ? 4 : 3, name, item: canonical },
