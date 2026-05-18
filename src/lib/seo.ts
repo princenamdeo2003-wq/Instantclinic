@@ -7,6 +7,7 @@ type MetaInput = {
   image?: string;
   type?: string; // og:type
   keywords?: string[];
+  robots?: string;
   jsonLd?: Record<string, any> | Record<string, any>[];
 };
 
