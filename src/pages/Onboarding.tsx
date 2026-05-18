@@ -18,7 +18,8 @@ const Onboarding = () => {
       title: "Choose your role — Instant Clinic onboarding",
       description:
         "Tell us if you're joining Instant Clinic as a patient seeking online consultations or a verified doctor offering appointments.",
-      canonical: `${window.location.origin}/onboarding`,
+      canonical: "https://www.instantclinic.online/onboarding",
+      robots: "noindex, follow",
     });
   }, []);
 
