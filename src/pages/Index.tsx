@@ -43,7 +43,7 @@ const HOMEPAGE_FAQS = [
 
 const Index = () => {
   useEffect(() => {
-    const origin = window.location.origin;
+    const origin = "https://www.instantclinic.online";
     applySeo({
       title: "Instant Clinic — Online doctor consultation 24/7 in India",
       description:
