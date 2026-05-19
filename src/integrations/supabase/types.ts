@@ -562,6 +562,14 @@ export type Database = {
         Args: { _doctor_user: string; _patient_user: string }
         Returns: boolean
       }
+      public_stats: {
+        Args: never
+        Returns: {
+          appointments_count: number
+          doctors_count: number
+          patients_count: number
+        }[]
+      }
     }
     Enums: {
       app_role: "admin" | "doctor" | "patient"
