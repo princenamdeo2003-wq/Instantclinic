@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Loader2, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
+import { applySeo } from "@/lib/seo";
 
 declare global {
   interface Window {
@@ -41,8 +42,13 @@ const VideoCall = () => {
   const [displayName, setDisplayName] = useState<string>(params.get("name") || "Guest");
 
   useEffect(() => {
-    document.title = "Video consultation — Instant Clinic";
-  }, []);
+    applySeo({
+      title: "Video consultation — Instant Clinic",
+      description: "Private, secure video consultation with your doctor on Instant Clinic.",
+      canonical: `https://www.instantclinic.online/call/${room ?? ""}`,
+      robots: "noindex, nofollow",
+    });
+  }, [room]);
 
   useEffect(() => {
     if (!user) return;
