@@ -77,7 +77,18 @@ const ProfileTab = () => {
         supabase.from("doctors").select("*").eq("user_id", user.id).maybeSingle(),
         supabase.from("profiles").select("full_name, phone").eq("user_id", user.id).maybeSingle(),
       ]);
-      if (d) setDoctor(d as DoctorRow);
+      if (d) {
+        const { data: pay } = await supabase
+          .from("doctor_payment_methods")
+          .select("upi_id, payment_qr_url")
+          .eq("doctor_id", d.id)
+          .maybeSingle();
+        setDoctor({
+          ...(d as any),
+          upi_id: pay?.upi_id ?? null,
+          payment_qr_url: pay?.payment_qr_url ?? null,
+        } as DoctorRow);
+      }
       if (p) setProfile({ full_name: p.full_name ?? "", phone: p.phone ?? "" });
       setLoading(false);
     })();
@@ -87,6 +98,7 @@ const ProfileTab = () => {
     e.preventDefault();
     if (!user) return;
     const fd = new FormData(e.currentTarget);
+    const upiId = String(fd.get("upi_id") || "").trim() || null;
     const payload = {
       registration_no: String(fd.get("registration_no") || "").trim(),
       qualifications: String(fd.get("qualifications") || "").trim(),
@@ -94,14 +106,13 @@ const ProfileTab = () => {
       address: String(fd.get("address") || "").trim() || null,
       bio: String(fd.get("bio") || "").trim() || null,
       consultation_fee: Number(fd.get("consultation_fee") || 0),
-      upi_id: String(fd.get("upi_id") || "").trim() || null,
       clinic_map_url: String(fd.get("clinic_map_url") || "").trim() || null,
       clinic_visit_hours: String(fd.get("clinic_visit_hours") || "").trim() || null,
     };
     if (payload.clinic_map_url && !/^https?:\/\//i.test(payload.clinic_map_url)) {
       return toast.error("Clinic map link must start with http(s)://");
     }
-    if (payload.upi_id && !/^[\w.\-]{2,256}@[a-zA-Z]{2,64}$/.test(payload.upi_id)) {
+    if (upiId && !/^[\w.\-]{2,256}@[a-zA-Z]{2,64}$/.test(upiId)) {
       return toast.error("Enter a valid UPI ID like name@bank");
     }
     if (!payload.registration_no || !payload.qualifications) {
@@ -114,6 +125,7 @@ const ProfileTab = () => {
     };
     await supabase.from("profiles").update(profilePayload).eq("user_id", user.id);
 
+    let docId = doctor?.id ?? null;
     if (doctor) {
       const { error } = await supabase.from("doctors").update(payload).eq("user_id", user.id);
       if (error) toast.error(error.message);
@@ -121,10 +133,19 @@ const ProfileTab = () => {
     } else {
       const { data, error } = await supabase.from("doctors").insert({ user_id: user.id, ...payload }).select().maybeSingle();
       if (error) toast.error(error.message);
-      else {
-        setDoctor(data as DoctorRow);
+      else if (data) {
+        docId = (data as any).id;
+        setDoctor({ ...(data as any), upi_id: upiId, payment_qr_url: null } as DoctorRow);
         toast.success("Profile created — pending admin approval");
       }
+    }
+
+    if (docId) {
+      const { error: payErr } = await supabase
+        .from("doctor_payment_methods")
+        .upsert({ doctor_id: docId, upi_id: upiId }, { onConflict: "doctor_id" });
+      if (payErr) toast.error(payErr.message);
+      else setDoctor((d) => (d ? { ...d, upi_id: upiId } : d));
     }
     setSaving(false);
   };

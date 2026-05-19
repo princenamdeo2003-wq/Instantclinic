@@ -25,7 +25,7 @@ Deno.serve(async (req) => {
 
     let query = admin
       .from("doctors")
-      .select("id, user_id, specialty, address, photo_url, consultation_fee, qualifications, bio, registration_no, upi_id, payment_qr_url, slot_minutes, status, created_at, clinic_map_url, clinic_visit_hours")
+      .select("id, user_id, specialty, address, photo_url, consultation_fee, qualifications, bio, registration_no, slot_minutes, status, created_at, clinic_map_url, clinic_visit_hours")
       .eq("status", "approved")
       .order("created_at", { ascending: false });
 
@@ -38,17 +38,18 @@ Deno.serve(async (req) => {
         return Response.json({ doctor: null }, { status: 404, headers: corsHeaders });
       }
 
-      const { data: profile } = await admin
-        .from("profiles")
-        .select("full_name, phone")
-        .eq("user_id", doctor.user_id)
-        .maybeSingle();
+      const [{ data: profile }, { data: pay }] = await Promise.all([
+        admin.from("profiles").select("full_name, phone").eq("user_id", doctor.user_id).maybeSingle(),
+        admin.from("doctor_payment_methods").select("upi_id, payment_qr_url").eq("doctor_id", doctor.id).maybeSingle(),
+      ]);
 
       return Response.json({
         doctor: {
           ...doctor,
           full_name: profile?.full_name ?? null,
           phone: profile?.phone ?? null,
+          upi_id: pay?.upi_id ?? null,
+          payment_qr_url: pay?.payment_qr_url ?? null,
         },
       }, { headers: corsHeaders });
     }

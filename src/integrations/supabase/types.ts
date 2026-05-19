@@ -144,6 +144,45 @@ export type Database = {
         }
         Relationships: []
       }
+      doctor_payment_methods: {
+        Row: {
+          created_at: string
+          doctor_id: string
+          payment_qr_url: string | null
+          updated_at: string
+          upi_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          doctor_id: string
+          payment_qr_url?: string | null
+          updated_at?: string
+          upi_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          doctor_id?: string
+          payment_qr_url?: string | null
+          updated_at?: string
+          upi_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "doctor_payment_methods_doctor_id_fkey"
+            columns: ["doctor_id"]
+            isOneToOne: true
+            referencedRelation: "doctors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "doctor_payment_methods_doctor_id_fkey"
+            columns: ["doctor_id"]
+            isOneToOne: true
+            referencedRelation: "public_doctor_directory"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       doctor_weekly_hours: {
         Row: {
           created_at: string
@@ -183,7 +222,6 @@ export type Database = {
           consultation_fee: number | null
           created_at: string
           id: string
-          payment_qr_url: string | null
           photo_url: string | null
           qualifications: string
           registration_no: string
@@ -191,7 +229,6 @@ export type Database = {
           specialty: string | null
           status: Database["public"]["Enums"]["doctor_status"]
           updated_at: string
-          upi_id: string | null
           user_id: string
         }
         Insert: {
@@ -202,7 +239,6 @@ export type Database = {
           consultation_fee?: number | null
           created_at?: string
           id?: string
-          payment_qr_url?: string | null
           photo_url?: string | null
           qualifications: string
           registration_no: string
@@ -210,7 +246,6 @@ export type Database = {
           specialty?: string | null
           status?: Database["public"]["Enums"]["doctor_status"]
           updated_at?: string
-          upi_id?: string | null
           user_id: string
         }
         Update: {
@@ -221,7 +256,6 @@ export type Database = {
           consultation_fee?: number | null
           created_at?: string
           id?: string
-          payment_qr_url?: string | null
           photo_url?: string | null
           qualifications?: string
           registration_no?: string
@@ -229,7 +263,6 @@ export type Database = {
           specialty?: string | null
           status?: Database["public"]["Enums"]["doctor_status"]
           updated_at?: string
-          upi_id?: string | null
           user_id?: string
         }
         Relationships: []
@@ -496,13 +529,11 @@ export type Database = {
           consultation_fee: number | null
           full_name: string | null
           id: string | null
-          payment_qr_url: string | null
           photo_url: string | null
           qualifications: string | null
           registration_no: string | null
           slot_minutes: number | null
           specialty: string | null
-          upi_id: string | null
         }
         Relationships: []
       }
@@ -525,6 +556,10 @@ export type Database = {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
+        Returns: boolean
+      }
+      patient_sees_doctor: {
+        Args: { _doctor_user: string; _patient_user: string }
         Returns: boolean
       }
     }
