@@ -42,8 +42,13 @@ const VideoCall = () => {
   const [displayName, setDisplayName] = useState<string>(params.get("name") || "Guest");
 
   useEffect(() => {
-    document.title = "Video consultation — Instant Clinic";
-  }, []);
+    applySeo({
+      title: "Video consultation — Instant Clinic",
+      description: "Private, secure video consultation with your doctor on Instant Clinic.",
+      canonical: `https://www.instantclinic.online/call/${room ?? ""}`,
+      robots: "noindex, nofollow",
+    });
+  }, [room]);
 
   useEffect(() => {
     if (!user) return;
