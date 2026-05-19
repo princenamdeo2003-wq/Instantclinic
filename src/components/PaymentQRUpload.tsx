@@ -47,9 +47,8 @@ export const PaymentQRUpload = ({ userId, doctorId, qrUrl, onChange }: Props) =>
 
       if (doctorId) {
         const { error: dbErr } = await supabase
-          .from("doctors")
-          .update({ payment_qr_url: url })
-          .eq("id", doctorId);
+          .from("doctor_payment_methods")
+          .upsert({ doctor_id: doctorId, payment_qr_url: url }, { onConflict: "doctor_id" });
         if (dbErr) throw dbErr;
       }
 
