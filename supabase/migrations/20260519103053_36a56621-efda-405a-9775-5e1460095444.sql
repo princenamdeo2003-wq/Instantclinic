@@ -1,0 +1,1 @@
+ALTER VIEW public.public_doctor_directory SET (security_invoker = true);
