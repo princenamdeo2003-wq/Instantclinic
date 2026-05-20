@@ -330,11 +330,13 @@ const Admin = () => {
               <TabsTrigger value="admins">
                 Admins <Badge variant="secondary" className="ml-2">{stats.admins}</Badge>
               </TabsTrigger>
+              <TabsTrigger value="site">Site</TabsTrigger>
             </TabsList>
             <TabsContent value="pending" className="mt-6">{renderList("pending")}</TabsContent>
             <TabsContent value="approved" className="mt-6">{renderList("approved")}</TabsContent>
             <TabsContent value="suspended" className="mt-6">{renderList("suspended")}</TabsContent>
             <TabsContent value="admins" className="mt-6">{renderAdmins()}</TabsContent>
+            <TabsContent value="site" className="mt-6"><SiteSettingsCard /></TabsContent>
           </Tabs>
         </>
       )}
