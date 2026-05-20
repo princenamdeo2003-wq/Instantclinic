@@ -126,6 +126,7 @@ const Index = () => {
       <Pricing />
       <HealthAwareness />
       <Stats />
+      <InstagramFeed />
 
       <section id="faq" aria-labelledby="home-faq-heading" className="py-16 lg:py-24 bg-muted/30">
         <div className="container max-w-3xl">
