@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { DashboardShell } from "@/components/DashboardShell";
+import SiteSettingsCard from "@/components/admin/SiteSettingsCard";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
