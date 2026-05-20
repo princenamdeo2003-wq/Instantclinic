@@ -45,18 +45,24 @@ const Index = () => {
   useEffect(() => {
     const origin = "https://www.instantclinic.online";
     applySeo({
-      title: "Instant Clinic — Online doctor consultation 24/7 in India",
+      title: "Instant Clinic — Online Doctor Consultation 24/7 India | Book Doctor Online",
       description:
-        "Instant Clinic connects patients with verified doctors via video, chat or in-clinic visit. Book appointments, get prescriptions and quick medical advice 24/7.",
+        "Consult verified doctors online 24/7 on Instant Clinic. Video consultation, chat with doctor, digital prescription & in-clinic booking. General physician, pediatrician, dermatologist, gynecologist, psychiatrist across Mumbai, Delhi, Bangalore & all India.",
       canonical: `${origin}/`,
       keywords: [
-        "online doctor consultation",
-        "book doctor appointment online",
-        "video consultation doctor India",
-        "online doctor 24/7",
-        "digital prescription",
-        "telemedicine India",
-        "Instant Clinic",
+        "online doctor consultation","online doctor","doctor online","consult doctor online",
+        "book doctor appointment online","video consultation doctor India","online doctor 24/7",
+        "doctor on call","digital prescription","online prescription","telemedicine India",
+        "telehealth India","Instant Clinic","instantclinic","instant doctor","online clinic",
+        "virtual doctor visit","chat with doctor online","ask a doctor online",
+        "general physician online","online pediatrician","online dermatologist",
+        "online gynecologist","online psychiatrist","online cardiologist","skin doctor online",
+        "child specialist online","women health doctor online","mental health online India",
+        "doctor near me","doctor in Mumbai","doctor in Delhi","doctor in Bangalore",
+        "doctor in Chennai","doctor in Hyderabad","doctor in Pune","verified doctors India",
+        "MBBS doctor online","second opinion doctor online","fever cold cough doctor",
+        "diabetes doctor online","BP doctor online","acne treatment online",
+        "hair fall treatment online","anxiety depression doctor online","pregnancy consultation online",
       ],
       jsonLd: [
         {
