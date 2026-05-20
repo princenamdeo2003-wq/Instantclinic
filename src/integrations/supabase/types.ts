@@ -499,6 +499,27 @@ export type Database = {
         }
         Relationships: []
       }
+      site_settings: {
+        Row: {
+          id: boolean
+          instagram_posts: string[]
+          instagram_url: string | null
+          updated_at: string
+        }
+        Insert: {
+          id?: boolean
+          instagram_posts?: string[]
+          instagram_url?: string | null
+          updated_at?: string
+        }
+        Update: {
+          id?: boolean
+          instagram_posts?: string[]
+          instagram_url?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
