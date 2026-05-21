@@ -25,11 +25,20 @@ Deno.serve(async () => {
     .eq("status", "approved");
 
   const today = new Date().toISOString().slice(0, 10);
+  const PAGE_SIZE = 12;
   const urls: string[] = [
     `<url><loc>${SITE}/</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>`,
     `<url><loc>${SITE}/doctors</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>`,
-    `<url><loc>${SITE}/auth</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>`,
   ];
+
+  const totalDoctors = (doctors ?? []).length;
+  const totalPages = Math.max(1, Math.ceil(totalDoctors / PAGE_SIZE));
+  for (let p = 1; p <= totalPages; p++) {
+    urls.push(
+      `<url><loc>${SITE}/doctors/page/${p}</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>`,
+    );
+  }
+
 
   const specialties = new Set<string>();
   const cities = new Set<string>();
