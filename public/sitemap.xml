@@ -1,4 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Static fallback sitemap. The authoritative, always-fresh sitemap is served
+  dynamically from the backend at:
+    https://vrvcngcuxocxtsrckmth.supabase.co/functions/v1/sitemap
+  and indexed via:
+    https://vrvcngcuxocxtsrckmth.supabase.co/functions/v1/sitemap-index
+  Both are listed in /robots.txt so crawlers always pick up new doctor,
+  specialty and city pages without a redeploy.
+
+  Routes intentionally NOT listed (they are noindex):
+    /auth, /reset-password, /onboarding, /patient/*, /doctor/*, /admin/*, /call/*
+-->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.instantclinic.online/</loc>
@@ -11,14 +23,64 @@
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.instantclinic.online/auth</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
+    <loc>https://www.instantclinic.online/doctors/page/1</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
   </url>
-  <!--
-    Dynamic doctor profile, specialty, and city pages are linked from /doctors
-    and discoverable by crawlers via internal links. A fresh dynamic sitemap
-    is also exposed at https://www.instantclinic.online/sitemap-dynamic.xml
-    (proxied from the backend) for completeness.
-  -->
+
+  <!-- Specialty landing pages -->
+  <url>
+    <loc>https://www.instantclinic.online/doctors/specialty/general-physician</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.instantclinic.online/doctors/specialty/general-physician/page/1</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://www.instantclinic.online/doctors/specialty/endocrinology</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.instantclinic.online/doctors/specialty/endocrinology/page/1</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+
+  <!-- City landing pages -->
+  <url>
+    <loc>https://www.instantclinic.online/doctors/in/satna</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.instantclinic.online/doctors/in/indrapuri</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.instantclinic.online/doctors/in/bhopal</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Doctor profile pages (/d/:id) -->
+  <url>
+    <loc>https://www.instantclinic.online/d/bef50567-0c02-4d77-96f2-03bce48d36bf</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.instantclinic.online/d/829a90d0-9a1d-4bb8-9880-c10303430e9d</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.instantclinic.online/d/77f3623b-bf85-4741-8661-ab071d70bacb</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>
