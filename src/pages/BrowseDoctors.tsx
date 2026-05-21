@@ -124,7 +124,7 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
   useEffect(() => {
     let title = "Find verified doctors near you | Instant Clinic";
     let description =
-      "Browse verified doctors on Instant Clinic. Book online video consultations or in-clinic visits across India — 24/7 appointments, secure payments, instant confirmations.";
+      "Browse verified doctors on Instant Clinic. Book video consultations or in-clinic visits across India with instant confirmations.";
 
     if (mode === "specialty" && label) {
       title = `${label} doctors — book online consultation | Instant Clinic`;
