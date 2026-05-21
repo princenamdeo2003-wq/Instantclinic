@@ -40,29 +40,48 @@ Deno.serve(async () => {
   }
 
 
-  const specialties = new Set<string>();
-  const cities = new Set<string>();
+  const specialtyCounts = new Map<string, number>();
+  const cityCounts = new Map<string, number>();
 
   for (const d of doctors ?? []) {
     const lastmod = (d.updated_at ?? today).slice(0, 10);
     urls.push(
       `<url><loc>${SITE}/d/${d.id}</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>`,
     );
-    if (d.specialty) specialties.add(slugify(d.specialty));
+    if (d.specialty) {
+      const s = slugify(d.specialty);
+      specialtyCounts.set(s, (specialtyCounts.get(s) ?? 0) + 1);
+    }
     const c = extractCity(d.address);
-    if (c) cities.add(slugify(c));
+    if (c) {
+      const cs = slugify(c);
+      cityCounts.set(cs, (cityCounts.get(cs) ?? 0) + 1);
+    }
   }
 
-  for (const s of specialties) {
+  for (const [s, count] of specialtyCounts) {
     urls.push(
       `<url><loc>${SITE}/doctors/specialty/${s}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>`,
     );
+    const pages = Math.max(1, Math.ceil(count / PAGE_SIZE));
+    for (let p = 1; p <= pages; p++) {
+      urls.push(
+        `<url><loc>${SITE}/doctors/specialty/${s}/page/${p}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>`,
+      );
+    }
   }
-  for (const c of cities) {
+  for (const [c, count] of cityCounts) {
     urls.push(
       `<url><loc>${SITE}/doctors/in/${c}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>`,
     );
+    const pages = Math.max(1, Math.ceil(count / PAGE_SIZE));
+    for (let p = 1; p <= pages; p++) {
+      urls.push(
+        `<url><loc>${SITE}/doctors/in/${c}/page/${p}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>`,
+      );
+    }
   }
+
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>`;
 
