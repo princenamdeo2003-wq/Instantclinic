@@ -108,6 +108,69 @@ export type Database = {
           },
         ]
       }
+      blog_posts: {
+        Row: {
+          author_credentials: string | null
+          author_name: string
+          category: string
+          content: string
+          created_at: string
+          excerpt: string | null
+          faqs: Json
+          featured_image: string | null
+          focus_keyword: string | null
+          id: string
+          meta_description: string | null
+          meta_title: string | null
+          published: boolean
+          published_at: string | null
+          reading_time: number
+          slug: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          author_credentials?: string | null
+          author_name?: string
+          category?: string
+          content?: string
+          created_at?: string
+          excerpt?: string | null
+          faqs?: Json
+          featured_image?: string | null
+          focus_keyword?: string | null
+          id?: string
+          meta_description?: string | null
+          meta_title?: string | null
+          published?: boolean
+          published_at?: string | null
+          reading_time?: number
+          slug: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          author_credentials?: string | null
+          author_name?: string
+          category?: string
+          content?: string
+          created_at?: string
+          excerpt?: string | null
+          faqs?: Json
+          featured_image?: string | null
+          focus_keyword?: string | null
+          id?: string
+          meta_description?: string | null
+          meta_title?: string | null
+          published?: boolean
+          published_at?: string | null
+          reading_time?: number
+          slug?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       doctor_date_overrides: {
         Row: {
           created_at: string
