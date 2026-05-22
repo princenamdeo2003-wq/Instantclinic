@@ -273,13 +273,13 @@ const BlogPostPage = () => {
               <div className="mt-12 flex flex-wrap items-center gap-3">
                 <span className="text-sm font-medium flex items-center gap-1.5"><Share2 className="w-4 h-4" /> Share:</span>
                 <Button asChild variant="outline" size="sm">
-                  <a href={`https://twitter.com/intent/tweet?text=${shareText}&url=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noopener noreferrer"><Twitter className="w-4 h-4" /> Twitter</a>
+                  <a href={`https://twitter.com/intent/tweet?text=${shareText}&url=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noopener noreferrer">Twitter</a>
                 </Button>
                 <Button asChild variant="outline" size="sm">
-                  <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noopener noreferrer"><Facebook className="w-4 h-4" /> Facebook</a>
+                  <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noopener noreferrer">Facebook</a>
                 </Button>
                 <Button asChild variant="outline" size="sm">
-                  <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noopener noreferrer"><Linkedin className="w-4 h-4" /> LinkedIn</a>
+                  <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noopener noreferrer">LinkedIn</a>
                 </Button>
                 <Button asChild variant="outline" size="sm">
                   <a href={`https://wa.me/?text=${shareText}%20${encodeURIComponent(shareUrl)}`} target="_blank" rel="noopener noreferrer"><MessageCircle className="w-4 h-4" /> WhatsApp</a>
