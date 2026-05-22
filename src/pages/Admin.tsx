@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { DashboardShell } from "@/components/DashboardShell";
 import SiteSettingsCard from "@/components/admin/SiteSettingsCard";
+import BlogManagerCard from "@/components/admin/BlogManagerCard";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -331,12 +332,14 @@ const Admin = () => {
                 Admins <Badge variant="secondary" className="ml-2">{stats.admins}</Badge>
               </TabsTrigger>
               <TabsTrigger value="site">Site</TabsTrigger>
+              <TabsTrigger value="blog">Blog</TabsTrigger>
             </TabsList>
             <TabsContent value="pending" className="mt-6">{renderList("pending")}</TabsContent>
             <TabsContent value="approved" className="mt-6">{renderList("approved")}</TabsContent>
             <TabsContent value="suspended" className="mt-6">{renderList("suspended")}</TabsContent>
             <TabsContent value="admins" className="mt-6">{renderAdmins()}</TabsContent>
             <TabsContent value="site" className="mt-6"><SiteSettingsCard /></TabsContent>
+            <TabsContent value="blog" className="mt-6"><BlogManagerCard /></TabsContent>
           </Tabs>
         </>
       )}

@@ -5,10 +5,10 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 
 const nav = [
-  { label: "Services", href: "#services" },
-  { label: "How it works", href: "#how" },
-  { label: "Pricing", href: "#pricing" },
-  { label: "Awareness", href: "#awareness" },
+  { label: "Services", href: "/#services" },
+  { label: "How it works", href: "/#how" },
+  { label: "Blog", href: "/blog" },
+  { label: "Awareness", href: "/#awareness" },
 ];
 
 const Header = () => {

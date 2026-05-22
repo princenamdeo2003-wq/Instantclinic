@@ -29,7 +29,19 @@ Deno.serve(async () => {
   const urls: string[] = [
     `<url><loc>${SITE}/</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>`,
     `<url><loc>${SITE}/doctors</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>`,
+    `<url><loc>${SITE}/blog</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>`,
   ];
+
+  const { data: posts } = await admin
+    .from("blog_posts")
+    .select("slug, updated_at")
+    .eq("published", true);
+  for (const post of posts ?? []) {
+    const lastmod = (post.updated_at ?? today).slice(0, 10);
+    urls.push(
+      `<url><loc>${SITE}/blog/${post.slug}</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>`,
+    );
+  }
 
   const totalDoctors = (doctors ?? []).length;
   const totalPages = Math.max(1, Math.ceil(totalDoctors / PAGE_SIZE));
