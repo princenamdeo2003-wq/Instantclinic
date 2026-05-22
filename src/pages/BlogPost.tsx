@@ -10,7 +10,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { applySeo } from "@/lib/seo";
 import { SITE_URL, breadcrumbSchema, organizationSchema } from "@/lib/seoHelpers";
 import { WHATSAPP_URL, type BlogPost as BlogPostT } from "@/lib/blog";
-import { Clock, Calendar, ArrowLeft, MessageCircle, Share2, Twitter, Facebook, Linkedin, Stethoscope, ShieldCheck, AlertTriangle } from "lucide-react";
+import { Clock, Calendar, ArrowLeft, MessageCircle, Share2, Stethoscope, ShieldCheck, AlertTriangle } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
 
