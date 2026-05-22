@@ -16,6 +16,8 @@ import DoctorPublic from "./pages/DoctorPublic.tsx";
 import BrowseDoctors from "./pages/BrowseDoctors.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import VideoCall from "./pages/VideoCall.tsx";
+import Blog from "./pages/Blog.tsx";
+import BlogPost from "./pages/BlogPost.tsx";
 
 const queryClient = new QueryClient();
 
@@ -42,6 +44,8 @@ const App = () => (
             <Route path="/doctors/in/:city" element={<BrowseDoctors mode="city" />} />
             <Route path="/doctors/in/:city/page/:page" element={<BrowseDoctors mode="city" />} />
             <Route path="/call/:room" element={<ProtectedRoute><VideoCall /></ProtectedRoute>} />
+            <Route path="/blog" element={<Blog />} />
+            <Route path="/blog/:slug" element={<BlogPost />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>

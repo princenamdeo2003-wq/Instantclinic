@@ -53,6 +53,7 @@ const Footer = () => (
           <div className="font-semibold mb-4">Company</div>
           <ul className="space-y-2.5">
             <li><Link to="/doctors" className="text-background/60 hover:text-background transition-smooth text-sm">All doctors</Link></li>
+            <li><Link to="/blog" className="text-background/60 hover:text-background transition-smooth text-sm">Health blog</Link></li>
             <li><Link to="/#faq" className="text-background/60 hover:text-background transition-smooth text-sm">FAQ</Link></li>
             <li><Link to="/auth" className="text-background/60 hover:text-background transition-smooth text-sm">Sign in</Link></li>
           </ul>
