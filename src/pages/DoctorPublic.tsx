@@ -28,7 +28,7 @@ const buildFaqs = (doc: any) => {
     },
     {
       q: `What is ${name}'s specialty and qualifications?`,
-      a: `${name} specializes in ${specialty}${doc.qualifications ? ` and holds the following qualifications: ${doc.qualifications}` : ""}. ${name} is a verified doctor on Instant Clinic${doc.registration_no ? ` (Reg. No. ${doc.registration_no})` : ""}.`,
+      a: `${name} specializes in ${specialty}${doc.qualifications ? ` and holds the following qualifications: ${doc.qualifications}` : ""}. ${doc.experience_years ? `With ${doc.experience_years}+ years of experience, ` : ""}${name} is a verified doctor on Instant Clinic${doc.registration_no ? ` (Reg. No. ${doc.registration_no})` : ""}${doc.mci_verified ? " and MCI verified" : ""}.`,
     },
     {
       q: `Where is ${name}'s clinic located?`,
