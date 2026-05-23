@@ -71,16 +71,25 @@ const Index = () => {
           "@type": "Organization",
           name: "Instant Clinic",
           url: origin,
-          logo: `${origin}/favicon.ico`,
+          logo: `${origin}/logo.jpeg`,
+          image: `${origin}/logo.jpeg`,
           sameAs: ["https://www.instantclinic.online"],
           description:
             "Instant Clinic connects patients with verified doctors for online video consultations, chat and in-clinic visits across India.",
+          contactPoint: {
+            "@type": "ContactPoint",
+            contactType: "customer support",
+            availableLanguage: ["English", "Hindi"],
+            areaServed: "IN",
+          },
         },
         {
           "@context": "https://schema.org",
           "@type": "WebSite",
           name: "Instant Clinic",
           url: origin,
+          inLanguage: "en-IN",
+          publisher: { "@type": "Organization", name: "Instant Clinic", url: origin },
           potentialAction: {
             "@type": "SearchAction",
             target: `${origin}/doctors?q={search_term_string}`,
@@ -92,6 +101,8 @@ const Index = () => {
           "@type": "MedicalBusiness",
           name: "Instant Clinic",
           url: origin,
+          image: `${origin}/logo.jpeg`,
+          priceRange: "₹₹",
           medicalSpecialty: [
             "GeneralPractice",
             "Pediatric",
@@ -101,6 +112,49 @@ const Index = () => {
             "Psychiatric",
           ],
           areaServed: { "@type": "Country", name: "India" },
+          availableService: [
+            {
+              "@type": "MedicalProcedure",
+              name: "Online Video Doctor Consultation",
+              procedureType: "https://schema.org/TherapeuticProcedure",
+              howPerformed: "Secure browser-based video consultation with a verified doctor — no app install required.",
+            },
+            {
+              "@type": "MedicalProcedure",
+              name: "Digital Prescription",
+              procedureType: "https://schema.org/TherapeuticProcedure",
+              howPerformed: "Doctor issues an e-prescription after the consultation, downloadable from the patient dashboard.",
+            },
+            {
+              "@type": "MedicalProcedure",
+              name: "Chat with Doctor",
+              procedureType: "https://schema.org/TherapeuticProcedure",
+              howPerformed: "Real-time chat with a verified doctor for follow-up questions and quick medical advice.",
+            },
+          ],
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "Service",
+          serviceType: "Online Doctor Consultation",
+          provider: { "@type": "MedicalOrganization", name: "Instant Clinic", url: origin },
+          areaServed: { "@type": "Country", name: "India" },
+          audience: { "@type": "PeopleAudience", name: "Patients in India" },
+          offers: {
+            "@type": "AggregateOffer",
+            priceCurrency: "INR",
+            lowPrice: "199",
+            highPrice: "1500",
+            offerCount: "100",
+            availability: "https://schema.org/InStock",
+          },
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: `${origin}/` },
+          ],
         },
         {
           "@context": "https://schema.org",
@@ -110,8 +164,13 @@ const Index = () => {
             name: f.q,
             acceptedAnswer: { "@type": "Answer", text: f.a },
           })),
+          speakable: {
+            "@type": "SpeakableSpecification",
+            cssSelector: ["h1", "h2", "[data-speakable]"],
+          },
         },
       ],
+
     });
   }, []);
 
