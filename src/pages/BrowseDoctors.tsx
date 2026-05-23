@@ -127,15 +127,15 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
       "Browse verified doctors on Instant Clinic. Book video consultations or in-clinic visits across India with instant confirmations.";
 
     if (mode === "specialty" && label) {
-      title = `${label} doctors — book online consultation | Instant Clinic`;
+      title = `${label} Doctors — Online Consult | Instant Clinic`;
       description = `Consult verified ${label} specialists on Instant Clinic. Book a video consultation or in-clinic visit, view fees, qualifications and availability.`;
     } else if (mode === "city" && label) {
-      title = `Doctors in ${label} — book online consultation | Instant Clinic`;
+      title = `Doctors in ${label} — Online Consult | Instant Clinic`;
       description = `Find verified doctors practicing in ${label}. Book online video consultations or in-clinic visits on Instant Clinic — view fees, specialties and availability.`;
     }
 
     if (page > 1) {
-      title = title.replace(" | Instant Clinic", ` — page ${page} | Instant Clinic`);
+      title = title.replace(" | Instant Clinic", ` — P${page} | Instant Clinic`);
       description = `Page ${page}. ${description}`;
     }
 
