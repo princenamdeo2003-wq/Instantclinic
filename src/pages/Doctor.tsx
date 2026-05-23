@@ -35,6 +35,8 @@ type DoctorRow = {
   slot_minutes: number | null;
   clinic_map_url: string | null;
   clinic_visit_hours: string | null;
+  experience_years: number | null;
+  mci_verified: boolean;
 };
 
 const AvailabilityTab = () => {
