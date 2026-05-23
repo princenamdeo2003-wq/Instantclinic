@@ -207,7 +207,12 @@ const DoctorPublic = () => {
                 </h2>
               )}
               <p className="text-sm text-muted-foreground mt-1">{doctor.qualifications}</p>
-              <Badge className="mt-3 bg-primary text-primary-foreground">✓ Verified by Instant Clinic</Badge>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <Badge className="bg-primary text-primary-foreground">✓ Verified by Instant Clinic</Badge>
+                {doctor.mci_verified && (
+                  <Badge variant="outline" className="border-primary/30 text-primary">MCI Verified</Badge>
+                )}
+              </div>
             </div>
           </div>
 
