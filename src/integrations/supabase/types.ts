@@ -284,7 +284,9 @@ export type Database = {
           clinic_visit_hours: string | null
           consultation_fee: number | null
           created_at: string
+          experience_years: number | null
           id: string
+          mci_verified: boolean
           photo_url: string | null
           qualifications: string
           registration_no: string
@@ -301,7 +303,9 @@ export type Database = {
           clinic_visit_hours?: string | null
           consultation_fee?: number | null
           created_at?: string
+          experience_years?: number | null
           id?: string
+          mci_verified?: boolean
           photo_url?: string | null
           qualifications: string
           registration_no: string
@@ -318,7 +322,9 @@ export type Database = {
           clinic_visit_hours?: string | null
           consultation_fee?: number | null
           created_at?: string
+          experience_years?: number | null
           id?: string
+          mci_verified?: boolean
           photo_url?: string | null
           qualifications?: string
           registration_no?: string
