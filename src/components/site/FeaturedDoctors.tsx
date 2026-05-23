@@ -246,6 +246,16 @@ const FeaturedDoctors = () => {
                           <div className="text-sm text-primary font-medium truncate">{d.specialty}</div>
                         )}
                         <div className="text-xs text-muted-foreground truncate">{d.qualifications}</div>
+                        {(d.experience_years || d.mci_verified) && (
+                          <div className="flex items-center gap-2 mt-1">
+                            {d.experience_years ? (
+                              <span className="text-xs text-muted-foreground">{d.experience_years}+ yrs exp</span>
+                            ) : null}
+                            {d.mci_verified && (
+                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium">MCI</span>
+                            )}
+                          </div>
+                        )}
                       </div>
                     </div>
                     {d.address && (

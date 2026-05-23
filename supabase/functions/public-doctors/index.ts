@@ -25,7 +25,7 @@ Deno.serve(async (req) => {
 
     let query = admin
       .from("doctors")
-      .select("id, user_id, specialty, address, photo_url, consultation_fee, qualifications, bio, registration_no, slot_minutes, status, created_at, clinic_map_url, clinic_visit_hours")
+      .select("id, user_id, specialty, address, photo_url, consultation_fee, qualifications, bio, registration_no, slot_minutes, status, created_at, clinic_map_url, clinic_visit_hours, experience_years, mci_verified")
       .eq("status", "approved")
       .order("created_at", { ascending: false });
 

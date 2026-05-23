@@ -35,6 +35,8 @@ type DoctorRow = {
   slot_minutes: number | null;
   clinic_map_url: string | null;
   clinic_visit_hours: string | null;
+  experience_years: number | null;
+  mci_verified: boolean;
 };
 
 const AvailabilityTab = () => {
@@ -108,6 +110,8 @@ const ProfileTab = () => {
       consultation_fee: Number(fd.get("consultation_fee") || 0),
       clinic_map_url: String(fd.get("clinic_map_url") || "").trim() || null,
       clinic_visit_hours: String(fd.get("clinic_visit_hours") || "").trim() || null,
+      experience_years: fd.get("experience_years") ? Number(fd.get("experience_years")) : null,
+      mci_verified: fd.get("mci_verified") === "on",
     };
     if (payload.clinic_map_url && !/^https?:\/\//i.test(payload.clinic_map_url)) {
       return toast.error("Clinic map link must start with http(s)://");
@@ -186,6 +190,22 @@ const ProfileTab = () => {
             <div className="space-y-2">
               <Label htmlFor="qualifications">Qualifications</Label>
               <Input id="qualifications" name="qualifications" defaultValue={doctor?.qualifications} required placeholder="MBBS, MD" maxLength={200} />
+            </div>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="experience_years">Experience (years)</Label>
+                <Input id="experience_years" name="experience_years" type="number" min="0" max="80" defaultValue={doctor?.experience_years ?? ""} />
+              </div>
+              <div className="flex items-center gap-3 pt-7">
+                <input
+                  id="mci_verified"
+                  name="mci_verified"
+                  type="checkbox"
+                  defaultChecked={doctor?.mci_verified ?? false}
+                  className="w-5 h-5 rounded border-border accent-primary"
+                />
+                <Label htmlFor="mci_verified" className="cursor-pointer">MCI verified</Label>
+              </div>
             </div>
             <div className="space-y-2">
               <Label htmlFor="address">Clinic address</Label>

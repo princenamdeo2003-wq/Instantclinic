@@ -28,7 +28,7 @@ const buildFaqs = (doc: any) => {
     },
     {
       q: `What is ${name}'s specialty and qualifications?`,
-      a: `${name} specializes in ${specialty}${doc.qualifications ? ` and holds the following qualifications: ${doc.qualifications}` : ""}. ${name} is a verified doctor on Instant Clinic${doc.registration_no ? ` (Reg. No. ${doc.registration_no})` : ""}.`,
+      a: `${name} specializes in ${specialty}${doc.qualifications ? ` and holds the following qualifications: ${doc.qualifications}` : ""}. ${doc.experience_years ? `With ${doc.experience_years}+ years of experience, ` : ""}${name} is a verified doctor on Instant Clinic${doc.registration_no ? ` (Reg. No. ${doc.registration_no})` : ""}${doc.mci_verified ? " and MCI verified" : ""}.`,
     },
     {
       q: `Where is ${name}'s clinic located?`,
@@ -207,7 +207,12 @@ const DoctorPublic = () => {
                 </h2>
               )}
               <p className="text-sm text-muted-foreground mt-1">{doctor.qualifications}</p>
-              <Badge className="mt-3 bg-primary text-primary-foreground">✓ Verified by Instant Clinic</Badge>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <Badge className="bg-primary text-primary-foreground">✓ Verified by Instant Clinic</Badge>
+                {doctor.mci_verified && (
+                  <Badge variant="outline" className="border-primary/30 text-primary">MCI Verified</Badge>
+                )}
+              </div>
             </div>
           </div>
 
@@ -226,10 +231,14 @@ const DoctorPublic = () => {
             </section>
           )}
 
-          <div className="mt-8 grid sm:grid-cols-2 gap-4">
+          <div className="mt-8 grid sm:grid-cols-3 gap-4">
             <div className="p-4 rounded-2xl bg-muted/50">
               <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Reg. number</div>
               <div className="font-semibold">{doctor.registration_no}</div>
+            </div>
+            <div className="p-4 rounded-2xl bg-muted/50">
+              <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Experience</div>
+              <div className="font-semibold">{doctor.experience_years ? `${doctor.experience_years}+ years` : "—"}</div>
             </div>
             <div className="p-4 rounded-2xl bg-muted/50">
               <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Consultation fee</div>

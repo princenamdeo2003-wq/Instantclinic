@@ -311,10 +311,25 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
                               <MapPin className="w-3 h-3 shrink-0" /> {d.address}
                             </p>
                           )}
+                          {(d.experience_years || d.mci_verified) && (
+                            <div className="flex items-center gap-2 mt-1">
+                              {d.experience_years ? (
+                                <span className="text-xs text-muted-foreground">{d.experience_years}+ yrs</span>
+                              ) : null}
+                              {d.mci_verified && (
+                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium">MCI</span>
+                              )}
+                            </div>
+                          )}
                         </div>
                       </div>
                       <div className="mt-3 flex items-center justify-between">
-                        <Badge variant="secondary">✓ Verified</Badge>
+                        <div className="flex items-center gap-2">
+                          <Badge variant="secondary">✓ Verified</Badge>
+                          {d.mci_verified && (
+                            <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 border-primary/30 text-primary">MCI</Badge>
+                          )}
+                        </div>
                         {d.consultation_fee ? (
                           <span className="text-sm font-semibold flex items-center">
                             <IndianRupee className="w-3.5 h-3.5" />{Number(d.consultation_fee).toLocaleString("en-IN")}
