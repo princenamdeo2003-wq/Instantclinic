@@ -110,6 +110,8 @@ const ProfileTab = () => {
       consultation_fee: Number(fd.get("consultation_fee") || 0),
       clinic_map_url: String(fd.get("clinic_map_url") || "").trim() || null,
       clinic_visit_hours: String(fd.get("clinic_visit_hours") || "").trim() || null,
+      experience_years: fd.get("experience_years") ? Number(fd.get("experience_years")) : null,
+      mci_verified: fd.get("mci_verified") === "on",
     };
     if (payload.clinic_map_url && !/^https?:\/\//i.test(payload.clinic_map_url)) {
       return toast.error("Clinic map link must start with http(s)://");
