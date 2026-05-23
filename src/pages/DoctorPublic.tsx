@@ -146,7 +146,7 @@ const DoctorPublic = () => {
             ],
           };
           applySeo({
-            title: `${name} | Online Consultation${titleCity} | Instant Clinic`,
+            title,
             description: desc,
             canonical,
             image: doc.photo_url || undefined,
