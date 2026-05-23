@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
-import { Stethoscope, Menu, LayoutDashboard } from "lucide-react";
+import { Menu, LayoutDashboard } from "lucide-react";
+import logo from "@/assets/logo.jpeg";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
@@ -24,10 +25,14 @@ const Header = () => {
   return (
     <header className="fixed top-0 inset-x-0 z-50 backdrop-blur-md bg-background/75 border-b border-border/50">
       <div className="container flex h-18 items-center justify-between py-4">
-        <Link to="/" className="flex items-center gap-2.5 group">
-          <span className="grid place-items-center w-10 h-10 rounded-xl bg-gradient-hero text-primary-foreground shadow-soft group-hover:shadow-glow transition-smooth">
-            <Stethoscope className="w-5 h-5" />
-          </span>
+        <Link to="/" className="flex items-center gap-2.5 group" aria-label="Instant Clinic home">
+          <img
+            src={logo}
+            alt="Instant Clinic logo"
+            width={44}
+            height={44}
+            className="w-11 h-11 rounded-xl object-contain shadow-soft group-hover:shadow-glow transition-smooth"
+          />
           <span className="font-display text-xl font-semibold tracking-tight">
             Instant<span className="text-primary">Clinic</span>
           </span>

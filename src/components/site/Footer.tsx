@@ -1,4 +1,4 @@
-import { Stethoscope } from "lucide-react";
+import logo from "@/assets/logo.jpeg";
 import { Link } from "react-router-dom";
 
 const SPECIALTIES = ["General Physician", "Pediatrics", "Dermatology", "Cardiology", "Gynecology", "Psychiatry"];
@@ -12,10 +12,8 @@ const Footer = () => (
     <div className="container">
       <div className="grid lg:grid-cols-5 gap-10 mb-16">
         <div className="lg:col-span-2">
-          <Link to="/" className="flex items-center gap-2.5">
-            <span className="grid place-items-center w-10 h-10 rounded-xl bg-primary-glow text-primary">
-              <Stethoscope className="w-5 h-5" />
-            </span>
+          <Link to="/" className="flex items-center gap-2.5" aria-label="Instant Clinic home">
+            <img src={logo} alt="Instant Clinic logo" width={44} height={44} className="w-11 h-11 rounded-xl object-contain bg-background" />
             <span className="font-display text-xl font-semibold">Instant Clinic</span>
           </Link>
           <p className="mt-5 text-background/80 max-w-sm leading-relaxed">
