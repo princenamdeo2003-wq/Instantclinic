@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Video, ShieldCheck, Building2 } from "lucide-react";
 import { Link } from "react-router-dom";
-import heroDoctor from "@/assets/hero-doctor.jpg";
+import heroDoctor from "@/assets/hero-doctor.png";
 import QuickConsultDialog from "@/components/site/QuickConsultDialog";
 
 const Hero = () => {
@@ -78,7 +78,7 @@ const Hero = () => {
               alt="Telemedicine doctor on a video consultation with Instant Clinic"
               width={1024}
               height={1280}
-              className="w-full h-full object-cover aspect-[4/5]"
+              className="w-full h-full object-cover aspect-[4/3]"
               loading="eager"
               decoding="async"
               // @ts-ignore - valid HTML attribute
