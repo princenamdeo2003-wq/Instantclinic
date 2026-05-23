@@ -18,7 +18,7 @@ const Footer = () => (
             </span>
             <span className="font-display text-xl font-semibold">Instant Clinic</span>
           </Link>
-          <p className="mt-5 text-background/60 max-w-sm leading-relaxed">
+          <p className="mt-5 text-background/80 max-w-sm leading-relaxed">
             Online doctor consultations, digital prescriptions and in-clinic visits — 24/7 across India.
           </p>
         </div>
@@ -28,7 +28,7 @@ const Footer = () => (
           <ul className="space-y-2.5">
             {SPECIALTIES.map((s) => (
               <li key={s}>
-                <Link to={`/doctors/specialty/${slugify(s)}`} className="text-background/60 hover:text-background transition-smooth text-sm">
+                <Link to={`/doctors/specialty/${slugify(s)}`} className="text-background/80 hover:text-background transition-smooth text-sm">
                   {s}
                 </Link>
               </li>
@@ -41,7 +41,7 @@ const Footer = () => (
           <ul className="space-y-2.5">
             {CITIES.map((c) => (
               <li key={c}>
-                <Link to={`/doctors/in/${slugify(c)}`} className="text-background/60 hover:text-background transition-smooth text-sm">
+                <Link to={`/doctors/in/${slugify(c)}`} className="text-background/80 hover:text-background transition-smooth text-sm">
                   Doctors in {c}
                 </Link>
               </li>
@@ -52,15 +52,15 @@ const Footer = () => (
         <div>
           <div className="font-semibold mb-4">Company</div>
           <ul className="space-y-2.5">
-            <li><Link to="/doctors" className="text-background/60 hover:text-background transition-smooth text-sm">All doctors</Link></li>
-            <li><Link to="/blog" className="text-background/60 hover:text-background transition-smooth text-sm">Health blog</Link></li>
-            <li><Link to="/#faq" className="text-background/60 hover:text-background transition-smooth text-sm">FAQ</Link></li>
-            <li><Link to="/auth" className="text-background/60 hover:text-background transition-smooth text-sm">Sign in</Link></li>
+            <li><Link to="/doctors" className="text-background/80 hover:text-background transition-smooth text-sm">All doctors</Link></li>
+            <li><Link to="/blog" className="text-background/80 hover:text-background transition-smooth text-sm">Health blog</Link></li>
+            <li><Link to="/#faq" className="text-background/80 hover:text-background transition-smooth text-sm">FAQ</Link></li>
+            <li><Link to="/auth" className="text-background/80 hover:text-background transition-smooth text-sm">Sign in</Link></li>
           </ul>
         </div>
       </div>
 
-      <div className="pt-8 border-t border-background/10 flex flex-col sm:flex-row gap-4 justify-between text-sm text-background/50">
+      <div className="pt-8 border-t border-background/20 flex flex-col sm:flex-row gap-4 justify-between text-sm text-background/75">
         <div>© {new Date().getFullYear()} Instant Clinic. All rights reserved.</div>
         <div className="flex gap-6">
           <a href="#" className="hover:text-background">Terms</a>
