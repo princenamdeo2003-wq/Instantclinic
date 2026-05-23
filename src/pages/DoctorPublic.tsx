@@ -75,6 +75,10 @@ const DoctorPublic = () => {
           const city = (doc.address || "").split(",").map((s: string) => s.trim()).filter(Boolean).slice(-2, -1)[0] || (doc.address || "").split(",").map((s: string) => s.trim()).filter(Boolean).slice(-1)[0] || "";
           const titleCity = city ? ` in ${city}` : "";
           const specForTitle = doc.specialty || "General Physician";
+          // keep title under 60 chars; conditionally drop city if it would exceed
+          const baseTitle = `${name} | Online Doctor | Instant Clinic`;
+          const titleWithCity = `${name} | Online Doctor${titleCity} | Instant Clinic`;
+          const title = titleWithCity.length <= 60 ? titleWithCity : baseTitle;
           const rawDesc = `Consult ${name}, experienced ${specForTitle} doctor${city ? ` in ${city}` : ""} via Instant Clinic. Book online consultation, digital prescription, and follow-up care instantly.`;
           const desc = rawDesc.length > 157 ? `${rawDesc.slice(0, 157).trimEnd()}…` : rawDesc;
           const canonical = `${SITE_URL}/d/${doc.id}`;
