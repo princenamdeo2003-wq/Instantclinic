@@ -231,10 +231,14 @@ const DoctorPublic = () => {
             </section>
           )}
 
-          <div className="mt-8 grid sm:grid-cols-2 gap-4">
+          <div className="mt-8 grid sm:grid-cols-3 gap-4">
             <div className="p-4 rounded-2xl bg-muted/50">
               <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Reg. number</div>
               <div className="font-semibold">{doctor.registration_no}</div>
+            </div>
+            <div className="p-4 rounded-2xl bg-muted/50">
+              <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Experience</div>
+              <div className="font-semibold">{doctor.experience_years ? `${doctor.experience_years}+ years` : "—"}</div>
             </div>
             <div className="p-4 rounded-2xl bg-muted/50">
               <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Consultation fee</div>
