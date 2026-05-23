@@ -49,6 +49,7 @@ const App = () => (
             <Route path="/blog/:slug" element={<BlogPost />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          <FloatingConsultButton />
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
