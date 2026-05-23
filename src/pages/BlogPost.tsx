@@ -112,6 +112,8 @@ const BlogPostPage = () => {
       datePublished: post.published_at,
       dateModified: post.updated_at,
       mainEntityOfPage: url,
+      inLanguage: "en-IN",
+      articleSection: post.category,
       author: {
         "@type": "Physician",
         name: post.author_name,
@@ -120,10 +122,16 @@ const BlogPostPage = () => {
       publisher: {
         "@type": "MedicalOrganization",
         name: "Instant Clinic",
-        logo: { "@type": "ImageObject", url: `${SITE_URL}/favicon.ico` },
+        url: SITE_URL,
+        logo: { "@type": "ImageObject", url: `${SITE_URL}/logo.jpeg` },
       },
       keywords: post.focus_keyword || post.category,
+      speakable: {
+        "@type": "SpeakableSpecification",
+        cssSelector: ["h1", "h2", ".article-excerpt", "[data-speakable]"],
+      },
     };
+
 
     const faqSchema =
       post.faqs?.length > 0

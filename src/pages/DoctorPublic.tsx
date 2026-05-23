@@ -91,6 +91,31 @@ const DoctorPublic = () => {
             medicalSpecialty: doc.specialty || undefined,
             description: doc.bio || undefined,
             identifier: doc.registration_no || undefined,
+            knowsLanguage: ["English", "Hindi"],
+            priceRange: doc.consultation_fee ? `₹${doc.consultation_fee}` : undefined,
+            memberOf: { "@type": "MedicalOrganization", name: "Instant Clinic", url: SITE_URL },
+            availableService: [
+              {
+                "@type": "MedicalProcedure",
+                name: "Online Video Consultation",
+                procedureType: "https://schema.org/TherapeuticProcedure",
+              },
+              {
+                "@type": "MedicalProcedure",
+                name: "Digital Prescription",
+                procedureType: "https://schema.org/TherapeuticProcedure",
+              },
+            ],
+            makesOffer: doc.consultation_fee
+              ? {
+                  "@type": "Offer",
+                  price: String(doc.consultation_fee),
+                  priceCurrency: "INR",
+                  availability: "https://schema.org/InStock",
+                  url: canonical,
+                  itemOffered: { "@type": "Service", name: "Doctor Consultation" },
+                }
+              : undefined,
           };
           if (doc.address || doc.clinic_map_url || city) {
             physician.address = {
@@ -101,6 +126,7 @@ const DoctorPublic = () => {
             };
             physician.hasMap = doc.clinic_map_url || undefined;
           }
+
           if (doc.clinic_visit_hours) physician.openingHours = doc.clinic_visit_hours;
           // city already computed above
           const keywords = [
