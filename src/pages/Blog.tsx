@@ -9,7 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { BLOG_CATEGORIES, type BlogPost, WHATSAPP_URL } from "@/lib/blog";
 import { applySeo } from "@/lib/seo";
-import { SITE_URL } from "@/lib/seoHelpers";
+import { SITE_URL, breadcrumbSchema } from "@/lib/seoHelpers";
 import { Search, Clock, ArrowRight, MessageCircle, Calendar } from "lucide-react";
 import { format } from "date-fns";
 
