@@ -33,17 +33,23 @@ const Blog = () => {
         "doctor blog",
         "Instant Clinic blog",
       ],
-      jsonLd: {
-        "@context": "https://schema.org",
-        "@type": "Blog",
-        name: "Instant Clinic Health Blog",
-        url: `${SITE_URL}/blog`,
-        publisher: {
-          "@type": "MedicalOrganization",
-          name: "Instant Clinic",
-          url: SITE_URL,
+      jsonLd: [
+        {
+          "@context": "https://schema.org",
+          "@type": "Blog",
+          name: "Instant Clinic Health Blog",
+          url: `${SITE_URL}/blog`,
+          publisher: {
+            "@type": "MedicalOrganization",
+            name: "Instant Clinic",
+            url: SITE_URL,
+          },
         },
-      },
+        breadcrumbSchema([
+          { name: "Home", url: "/" },
+          { name: "Blog", url: "/blog" },
+        ]),
+      ],
     });
   }, []);
 
