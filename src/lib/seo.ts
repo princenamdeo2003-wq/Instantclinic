@@ -46,6 +46,7 @@ export const applySeo = ({ title, description, canonical, image, type = "website
   if (image) {
     setMeta("og:image", image, "property");
     setMeta("twitter:image", image);
+    setMeta("twitter:card", "summary_large_image");
   }
   setMeta("og:type", type, "property");
 

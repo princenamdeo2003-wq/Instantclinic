@@ -106,6 +106,7 @@ const Terms = () => {
       description:
         "Read the InstantClinic Terms & Conditions. By using our telemedicine platform you agree to our medical disclaimer, user responsibilities, privacy practices, and governing law.",
       canonical: `${SITE_URL}/terms`,
+      image: `${SITE_URL}/og-image.jpg`,
       keywords: [
         "InstantClinic terms and conditions",
         "telemedicine terms India",

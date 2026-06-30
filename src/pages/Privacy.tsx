@@ -82,6 +82,7 @@ const Privacy = () => {
       description:
         "Read the InstantClinic Privacy Policy to learn how we collect, use, secure, and protect your personal and health information on our telemedicine platform.",
       canonical: `${SITE_URL}/privacy`,
+      image: `${SITE_URL}/og-image.jpg`,
       keywords: [
         "InstantClinic privacy policy",
         "telemedicine privacy",
