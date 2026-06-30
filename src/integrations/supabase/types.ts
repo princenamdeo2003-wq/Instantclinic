@@ -629,6 +629,22 @@ export type Database = {
       }
     }
     Functions: {
+      appointment_doctor_patient_match: {
+        Args: { _doctor_id: string; _id: string; _patient_id: string }
+        Returns: boolean
+      }
+      appointment_immutable_fields_match: {
+        Args: {
+          _doctor_id: string
+          _doctor_notes: string
+          _id: string
+          _meeting_link: string
+          _patient_id: string
+          _scheduled_at: string
+          _visit_type: string
+        }
+        Returns: boolean
+      }
       can_chat_appointment: {
         Args: { _appointment: string; _user: string }
         Returns: boolean
