@@ -87,9 +87,12 @@ const VideoCall = () => {
     try { apiRef.current?.executeCommand?.("hangup"); } catch {}
     try { apiRef.current?.dispose(); } catch {}
     apiRef.current = null;
+    if (reconnectTimerRef.current) { window.clearTimeout(reconnectTimerRef.current); reconnectTimerRef.current = null; }
+    setReconnecting(false);
     setConfirmEnd(false);
     navigate(dashboardPath, { replace: true });
   };
+
   const containerRef = useRef<HTMLDivElement>(null);
   const apiRef = useRef<any>(null);
   const cancelBtnRef = useRef<HTMLButtonElement>(null);
