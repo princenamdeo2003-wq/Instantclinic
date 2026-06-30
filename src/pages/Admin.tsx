@@ -192,9 +192,19 @@ const Admin = () => {
                   </Button>
                 )}
                 {status === "approved" && (
-                  <Button size="sm" variant="outline" onClick={() => updateStatus(d.id, "suspended")}>
-                    <Pause className="w-4 h-4" /> Suspend
-                  </Button>
+                  <>
+                    <Button
+                      size="sm"
+                      variant={d.mci_verified ? "outline" : "hero"}
+                      onClick={() => toggleMci(d.id, !d.mci_verified)}
+                    >
+                      <CheckCircle2 className="w-4 h-4" />
+                      {d.mci_verified ? "Unverify MCI" : "Mark MCI Verified"}
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={() => updateStatus(d.id, "suspended")}>
+                      <Pause className="w-4 h-4" /> Suspend
+                    </Button>
+                  </>
                 )}
                 {status === "suspended" && (
                   <Button size="sm" variant="hero" onClick={() => updateStatus(d.id, "approved")}>
