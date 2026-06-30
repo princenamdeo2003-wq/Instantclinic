@@ -92,6 +92,7 @@ const VideoCall = () => {
   };
   const containerRef = useRef<HTMLDivElement>(null);
   const apiRef = useRef<any>(null);
+  const cancelBtnRef = useRef<HTMLButtonElement>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [displayName, setDisplayName] = useState<string>(params.get("name") || "Guest");
@@ -125,6 +126,22 @@ const VideoCall = () => {
       robots: "noindex, nofollow",
     });
   }, [room]);
+
+  useEffect(() => {
+    if (!confirmEnd) return;
+    const timer = setTimeout(() => cancelBtnRef.current?.focus(), 10);
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setConfirmEnd(false);
+      }
+    };
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [confirmEnd]);
 
   useEffect(() => {
     if (!user) return;
