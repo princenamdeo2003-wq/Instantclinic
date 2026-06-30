@@ -56,6 +56,24 @@ const VideoCall = () => {
   const [email, setEmail] = useState<string | undefined>(undefined);
   const [reloadKey, setReloadKey] = useState(0);
   const [participants, setParticipants] = useState(1);
+  const [callStartedAt, setCallStartedAt] = useState<number | null>(null);
+  const [elapsed, setElapsed] = useState(0);
+
+  useEffect(() => {
+    if (!callStartedAt) return;
+    const id = setInterval(() => {
+      setElapsed(Math.floor((Date.now() - callStartedAt) / 1000));
+    }, 1000);
+    return () => clearInterval(id);
+  }, [callStartedAt]);
+
+  const formatDuration = (s: number) => {
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const sec = s % 60;
+    const pad = (n: number) => n.toString().padStart(2, "0");
+    return h > 0 ? `${h}:${pad(m)}:${pad(sec)}` : `${pad(m)}:${pad(sec)}`;
+  };
 
   useEffect(() => {
     applySeo({
