@@ -517,10 +517,10 @@ const AppointmentCard = ({
           patientName={a.patient?.profile?.full_name ?? null}
         />
       )}
-      {(a.status === "confirmed" || a.status === "completed") && (
+      {canChat && (
         <AppointmentChat
           open={chatOpen}
-          onOpenChange={setChatOpen}
+          onOpenChange={handleChatOpenChange}
           appointmentId={a.id}
           counterpartName={a.patient?.profile?.full_name ?? "Patient"}
         />
