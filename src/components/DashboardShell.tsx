@@ -62,6 +62,16 @@ export const DashboardShell = ({
     await supabase.from("notifications").update({ read: true }).eq("user_id", user.id).eq("read", false);
   };
 
+  const openNotification = async (n: Notification) => {
+    if (!n.read) {
+      await supabase.from("notifications").update({ read: true }).eq("id", n.id);
+    }
+    if (n.link) {
+      if (/^https?:\/\//i.test(n.link)) window.location.href = n.link;
+      else navigate(n.link);
+    }
+  };
+
   const handleSignOut = async () => {
     await signOut();
     navigate("/", { replace: true });
