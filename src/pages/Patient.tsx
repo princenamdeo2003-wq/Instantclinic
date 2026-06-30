@@ -581,128 +581,211 @@ const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm, initialVisitType
 
   const availableSlots = slots.filter((s) => s.available);
 
+  // Build 7 upcoming day pills starting from today.
+  const dayPills = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() + i);
+    return {
+      iso: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`,
+      weekday: format(d, "EEE"),
+      day: format(d, "d"),
+      month: format(d, "MMM"),
+    };
+  });
+
+  const grouped = {
+    morning: availableSlots.filter((s) => new Date(s.time).getHours() < 12),
+    afternoon: availableSlots.filter((s) => { const h = new Date(s.time).getHours(); return h >= 12 && h < 17; }),
+    evening: availableSlots.filter((s) => new Date(s.time).getHours() >= 17),
+  };
+
+  const reasonChips = ["Fever", "Cough & cold", "Follow-up", "Skin issue", "Headache", "Stomach pain", "General check-up"];
+
+  const selectedSlotLabel = selectedSlot ? format(new Date(selectedSlot), "EEE, MMM d · h:mm a") : null;
+
   return (
-    <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-      <DialogHeader>
+    <DialogContent className="max-w-2xl max-h-[92vh] p-0 overflow-hidden flex flex-col">
+      <DialogHeader className="px-6 pt-6 pb-2">
         <DialogTitle>Book with Dr. {doctor.profile?.full_name}</DialogTitle>
       </DialogHeader>
-      <form onSubmit={submit} className="space-y-4">
-        <div className="space-y-2">
-          <Label>Visit type</Label>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => setVisitType("online")}
-              className={`flex items-center gap-2 rounded-lg border p-3 text-sm text-left transition-colors ${visitType === "online" ? "border-primary bg-primary/5" : "border-border hover:bg-secondary"}`}
-            >
-              <Video className="w-4 h-4 text-primary" />
-              <div>
-                <div className="font-medium">Online video</div>
-                <div className="text-xs text-muted-foreground">Consult from home</div>
+      <form onSubmit={submit} className="flex flex-col flex-1 min-h-0">
+        <div className="flex-1 overflow-y-auto px-6 pb-4 space-y-5">
+          <div className="space-y-2">
+            <Label>Visit type</Label>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setVisitType("online")}
+                className={`flex items-center gap-2 rounded-lg border p-3 text-sm text-left transition-colors ${visitType === "online" ? "border-primary bg-primary/5" : "border-border hover:bg-secondary"}`}
+              >
+                <Video className="w-4 h-4 text-primary" />
+                <div>
+                  <div className="font-medium">Online video</div>
+                  <div className="text-xs text-muted-foreground">Consult from home</div>
+                </div>
+              </button>
+              <button
+                type="button"
+                onClick={() => setVisitType("clinic")}
+                disabled={!doctor.address && !doctor.clinic_map_url && !doctor.clinic_visit_hours}
+                className={`flex items-center gap-2 rounded-lg border p-3 text-sm text-left transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${visitType === "clinic" ? "border-primary bg-primary/5" : "border-border hover:bg-secondary"}`}
+              >
+                <Building2 className="w-4 h-4 text-primary" />
+                <div>
+                  <div className="font-medium">Clinic visit</div>
+                  <div className="text-xs text-muted-foreground">In person</div>
+                </div>
+              </button>
+            </div>
+            {visitType === "clinic" && (doctor.address || doctor.clinic_visit_hours || doctor.clinic_map_url) && (
+              <div className="rounded-lg border bg-muted/40 p-3 text-xs space-y-1.5 mt-1">
+                {doctor.address && (
+                  <div className="flex items-start gap-2"><MapPin className="w-3.5 h-3.5 mt-0.5 text-primary shrink-0" />{doctor.address}</div>
+                )}
+                {doctor.clinic_visit_hours && (
+                  <div className="flex items-start gap-2"><Clock className="w-3.5 h-3.5 mt-0.5 text-primary shrink-0" />{doctor.clinic_visit_hours}</div>
+                )}
+                {doctor.clinic_map_url && (
+                  <a href={doctor.clinic_map_url} target="_blank" rel="noopener noreferrer" className="text-primary underline-offset-2 hover:underline inline-block">Open in Google Maps →</a>
+                )}
               </div>
-            </button>
-            <button
-              type="button"
-              onClick={() => setVisitType("clinic")}
-              disabled={!doctor.address && !doctor.clinic_map_url && !doctor.clinic_visit_hours}
-              className={`flex items-center gap-2 rounded-lg border p-3 text-sm text-left transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${visitType === "clinic" ? "border-primary bg-primary/5" : "border-border hover:bg-secondary"}`}
-            >
-              <Building2 className="w-4 h-4 text-primary" />
-              <div>
-                <div className="font-medium">Clinic visit</div>
-                <div className="text-xs text-muted-foreground">In person</div>
-              </div>
-            </button>
+            )}
           </div>
-          {visitType === "clinic" && (doctor.address || doctor.clinic_visit_hours || doctor.clinic_map_url) && (
-            <div className="rounded-lg border bg-muted/40 p-3 text-xs space-y-1.5 mt-1">
-              {doctor.address && (
-                <div className="flex items-start gap-2"><MapPin className="w-3.5 h-3.5 mt-0.5 text-primary shrink-0" />{doctor.address}</div>
-              )}
-              {doctor.clinic_visit_hours && (
-                <div className="flex items-start gap-2"><Clock className="w-3.5 h-3.5 mt-0.5 text-primary shrink-0" />{doctor.clinic_visit_hours}</div>
-              )}
-              {doctor.clinic_map_url && (
-                <a href={doctor.clinic_map_url} target="_blank" rel="noopener noreferrer" className="text-primary underline-offset-2 hover:underline inline-block">Open in Google Maps →</a>
-              )}
-            </div>
-          )}
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="appt_date">Date</Label>
-          <Input
-            id="appt_date" type="date" required
-            min={new Date().toISOString().slice(0, 10)}
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-          />
-        </div>
 
-        <div className="space-y-2">
-          <Label>Available time slots</Label>
-          {slotsLoading ? (
-            <div className="flex items-center gap-2 text-sm text-muted-foreground py-3">
-              <Loader2 className="w-4 h-4 animate-spin" /> Checking availability…
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <Label>Pick a day</Label>
+              <Input
+                type="date"
+                className="h-7 w-auto text-xs px-2"
+                min={new Date().toISOString().slice(0, 10)}
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                aria-label="Choose another date"
+              />
             </div>
-          ) : slots.length === 0 ? (
-            <div className="rounded-md border border-dashed p-4 text-sm text-muted-foreground text-center">
-              Doctor isn't available on this date.
-            </div>
-          ) : availableSlots.length === 0 ? (
-            <div className="rounded-md border border-dashed p-4 text-sm text-muted-foreground text-center">
-              All slots are booked for this date. Try another day.
-            </div>
-          ) : (
-            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-64 overflow-y-auto pr-1">
-              {slots.map((s) => {
-                const t = new Date(s.time);
-                const isSelected = selectedSlot === s.time;
+            <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 snap-x">
+              {dayPills.map((p) => {
+                const active = date === p.iso;
                 return (
                   <button
-                    key={s.time}
+                    key={p.iso}
                     type="button"
-                    disabled={!s.available}
-                    onClick={() => setSelectedSlot(s.time)}
-                    className={
-                      "px-2 py-2 rounded-md border text-sm transition-colors " +
-                      (isSelected
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : s.available
-                          ? "border-border bg-background hover:bg-secondary"
-                          : "border-border bg-muted text-muted-foreground line-through cursor-not-allowed")
-                    }
+                    onClick={() => setDate(p.iso)}
+                    className={`shrink-0 snap-start flex flex-col items-center justify-center rounded-xl border px-3 py-2 min-w-[64px] transition-colors ${active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background hover:bg-secondary"}`}
                   >
-                    {format(t, "h:mm a")}
+                    <span className="text-[10px] uppercase tracking-wide opacity-80">{p.weekday}</span>
+                    <span className="text-base font-semibold leading-none mt-0.5">{p.day}</span>
+                    <span className="text-[10px] opacity-80 mt-0.5">{p.month}</span>
                   </button>
                 );
               })}
             </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label>Available time slots</Label>
+            {slotsLoading ? (
+              <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                {Array.from({ length: 8 }).map((_, i) => (
+                  <div key={i} className="h-9 rounded-md bg-muted animate-pulse" />
+                ))}
+              </div>
+            ) : slots.length === 0 ? (
+              <div className="rounded-md border border-dashed p-4 text-sm text-muted-foreground text-center">
+                Doctor isn't available on this date. Pick another day above.
+              </div>
+            ) : availableSlots.length === 0 ? (
+              <div className="rounded-md border border-dashed p-4 text-sm text-muted-foreground text-center">
+                All slots are booked for this date. Try another day.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {(["morning", "afternoon", "evening"] as const).map((part) => {
+                  const list = grouped[part];
+                  if (list.length === 0) return null;
+                  const label = part === "morning" ? "Morning" : part === "afternoon" ? "Afternoon" : "Evening";
+                  return (
+                    <div key={part}>
+                      <div className="text-[11px] uppercase tracking-wider text-muted-foreground mb-1.5">{label}</div>
+                      <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                        {list.map((s) => {
+                          const t = new Date(s.time);
+                          const isSelected = selectedSlot === s.time;
+                          return (
+                            <button
+                              key={s.time}
+                              type="button"
+                              onClick={() => setSelectedSlot(s.time)}
+                              className={
+                                "px-2 py-2 rounded-md border text-sm transition-colors " +
+                                (isSelected
+                                  ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                                  : "border-border bg-background hover:border-primary hover:bg-primary/5")
+                              }
+                            >
+                              {format(t, "h:mm a")}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="reason">Reason for visit <span className="text-xs font-normal text-muted-foreground">(optional)</span></Label>
+            <div className="flex flex-wrap gap-1.5">
+              {reasonChips.map((c) => {
+                const active = reason.toLowerCase().includes(c.toLowerCase());
+                return (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => setReason((r) => active ? r.replace(new RegExp(`(^|, )${c}(, |$)`, "i"), "").replace(/^, |, $/g, "") : (r ? `${r}, ${c}` : c))}
+                    className={`text-xs px-2.5 py-1 rounded-full border transition-colors ${active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background hover:bg-secondary"}`}
+                  >
+                    {c}
+                  </button>
+                );
+              })}
+            </div>
+            <Textarea
+              id="reason" rows={2} maxLength={500}
+              placeholder="Add a few details so the doctor can prepare…"
+              value={reason} onChange={(e) => setReason(e.target.value)}
+            />
+          </div>
+
+          {errorInfo && (
+            <div className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-xs text-destructive space-y-1">
+              <div className="font-semibold">Booking failed at: {errorInfo.stage}</div>
+              <div><span className="font-medium">Message:</span> {errorInfo.message}</div>
+              {errorInfo.code && <div><span className="font-medium">Code:</span> {errorInfo.code}</div>}
+              {errorInfo.details && <div><span className="font-medium">Details:</span> {errorInfo.details}</div>}
+              {errorInfo.hint && <div><span className="font-medium">Hint:</span> {errorInfo.hint}</div>}
+            </div>
           )}
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="reason">Reason for visit</Label>
-          <Textarea
-            id="reason" rows={3} maxLength={500}
-            value={reason} onChange={(e) => setReason(e.target.value)}
-          />
-        </div>
-
-        {errorInfo && (
-          <div className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-xs text-destructive space-y-1">
-            <div className="font-semibold">Booking failed at: {errorInfo.stage}</div>
-            <div><span className="font-medium">Message:</span> {errorInfo.message}</div>
-            {errorInfo.code && <div><span className="font-medium">Code:</span> {errorInfo.code}</div>}
-            {errorInfo.details && <div><span className="font-medium">Details:</span> {errorInfo.details}</div>}
-            {errorInfo.hint && <div><span className="font-medium">Hint:</span> {errorInfo.hint}</div>}
+        <div className="border-t bg-background/95 backdrop-blur px-6 py-3 flex items-center justify-between gap-3">
+          <div className="text-xs min-w-0">
+            {selectedSlotLabel ? (
+              <>
+                <div className="text-muted-foreground">Selected</div>
+                <div className="font-medium truncate">{selectedSlotLabel}</div>
+              </>
+            ) : (
+              <span className="text-muted-foreground">Pick a time slot to continue</span>
+            )}
           </div>
-        )}
-
-        <DialogFooter>
-          <Button type="submit" variant="hero" disabled={busy || !selectedSlot}>
-            {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : "Request appointment"}
+          <Button type="submit" variant="hero" size="lg" className="rounded-full" disabled={busy || !selectedSlot}>
+            {busy ? <><Loader2 className="w-4 h-4 animate-spin" /> Booking…</> : "Request appointment"}
           </Button>
-        </DialogFooter>
+        </div>
       </form>
     </DialogContent>
   );
