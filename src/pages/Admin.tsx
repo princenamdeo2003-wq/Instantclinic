@@ -171,6 +171,8 @@ const Admin = () => {
                   <div className="text-sm mt-2">
                     <span className="font-medium">Reg #:</span> {d.registration_no}
                     {d.specialty && <> · <span className="font-medium">Specialty:</span> {d.specialty}</>}
+                    {d.experience_years ? <> · <span className="font-medium">Experience:</span> {d.experience_years}+ yrs</> : null}
+                    {d.mci_verified && <> · <span className="text-primary font-medium">✓ MCI Verified</span></>}
                   </div>
                   <div className="text-sm text-muted-foreground">{d.qualifications}</div>
                   {d.address && (
