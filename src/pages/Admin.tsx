@@ -98,6 +98,11 @@ const Admin = () => {
     if (error) toast.error(error.message); else { toast.success(`Doctor ${status}`); load(); }
   };
 
+  const toggleMci = async (id: string, next: boolean) => {
+    const { error } = await supabase.from("doctors").update({ mci_verified: next }).eq("id", id);
+    if (error) toast.error(error.message); else { toast.success(next ? "Marked MCI verified" : "Removed MCI verified"); load(); }
+  };
+
   const deleteDoctor = async (d: any) => {
     const { error } = await supabase.from("doctors").delete().eq("id", d.id);
     if (error) toast.error(error.message); else { toast.success("Doctor removed"); load(); }
@@ -166,6 +171,8 @@ const Admin = () => {
                   <div className="text-sm mt-2">
                     <span className="font-medium">Reg #:</span> {d.registration_no}
                     {d.specialty && <> · <span className="font-medium">Specialty:</span> {d.specialty}</>}
+                    {d.experience_years ? <> · <span className="font-medium">Experience:</span> {d.experience_years}+ yrs</> : null}
+                    {d.mci_verified && <> · <span className="text-primary font-medium">✓ MCI Verified</span></>}
                   </div>
                   <div className="text-sm text-muted-foreground">{d.qualifications}</div>
                   {d.address && (
@@ -185,9 +192,19 @@ const Admin = () => {
                   </Button>
                 )}
                 {status === "approved" && (
-                  <Button size="sm" variant="outline" onClick={() => updateStatus(d.id, "suspended")}>
-                    <Pause className="w-4 h-4" /> Suspend
-                  </Button>
+                  <>
+                    <Button
+                      size="sm"
+                      variant={d.mci_verified ? "outline" : "hero"}
+                      onClick={() => toggleMci(d.id, !d.mci_verified)}
+                    >
+                      <CheckCircle2 className="w-4 h-4" />
+                      {d.mci_verified ? "Unverify MCI" : "Mark MCI Verified"}
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={() => updateStatus(d.id, "suspended")}>
+                      <Pause className="w-4 h-4" /> Suspend
+                    </Button>
+                  </>
                 )}
                 {status === "suspended" && (
                   <Button size="sm" variant="hero" onClick={() => updateStatus(d.id, "approved")}>
