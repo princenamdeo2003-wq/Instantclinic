@@ -13,6 +13,7 @@ import { WHATSAPP_URL, type BlogPost as BlogPostT } from "@/lib/blog";
 import { Clock, Calendar, ArrowLeft, MessageCircle, Share2, Stethoscope, ShieldCheck, AlertTriangle } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
+import DOMPurify from "dompurify";
 
 type TocItem = { id: string; text: string; level: 2 | 3 };
 
@@ -257,7 +258,7 @@ const BlogPostPage = () => {
 
               <div
                 className="prose prose-neutral max-w-none"
-                dangerouslySetInnerHTML={{ __html: rendered.html }}
+                dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(rendered.html, { USE_PROFILES: { html: true } }) }}
               />
 
               {/* FAQs */}
