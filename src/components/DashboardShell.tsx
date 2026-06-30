@@ -129,18 +129,23 @@ export const DashboardShell = ({
                       <div className="p-6 text-center text-sm text-muted-foreground">No notifications yet</div>
                     ) : (
                       notifs.map((n) => (
-                        <div key={n.id} className={`p-3 border-b last:border-0 hover:bg-muted/50 ${!n.read ? "bg-primary/5" : ""}`}>
+                        <button
+                          key={n.id}
+                          type="button"
+                          onClick={() => openNotification(n)}
+                          className={`w-full text-left p-3 border-b last:border-0 hover:bg-muted/50 transition-colors ${!n.read ? "bg-primary/5" : ""}`}
+                        >
                           <div className="flex items-start gap-2">
                             <div className="flex-1 min-w-0">
                               <div className="font-medium text-sm">{n.title}</div>
-                              {n.body && <div className="text-xs text-muted-foreground mt-0.5">{n.body}</div>}
+                              {n.body && <div className="text-xs text-muted-foreground mt-0.5 line-clamp-3">{n.body}</div>}
                               <div className="text-[11px] text-muted-foreground mt-1">
                                 {formatDistanceToNow(new Date(n.created_at), { addSuffix: true })}
                               </div>
                             </div>
                             {!n.read && <Badge variant="default" className="text-[10px]">new</Badge>}
                           </div>
-                        </div>
+                        </button>
                       ))
                     )}
                   </div>
