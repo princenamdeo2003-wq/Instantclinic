@@ -13,6 +13,7 @@ import { WHATSAPP_URL, type BlogPost as BlogPostT } from "@/lib/blog";
 import { Clock, Calendar, ArrowLeft, MessageCircle, Share2, Stethoscope, ShieldCheck, AlertTriangle } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
+import DOMPurify from "dompurify";
 
 type TocItem = { id: string; text: string; level: 2 | 3 };
 
