@@ -344,6 +344,17 @@ const VideoCall = () => {
           <ArrowLeft className="w-4 h-4" /> Back
         </Button>
         <div className="flex items-center gap-2 min-w-0">
+          {reconnecting && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-medium"
+            >
+              <Loader2 className="w-3 h-3 animate-spin" />
+              Reconnecting{reconnectAttempts > 1 ? ` · #${reconnectAttempts}` : ""}…
+            </div>
+          )}
+
           {callStartedAt && (
             <div
               className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-red-500/10 text-red-600 dark:text-red-400 text-xs font-medium tabular-nums"
