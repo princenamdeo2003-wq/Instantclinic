@@ -59,6 +59,21 @@ const VideoCall = () => {
   const navigate = useNavigate();
   const { user, roles } = useAuth();
   const [confirmEnd, setConfirmEnd] = useState(false);
+  const [audioMuted, setAudioMuted] = useState(false);
+  const [videoMuted, setVideoMuted] = useState(false);
+
+  const toggleAudio = () => {
+    try {
+      apiRef.current?.executeCommand?.("toggleAudio");
+      setAudioMuted((m) => !m); // optimistic; event will reconcile
+    } catch {}
+  };
+  const toggleVideo = () => {
+    try {
+      apiRef.current?.executeCommand?.("toggleVideo");
+      setVideoMuted((m) => !m);
+    } catch {}
+  };
 
   const dashboardPath = roles?.includes("admin")
     ? "/admin"
