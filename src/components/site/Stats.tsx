@@ -17,9 +17,11 @@ const Stats = () => {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const { data } = await supabase.rpc("public_stats");
-      if (cancelled || !data || !data[0]) return;
-      const row = data[0] as { patients_count: number; doctors_count: number; appointments_count: number };
+      // Public stats are served through an edge function so that the underlying
+      // SECURITY DEFINER `public_stats()` RPC is not callable by anonymous users.
+      const { data, error } = await supabase.functions.invoke("public-stats");
+      if (cancelled || error || !data) return;
+      const row = data as { patients_count: number; doctors_count: number; appointments_count: number };
       setCounts({
         patients: Number(row.patients_count) || 0,
         doctors: Number(row.doctors_count) || 0,
