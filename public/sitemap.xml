@@ -89,14 +89,29 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.instantclinic.online/doctors/in/satna/page/1</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://www.instantclinic.online/doctors/in/indrapuri</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.instantclinic.online/doctors/in/indrapuri/page/1</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://www.instantclinic.online/doctors/in/bhopal</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.instantclinic.online/doctors/in/bhopal/page/1</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
   </url>
 
   <!-- Doctor profile pages (/d/:id) -->
