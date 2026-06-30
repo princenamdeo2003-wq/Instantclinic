@@ -258,7 +258,7 @@ const BlogPostPage = () => {
 
               <div
                 className="prose prose-neutral max-w-none"
-                dangerouslySetInnerHTML={{ __html: rendered.html }}
+                dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(rendered.html, { USE_PROFILES: { html: true } }) }}
               />
 
               {/* FAQs */}
