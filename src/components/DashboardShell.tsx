@@ -62,6 +62,16 @@ export const DashboardShell = ({
     await supabase.from("notifications").update({ read: true }).eq("user_id", user.id).eq("read", false);
   };
 
+  const openNotification = async (n: Notification) => {
+    if (!n.read) {
+      await supabase.from("notifications").update({ read: true }).eq("id", n.id);
+    }
+    if (n.link) {
+      if (/^https?:\/\//i.test(n.link)) window.location.href = n.link;
+      else navigate(n.link);
+    }
+  };
+
   const handleSignOut = async () => {
     await signOut();
     navigate("/", { replace: true });
@@ -100,10 +110,12 @@ export const DashboardShell = ({
             {showNotifications && (
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button variant="ghost" size="icon" className="relative">
+                  <Button variant="ghost" size="icon" className="relative" aria-label={unread > 0 ? `${unread} unread notifications` : "Notifications"}>
                     <Bell className="w-5 h-5" />
                     {unread > 0 && (
-                      <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-accent animate-pulse" />
+                      <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-destructive text-destructive-foreground text-[10px] font-semibold grid place-items-center shadow ring-2 ring-background animate-in zoom-in">
+                        {unread > 9 ? "9+" : unread}
+                      </span>
                     )}
                   </Button>
                 </PopoverTrigger>
@@ -119,18 +131,23 @@ export const DashboardShell = ({
                       <div className="p-6 text-center text-sm text-muted-foreground">No notifications yet</div>
                     ) : (
                       notifs.map((n) => (
-                        <div key={n.id} className={`p-3 border-b last:border-0 hover:bg-muted/50 ${!n.read ? "bg-primary/5" : ""}`}>
+                        <button
+                          key={n.id}
+                          type="button"
+                          onClick={() => openNotification(n)}
+                          className={`w-full text-left p-3 border-b last:border-0 hover:bg-muted/50 transition-colors ${!n.read ? "bg-primary/5" : ""}`}
+                        >
                           <div className="flex items-start gap-2">
                             <div className="flex-1 min-w-0">
                               <div className="font-medium text-sm">{n.title}</div>
-                              {n.body && <div className="text-xs text-muted-foreground mt-0.5">{n.body}</div>}
+                              {n.body && <div className="text-xs text-muted-foreground mt-0.5 line-clamp-3">{n.body}</div>}
                               <div className="text-[11px] text-muted-foreground mt-1">
                                 {formatDistanceToNow(new Date(n.created_at), { addSuffix: true })}
                               </div>
                             </div>
                             {!n.read && <Badge variant="default" className="text-[10px]">new</Badge>}
                           </div>
-                        </div>
+                        </button>
                       ))
                     )}
                   </div>

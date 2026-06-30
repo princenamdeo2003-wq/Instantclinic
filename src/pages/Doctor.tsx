@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
+import { Routes, Route, Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { useUnreadMessages } from "@/hooks/useUnreadMessages";
 import { DashboardShell } from "@/components/DashboardShell";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -300,6 +301,22 @@ const AppointmentCard = ({
   const [recordsOpen, setRecordsOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [busy, setBusy] = useState<null | "confirm" | "complete" | "cancel">(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const canChat = a.status === "confirmed" || a.status === "completed";
+  const { count: unread, markSeen } = useUnreadMessages(a.id, canChat);
+
+  useEffect(() => {
+    if (canChat && searchParams.get("chat") === a.id) setChatOpen(true);
+  }, [searchParams, canChat, a.id]);
+
+  const handleChatOpenChange = (o: boolean) => {
+    setChatOpen(o);
+    if (o) markSeen();
+    if (!o && searchParams.get("chat") === a.id) {
+      searchParams.delete("chat");
+      setSearchParams(searchParams, { replace: true });
+    }
+  };
 
   const confirm = async () => {
     setBusy("confirm");
@@ -441,8 +458,13 @@ const AppointmentCard = ({
           )}
           {a.status === "confirmed" && (
             <>
-              <Button size="sm" variant="outline" onClick={() => setChatOpen(true)}>
+              <Button size="sm" variant="outline" onClick={() => handleChatOpenChange(true)} className="relative">
                 <MessageCircle className="w-4 h-4" /> Chat
+                {unread > 0 && (
+                  <span className="ml-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-destructive text-destructive-foreground text-[10px] font-semibold">
+                    {unread > 9 ? "9+" : unread}
+                  </span>
+                )}
               </Button>
               <Dialog open={rxOpen} onOpenChange={setRxOpen}>
                 <DialogTrigger asChild>
@@ -464,8 +486,13 @@ const AppointmentCard = ({
           )}
           {a.status === "completed" && (
             <>
-              <Button size="sm" variant="outline" onClick={() => setChatOpen(true)}>
+              <Button size="sm" variant="outline" onClick={() => handleChatOpenChange(true)} className="relative">
                 <MessageCircle className="w-4 h-4" /> Chat
+                {unread > 0 && (
+                  <span className="ml-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-destructive text-destructive-foreground text-[10px] font-semibold">
+                    {unread > 9 ? "9+" : unread}
+                  </span>
+                )}
               </Button>
               <Dialog open={rxOpen} onOpenChange={setRxOpen}>
                 <DialogTrigger asChild>
@@ -490,10 +517,10 @@ const AppointmentCard = ({
           patientName={a.patient?.profile?.full_name ?? null}
         />
       )}
-      {(a.status === "confirmed" || a.status === "completed") && (
+      {canChat && (
         <AppointmentChat
           open={chatOpen}
-          onOpenChange={setChatOpen}
+          onOpenChange={handleChatOpenChange}
           appointmentId={a.id}
           counterpartName={a.patient?.profile?.full_name ?? "Patient"}
         />

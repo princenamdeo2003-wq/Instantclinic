@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Routes, Route, Navigate, Link, useNavigate } from "react-router-dom";
+import { Routes, Route, Navigate, Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useUnreadMessages } from "@/hooks/useUnreadMessages";
 import { DashboardShell } from "@/components/DashboardShell";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -881,7 +882,26 @@ const AppointmentsTab = () => {
 
 const PatientApptCard = ({ a }: { a: any }) => {
   const [chatOpen, setChatOpen] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
   const canChat = a.status === "confirmed" || a.status === "completed";
+  const { count: unread, markSeen } = useUnreadMessages(a.id, canChat);
+
+  // Deep-link: ?chat=<appointmentId> opens this card's chat directly.
+  useEffect(() => {
+    if (canChat && searchParams.get("chat") === a.id) {
+      setChatOpen(true);
+    }
+  }, [searchParams, canChat, a.id]);
+
+  const handleChatOpenChange = (o: boolean) => {
+    setChatOpen(o);
+    if (o) markSeen();
+    if (!o && searchParams.get("chat") === a.id) {
+      searchParams.delete("chat");
+      setSearchParams(searchParams, { replace: true });
+    }
+  };
+
   return (
     <Card className="p-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -906,8 +926,13 @@ const PatientApptCard = ({ a }: { a: any }) => {
         </div>
         <div className="flex flex-wrap gap-2">
           {canChat && (
-            <Button size="sm" variant="outline" onClick={() => setChatOpen(true)}>
+            <Button size="sm" variant="outline" onClick={() => handleChatOpenChange(true)} className="relative">
               <MessageCircle className="w-4 h-4" /> Chat
+              {unread > 0 && (
+                <span className="ml-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-destructive text-destructive-foreground text-[10px] font-semibold">
+                  {unread > 9 ? "9+" : unread}
+                </span>
+              )}
             </Button>
           )}
           {a.meeting_link && a.status === "confirmed" && (() => {
@@ -924,7 +949,7 @@ const PatientApptCard = ({ a }: { a: any }) => {
       {canChat && (
         <AppointmentChat
           open={chatOpen}
-          onOpenChange={setChatOpen}
+          onOpenChange={handleChatOpenChange}
           appointmentId={a.id}
           counterpartName={`Dr. ${a.doctor?.profile?.full_name ?? "Doctor"}`}
         />
