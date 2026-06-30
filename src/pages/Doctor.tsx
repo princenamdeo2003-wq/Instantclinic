@@ -301,6 +301,22 @@ const AppointmentCard = ({
   const [recordsOpen, setRecordsOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [busy, setBusy] = useState<null | "confirm" | "complete" | "cancel">(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const canChat = a.status === "confirmed" || a.status === "completed";
+  const { count: unread, markSeen } = useUnreadMessages(a.id, canChat);
+
+  useEffect(() => {
+    if (canChat && searchParams.get("chat") === a.id) setChatOpen(true);
+  }, [searchParams, canChat, a.id]);
+
+  const handleChatOpenChange = (o: boolean) => {
+    setChatOpen(o);
+    if (o) markSeen();
+    if (!o && searchParams.get("chat") === a.id) {
+      searchParams.delete("chat");
+      setSearchParams(searchParams, { replace: true });
+    }
+  };
 
   const confirm = async () => {
     setBusy("confirm");
