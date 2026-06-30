@@ -147,6 +147,7 @@ const VideoCall = () => {
         api.addEventListener("videoConferenceJoined", () => {
           setLoading(false);
           setParticipants(api.getNumberOfParticipants?.() ?? 1);
+          setCallStartedAt((prev) => prev ?? Date.now());
         });
         api.addEventListener("participantJoined", () => {
           setParticipants(api.getNumberOfParticipants?.() ?? 1);
