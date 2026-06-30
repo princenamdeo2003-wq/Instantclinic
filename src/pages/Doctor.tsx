@@ -458,8 +458,13 @@ const AppointmentCard = ({
           )}
           {a.status === "confirmed" && (
             <>
-              <Button size="sm" variant="outline" onClick={() => setChatOpen(true)}>
+              <Button size="sm" variant="outline" onClick={() => handleChatOpenChange(true)} className="relative">
                 <MessageCircle className="w-4 h-4" /> Chat
+                {unread > 0 && (
+                  <span className="ml-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-destructive text-destructive-foreground text-[10px] font-semibold">
+                    {unread > 9 ? "9+" : unread}
+                  </span>
+                )}
               </Button>
               <Dialog open={rxOpen} onOpenChange={setRxOpen}>
                 <DialogTrigger asChild>
