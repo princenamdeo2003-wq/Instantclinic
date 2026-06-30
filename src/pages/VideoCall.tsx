@@ -167,6 +167,19 @@ const VideoCall = () => {
         await Promise.all([loadJitsiScript(), prewarmDevices()]);
         if (cancelled || !containerRef.current) return;
 
+        // Pre-seed Jitsi's local settings so it never prompts for a name/email.
+        try {
+          const prev = JSON.parse(localStorage.getItem("features/base/settings") || "{}");
+          localStorage.setItem(
+            "features/base/settings",
+            JSON.stringify({
+              ...prev,
+              displayName,
+              email: email ?? prev.email,
+            }),
+          );
+        } catch { /* ignore */ }
+
         const api = new window.JitsiMeetExternalAPI("meet.jit.si", {
           roomName: room,
           parentNode: containerRef.current,
@@ -182,6 +195,10 @@ const VideoCall = () => {
             enableLobbyChat: false,
             enableWelcomePage: false,
             enableClosePage: false,
+            requireDisplayName: false,
+            enableInsecureRoomNameWarning: false,
+            disableProfile: true,
+            readOnlyName: true,
             p2p: { enabled: true },
             disableModeratorIndicator: true,
             subject: "Instant Clinic consultation",
@@ -201,6 +218,7 @@ const VideoCall = () => {
             TOOLBAR_ALWAYS_VISIBLE: false,
           },
         });
+
 
         api.addEventListener("readyToClose", () => navigate(-1));
         api.addEventListener("videoConferenceJoined", () => {
