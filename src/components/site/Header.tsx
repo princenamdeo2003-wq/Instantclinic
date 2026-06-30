@@ -11,6 +11,7 @@ const nav = [
   { label: "About", href: "/about" },
   { label: "Blog", href: "/blog" },
   { label: "Awareness", href: "/#awareness" },
+  { label: "Privacy", href: "/privacy" },
 ];
 
 const Header = () => {

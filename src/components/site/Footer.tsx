@@ -63,7 +63,7 @@ const Footer = () => (
         <div>© {new Date().getFullYear()} Instant Clinic. All rights reserved.</div>
         <div className="flex gap-6">
           <Link to="/terms" className="hover:text-background">Terms</Link>
-          <a href="#" className="hover:text-background">Privacy</a>
+          <Link to="/privacy" className="hover:text-background">Privacy</Link>
         </div>
       </div>
     </div>
