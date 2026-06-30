@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Loader2, ArrowLeft, Copy, RefreshCw, Share2, PhoneOff } from "lucide-react";
+import { Loader2, ArrowLeft, Copy, RefreshCw, Share2, PhoneOff, Mic, MicOff, Video, VideoOff } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { applySeo } from "@/lib/seo";
@@ -59,6 +59,21 @@ const VideoCall = () => {
   const navigate = useNavigate();
   const { user, roles } = useAuth();
   const [confirmEnd, setConfirmEnd] = useState(false);
+  const [audioMuted, setAudioMuted] = useState(false);
+  const [videoMuted, setVideoMuted] = useState(false);
+
+  const toggleAudio = () => {
+    try {
+      apiRef.current?.executeCommand?.("toggleAudio");
+      setAudioMuted((m) => !m); // optimistic; event will reconcile
+    } catch {}
+  };
+  const toggleVideo = () => {
+    try {
+      apiRef.current?.executeCommand?.("toggleVideo");
+      setVideoMuted((m) => !m);
+    } catch {}
+  };
 
   const dashboardPath = roles?.includes("admin")
     ? "/admin"
@@ -183,6 +198,12 @@ const VideoCall = () => {
         api.addEventListener("participantLeft", () => {
           setParticipants(api.getNumberOfParticipants?.() ?? 1);
         });
+        api.addEventListener("audioMuteStatusChanged", (e: any) => {
+          setAudioMuted(!!e?.muted);
+        });
+        api.addEventListener("videoMuteStatusChanged", (e: any) => {
+          setVideoMuted(!!e?.muted);
+        });
 
         apiRef.current = api;
         // Safety: clear loader even if join event doesn't fire promptly
@@ -303,6 +324,58 @@ const VideoCall = () => {
           </div>
         )}
         <div ref={containerRef} className="w-full h-full" />
+        {!loading && !error && (
+          <div className="absolute left-1/2 -translate-x-1/2 bottom-4 sm:bottom-6 z-20 flex items-center gap-2 sm:gap-3 px-3 py-2 rounded-full bg-black/70 backdrop-blur-md border border-white/10 shadow-lg">
+            <button
+              onClick={toggleAudio}
+              aria-pressed={audioMuted}
+              aria-label={audioMuted ? "Unmute microphone" : "Mute microphone"}
+              title={audioMuted ? "Unmute" : "Mute"}
+              className={`relative w-12 h-12 rounded-full grid place-items-center transition-colors ${
+                audioMuted
+                  ? "bg-red-500 hover:bg-red-600 text-white"
+                  : "bg-white/15 hover:bg-white/25 text-white"
+              }`}
+            >
+              {audioMuted ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+              <span
+                className={`absolute -bottom-1 right-0 text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${
+                  audioMuted ? "bg-red-600 text-white" : "bg-emerald-500 text-white"
+                }`}
+              >
+                {audioMuted ? "OFF" : "ON"}
+              </span>
+            </button>
+            <button
+              onClick={toggleVideo}
+              aria-pressed={videoMuted}
+              aria-label={videoMuted ? "Turn camera on" : "Turn camera off"}
+              title={videoMuted ? "Camera on" : "Camera off"}
+              className={`relative w-12 h-12 rounded-full grid place-items-center transition-colors ${
+                videoMuted
+                  ? "bg-red-500 hover:bg-red-600 text-white"
+                  : "bg-white/15 hover:bg-white/25 text-white"
+              }`}
+            >
+              {videoMuted ? <VideoOff className="w-5 h-5" /> : <Video className="w-5 h-5" />}
+              <span
+                className={`absolute -bottom-1 right-0 text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${
+                  videoMuted ? "bg-red-600 text-white" : "bg-emerald-500 text-white"
+                }`}
+              >
+                {videoMuted ? "OFF" : "ON"}
+              </span>
+            </button>
+            <button
+              onClick={() => setConfirmEnd(true)}
+              aria-label="End call"
+              title="End call"
+              className="w-12 h-12 rounded-full grid place-items-center bg-red-600 hover:bg-red-700 text-white shadow-md"
+            >
+              <PhoneOff className="w-5 h-5" />
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
