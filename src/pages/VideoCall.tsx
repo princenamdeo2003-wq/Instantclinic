@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Loader2, ArrowLeft } from "lucide-react";
+import { Loader2, ArrowLeft, Copy, RefreshCw, Share2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { applySeo } from "@/lib/seo";
+import { toast } from "sonner";
 
 declare global {
   interface Window {
@@ -15,7 +16,7 @@ declare global {
 const loadJitsiScript = () =>
   new Promise<void>((resolve, reject) => {
     if (window.JitsiMeetExternalAPI) return resolve();
-    const existing = document.getElementById("jitsi-external-api");
+    const existing = document.getElementById("jitsi-external-api") as HTMLScriptElement | null;
     if (existing) {
       existing.addEventListener("load", () => resolve());
       existing.addEventListener("error", () => reject(new Error("Failed to load Jitsi")));
@@ -30,6 +31,18 @@ const loadJitsiScript = () =>
     document.body.appendChild(s);
   });
 
+// Best-effort pre-warm of camera/mic so the browser permission prompt happens
+// before Jitsi mounts — makes the call feel instant.
+const prewarmDevices = async () => {
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) return;
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+    stream.getTracks().forEach((t) => t.stop());
+  } catch {
+    // user may deny — Jitsi will re-prompt and handle gracefully
+  }
+};
+
 const VideoCall = () => {
   const { room } = useParams<{ room: string }>();
   const [params] = useSearchParams();
@@ -40,6 +53,9 @@ const VideoCall = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [displayName, setDisplayName] = useState<string>(params.get("name") || "Guest");
+  const [email, setEmail] = useState<string | undefined>(undefined);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [participants, setParticipants] = useState(1);
 
   useEffect(() => {
     applySeo({
@@ -59,16 +75,19 @@ const VideoCall = () => {
         .eq("user_id", user.id)
         .maybeSingle();
       if (data?.full_name) setDisplayName(data.full_name);
+      if (data?.email) setEmail(data.email);
     })();
   }, [user]);
 
   useEffect(() => {
     let cancelled = false;
     if (!room || !containerRef.current) return;
+    setLoading(true);
+    setError(null);
 
     (async () => {
       try {
-        await loadJitsiScript();
+        await Promise.all([loadJitsiScript(), prewarmDevices()]);
         if (cancelled || !containerRef.current) return;
 
         const api = new window.JitsiMeetExternalAPI("meet.jit.si", {
@@ -76,26 +95,52 @@ const VideoCall = () => {
           parentNode: containerRef.current,
           width: "100%",
           height: "100%",
-          userInfo: { displayName },
+          userInfo: { displayName, email },
           configOverwrite: {
             prejoinPageEnabled: false,
+            prejoinConfig: { enabled: false },
             disableDeepLinking: true,
             startWithAudioMuted: false,
             startWithVideoMuted: false,
+            enableLobbyChat: false,
+            enableWelcomePage: false,
+            enableClosePage: false,
+            p2p: { enabled: true },
+            disableModeratorIndicator: true,
+            subject: "Instant Clinic consultation",
+            toolbarButtons: [
+              "microphone", "camera", "desktop", "fullscreen", "hangup",
+              "chat", "raisehand", "tileview", "settings", "videoquality",
+              "filmstrip", "select-background",
+            ],
           },
           interfaceConfigOverwrite: {
             MOBILE_APP_PROMO: false,
             SHOW_JITSI_WATERMARK: false,
             SHOW_WATERMARK_FOR_GUESTS: false,
+            SHOW_BRAND_WATERMARK: false,
+            DEFAULT_BACKGROUND: "#000000",
+            DISABLE_VIDEO_BACKGROUND: false,
+            TOOLBAR_ALWAYS_VISIBLE: false,
           },
         });
 
-        api.addEventListener("readyToClose", () => {
-          navigate(-1);
+        api.addEventListener("readyToClose", () => navigate(-1));
+        api.addEventListener("videoConferenceJoined", () => {
+          setLoading(false);
+          setParticipants(api.getNumberOfParticipants?.() ?? 1);
+        });
+        api.addEventListener("participantJoined", () => {
+          setParticipants(api.getNumberOfParticipants?.() ?? 1);
+          toast.success("Participant joined");
+        });
+        api.addEventListener("participantLeft", () => {
+          setParticipants(api.getNumberOfParticipants?.() ?? 1);
         });
 
         apiRef.current = api;
-        setLoading(false);
+        // Safety: clear loader even if join event doesn't fire promptly
+        setTimeout(() => setLoading(false), 4000);
       } catch (e: any) {
         setError(e?.message ?? "Could not start video call");
         setLoading(false);
@@ -108,31 +153,65 @@ const VideoCall = () => {
       apiRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [room, displayName]);
+  }, [room, displayName, email, reloadKey]);
+
+  const copyInvite = async () => {
+    try {
+      const url = `${window.location.origin}/call/${encodeURIComponent(room ?? "")}`;
+      await navigator.clipboard.writeText(url);
+      toast.success("Invite link copied");
+    } catch {
+      toast.error("Couldn't copy link");
+    }
+  };
+
+  const shareInvite = async () => {
+    const url = `${window.location.origin}/call/${encodeURIComponent(room ?? "")}`;
+    if ((navigator as any).share) {
+      try {
+        await (navigator as any).share({ title: "Join my Instant Clinic consultation", url });
+        return;
+      } catch { /* user cancelled */ }
+    }
+    copyInvite();
+  };
 
   return (
     <div className="fixed inset-0 bg-background flex flex-col">
-      <div className="flex items-center justify-between px-4 py-3 border-b">
+      <div className="flex items-center justify-between gap-2 px-3 sm:px-4 py-2 border-b">
         <Button variant="ghost" size="sm" onClick={() => navigate(-1)}>
-          <ArrowLeft className="w-4 h-4" /> Leave call
+          <ArrowLeft className="w-4 h-4" /> Leave
         </Button>
-        <div className="text-sm text-muted-foreground truncate">Instant Clinic · Secure consultation</div>
+        <div className="hidden sm:block text-sm text-muted-foreground truncate">
+          Instant Clinic · Secure consultation · {participants} in room
+        </div>
+        <div className="flex items-center gap-1">
+          <Button variant="ghost" size="sm" onClick={shareInvite} title="Share invite">
+            <Share2 className="w-4 h-4" />
+            <span className="hidden sm:inline ml-1">Share</span>
+          </Button>
+          <Button variant="ghost" size="sm" onClick={copyInvite} title="Copy invite link">
+            <Copy className="w-4 h-4" />
+          </Button>
+        </div>
       </div>
       <div className="relative flex-1 bg-black">
         {loading && (
-          <div className="absolute inset-0 grid place-items-center text-white">
+          <div className="absolute inset-0 grid place-items-center text-white z-10 pointer-events-none">
             <div className="flex flex-col items-center gap-3">
               <Loader2 className="w-8 h-8 animate-spin" />
-              <div className="text-sm opacity-80">Connecting to video room…</div>
+              <div className="text-sm opacity-80">Connecting to your secure room…</div>
             </div>
           </div>
         )}
         {error && (
-          <div className="absolute inset-0 grid place-items-center p-6 text-center text-white">
+          <div className="absolute inset-0 grid place-items-center p-6 text-center text-white z-20">
             <div>
               <div className="text-lg font-semibold mb-2">Couldn't start the call</div>
               <div className="text-sm opacity-80 mb-4">{error}</div>
-              <Button onClick={() => location.reload()}>Try again</Button>
+              <Button onClick={() => setReloadKey((k) => k + 1)}>
+                <RefreshCw className="w-4 h-4" /> Try again
+              </Button>
             </div>
           </div>
         )}
