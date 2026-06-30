@@ -68,6 +68,16 @@ const IncomingCallListener = () => {
 
   const accept = () => {
     const room = incoming.room;
+    // iOS Safari: request camera/mic synchronously inside the click gesture,
+    // BEFORE any await/navigation, otherwise the permission prompt is suppressed
+    // and Jitsi fails to connect on the patient's phone.
+    try {
+      const p = navigator.mediaDevices?.getUserMedia?.({ audio: true, video: true });
+      p?.then((stream) => {
+        // Keep stream briefly to satisfy iOS gesture, then release for Jitsi.
+        setTimeout(() => stream.getTracks().forEach((t) => t.stop()), 250);
+      }).catch(() => { /* user denied — Jitsi will reprompt */ });
+    } catch { /* ignore */ }
     setIncoming(null);
     navigate(`/call/${encodeURIComponent(room)}`);
   };
