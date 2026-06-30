@@ -56,6 +56,24 @@ const VideoCall = () => {
   const [email, setEmail] = useState<string | undefined>(undefined);
   const [reloadKey, setReloadKey] = useState(0);
   const [participants, setParticipants] = useState(1);
+  const [callStartedAt, setCallStartedAt] = useState<number | null>(null);
+  const [elapsed, setElapsed] = useState(0);
+
+  useEffect(() => {
+    if (!callStartedAt) return;
+    const id = setInterval(() => {
+      setElapsed(Math.floor((Date.now() - callStartedAt) / 1000));
+    }, 1000);
+    return () => clearInterval(id);
+  }, [callStartedAt]);
+
+  const formatDuration = (s: number) => {
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const sec = s % 60;
+    const pad = (n: number) => n.toString().padStart(2, "0");
+    return h > 0 ? `${h}:${pad(m)}:${pad(sec)}` : `${pad(m)}:${pad(sec)}`;
+  };
 
   useEffect(() => {
     applySeo({
@@ -129,6 +147,7 @@ const VideoCall = () => {
         api.addEventListener("videoConferenceJoined", () => {
           setLoading(false);
           setParticipants(api.getNumberOfParticipants?.() ?? 1);
+          setCallStartedAt((prev) => prev ?? Date.now());
         });
         api.addEventListener("participantJoined", () => {
           setParticipants(api.getNumberOfParticipants?.() ?? 1);
@@ -182,8 +201,19 @@ const VideoCall = () => {
         <Button variant="ghost" size="sm" onClick={() => navigate(-1)}>
           <ArrowLeft className="w-4 h-4" /> Leave
         </Button>
-        <div className="hidden sm:block text-sm text-muted-foreground truncate">
-          Instant Clinic · Secure consultation · {participants} in room
+        <div className="flex items-center gap-2 min-w-0">
+          {callStartedAt && (
+            <div
+              className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-red-500/10 text-red-600 dark:text-red-400 text-xs font-medium tabular-nums"
+              aria-label="Call duration"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+              {formatDuration(elapsed)}
+            </div>
+          )}
+          <div className="hidden sm:block text-sm text-muted-foreground truncate">
+            Instant Clinic · {participants} in room
+          </div>
         </div>
         <div className="flex items-center gap-1">
           <Button variant="ghost" size="sm" onClick={shareInvite} title="Share invite">
