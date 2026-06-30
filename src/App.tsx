@@ -19,6 +19,7 @@ import NotFound from "./pages/NotFound.tsx";
 import VideoCall from "./pages/VideoCall.tsx";
 import Blog from "./pages/Blog.tsx";
 import BlogPost from "./pages/BlogPost.tsx";
+import About from "./pages/About.tsx";
 
 const queryClient = new QueryClient();
 
