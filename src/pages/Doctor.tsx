@@ -330,6 +330,15 @@ const AppointmentCard = ({
   })();
   const startCall = async () => {
     if (!callHref) return;
+    // iOS Safari: request camera/mic synchronously inside the click gesture,
+    // BEFORE the awaits below — otherwise the permission prompt is suppressed
+    // and the call fails to connect on mobile.
+    try {
+      const p = navigator.mediaDevices?.getUserMedia?.({ audio: true, video: true });
+      p?.then((stream) => {
+        setTimeout(() => stream.getTracks().forEach((t) => t.stop()), 250);
+      }).catch(() => { /* ignore — Jitsi reprompts */ });
+    } catch { /* ignore */ }
     const room = roomNameFromLink(a.meeting_link)!;
     const patientUserId = a.patient?.user_id;
     if (patientUserId) {
