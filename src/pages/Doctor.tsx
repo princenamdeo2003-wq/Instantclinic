@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { AppointmentChat } from "@/components/AppointmentChat";
 import { toast } from "sonner";
-import { generateJitsiLink } from "@/lib/jitsi";
+import { generateJitsiLink, roomNameFromLink } from "@/lib/jitsi";
 import { format, isAfter, isBefore } from "date-fns";
 import { DoctorShareCard } from "@/components/DoctorShareCard";
 import { DoctorPhotoUpload } from "@/components/DoctorPhotoUpload";
