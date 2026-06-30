@@ -224,11 +224,36 @@ const VideoCall = () => {
         });
 
 
+        const scheduleRejoin = (reason?: string) => {
+          if (cancelled) return;
+          setReconnecting(true);
+          setReconnectAttempts((n) => {
+            const next = n + 1;
+            if (reason) toast.message(`Reconnecting${next > 1 ? ` (attempt ${next})` : ""}…`);
+            return next;
+          });
+          if (reconnectTimerRef.current) window.clearTimeout(reconnectTimerRef.current);
+          reconnectTimerRef.current = window.setTimeout(() => {
+            try { apiRef.current?.dispose(); } catch {}
+            apiRef.current = null;
+            setReloadKey((k) => k + 1);
+          }, 1500);
+        };
+
         api.addEventListener("readyToClose", () => navigate(-1));
         api.addEventListener("videoConferenceJoined", () => {
           setLoading(false);
+          setReconnecting(false);
+          if (reconnectAttempts > 0) {
+            toast.success("Reconnected");
+            setReconnectAttempts(0);
+          }
           setParticipants(api.getNumberOfParticipants?.() ?? 1);
           setCallStartedAt((prev) => prev ?? Date.now());
+        });
+        api.addEventListener("videoConferenceLeft", () => {
+          // If we leave unexpectedly (not via End-call), try to rejoin.
+          if (!cancelled && apiRef.current) scheduleRejoin("left");
         });
         api.addEventListener("participantJoined", () => {
           setParticipants(api.getNumberOfParticipants?.() ?? 1);
@@ -243,6 +268,12 @@ const VideoCall = () => {
         api.addEventListener("videoMuteStatusChanged", (e: any) => {
           setVideoMuted(!!e?.muted);
         });
+        // Connection/quality signals — surface a reconnecting state.
+        api.addEventListener("suspendDetected", () => scheduleRejoin("suspend"));
+        api.addEventListener("connectionFailed", () => scheduleRejoin("connection"));
+        api.addEventListener("conferenceFailed", () => scheduleRejoin("conference"));
+        api.addEventListener("dataChannelClosed", () => setReconnecting(true));
+        api.addEventListener("dataChannelOpened", () => setReconnecting(false));
 
         apiRef.current = api;
         // Safety: clear loader even if join event doesn't fire promptly
@@ -250,14 +281,38 @@ const VideoCall = () => {
       } catch (e: any) {
         setError(e?.message ?? "Could not start video call");
         setLoading(false);
+        // Auto-retry on transient script/network failure
+        if (reconnectTimerRef.current) window.clearTimeout(reconnectTimerRef.current);
+        reconnectTimerRef.current = window.setTimeout(() => {
+          if (!cancelled) setReloadKey((k) => k + 1);
+        }, 3000);
       }
     })();
 
+    // Rejoin when the browser regains connectivity.
+    const onOnline = () => {
+      if (cancelled) return;
+      setReconnecting(true);
+      if (reconnectTimerRef.current) window.clearTimeout(reconnectTimerRef.current);
+      reconnectTimerRef.current = window.setTimeout(() => {
+        try { apiRef.current?.dispose(); } catch {}
+        apiRef.current = null;
+        setReloadKey((k) => k + 1);
+      }, 500);
+    };
+    const onOffline = () => setReconnecting(true);
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+
     return () => {
       cancelled = true;
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
+      if (reconnectTimerRef.current) window.clearTimeout(reconnectTimerRef.current);
       try { apiRef.current?.dispose(); } catch {}
       apiRef.current = null;
     };
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [room, displayName, email, reloadKey]);
 
