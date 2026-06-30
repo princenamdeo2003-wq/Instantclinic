@@ -101,6 +101,10 @@ const VideoCall = () => {
   const [participants, setParticipants] = useState(1);
   const [callStartedAt, setCallStartedAt] = useState<number | null>(null);
   const [elapsed, setElapsed] = useState(0);
+  const [reconnecting, setReconnecting] = useState(false);
+  const [reconnectAttempts, setReconnectAttempts] = useState(0);
+  const reconnectTimerRef = useRef<number | null>(null);
+
 
   useEffect(() => {
     if (!callStartedAt) return;
