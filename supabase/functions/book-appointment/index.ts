@@ -13,6 +13,12 @@ type BookBody = {
   visitType?: "online" | "clinic";
 };
 
+// Helper: log the full error server-side, return a generic client-safe message.
+function fail(stage: string, err: unknown, clientMessage: string, status = 400) {
+  console.error(`[book-appointment] ${stage}:`, err);
+  return Response.json({ error: clientMessage }, { status, headers: corsHeaders });
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -39,7 +45,8 @@ Deno.serve(async (req) => {
 
     const { data: authData, error: authError } = await userClient.auth.getUser();
     if (authError || !authData.user) {
-      return Response.json({ error: authError?.message ?? "Unauthorized" }, { status: 401, headers: corsHeaders });
+      console.error("[book-appointment] auth:", authError);
+      return Response.json({ error: "Unauthorized" }, { status: 401, headers: corsHeaders });
     }
 
     const body = (await req.json()) as BookBody;
@@ -70,14 +77,13 @@ Deno.serve(async (req) => {
       .maybeSingle();
 
     if (doctorError) {
-      return Response.json({ error: doctorError.message, details: doctorError.details, hint: doctorError.hint, stage: "lookup doctor" }, { status: 400, headers: corsHeaders });
+      return fail("lookup doctor", doctorError, "Could not load doctor. Please try again.");
     }
 
     if (!doctor) {
       return Response.json({ available: false, error: "Doctor is not available for booking" }, { status: 404, headers: corsHeaders });
     }
 
-    // Check for an exact-time conflict (one appointment per slot).
     const slotIso = scheduledDate.toISOString();
     const { data: clashes, error: clashError } = await adminClient
       .from("appointments")
@@ -88,7 +94,7 @@ Deno.serve(async (req) => {
       .limit(1);
 
     if (clashError) {
-      return Response.json({ error: clashError.message, details: clashError.details, hint: clashError.hint, stage: "check availability" }, { status: 400, headers: corsHeaders });
+      return fail("check availability", clashError, "Availability check failed. Please try again.");
     }
 
     const conflict = clashes?.[0] ?? null;
@@ -114,7 +120,7 @@ Deno.serve(async (req) => {
       .maybeSingle();
 
     if (patientError) {
-      return Response.json({ error: patientError.message, details: patientError.details, hint: patientError.hint, stage: "lookup patient" }, { status: 400, headers: corsHeaders });
+      return fail("lookup patient", patientError, "Could not load your patient profile. Please try again.");
     }
 
     if (!patient) {
@@ -125,14 +131,15 @@ Deno.serve(async (req) => {
         .maybeSingle();
 
       if (createPatientError) {
-        return Response.json({ error: createPatientError.message, details: createPatientError.details, hint: createPatientError.hint, stage: "create patient" }, { status: 400, headers: corsHeaders });
+        return fail("create patient", createPatientError, "Could not create your patient profile. Please try again.");
       }
 
       patient = createdPatient;
     }
 
     if (!patient?.id) {
-      return Response.json({ error: "Could not prepare patient profile", stage: "prepare patient" }, { status: 400, headers: corsHeaders });
+      console.error("[book-appointment] prepare patient: missing patient id");
+      return Response.json({ error: "Could not prepare patient profile" }, { status: 400, headers: corsHeaders });
     }
 
     const { data: createdAppointment, error: createAppointmentError } = await adminClient
@@ -148,20 +155,12 @@ Deno.serve(async (req) => {
       .maybeSingle();
 
     if (createAppointmentError) {
-      return Response.json({
-        error: createAppointmentError.message,
-        details: createAppointmentError.details,
-        hint: createAppointmentError.hint,
-        code: createAppointmentError.code,
-        stage: "insert appointment",
-      }, { status: 400, headers: corsHeaders });
+      return fail("insert appointment", createAppointmentError, "Could not create the appointment. Please try again.");
     }
 
     return Response.json({ available: true, appointmentId: createdAppointment?.id ?? null }, { headers: corsHeaders });
   } catch (error) {
-    return Response.json({
-      error: error instanceof Error ? error.message : "Unexpected error",
-      stage: "unexpected",
-    }, { status: 500, headers: corsHeaders });
+    console.error("[book-appointment] unexpected:", error);
+    return Response.json({ error: "Unexpected error. Please try again." }, { status: 500, headers: corsHeaders });
   }
 });

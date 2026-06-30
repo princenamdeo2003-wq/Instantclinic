@@ -2,7 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.8";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-internal-secret",
 };
 
 const HOST = "instantclinic.online";
@@ -13,7 +13,6 @@ const KEY_LOCATION = `${SITE}/${KEY}.txt`;
 type Body = { urls?: string[]; all?: boolean };
 
 async function pingIndexNow(urlList: string[]) {
-  // Dedup + cap (IndexNow allows up to 10,000 per request)
   const unique = Array.from(new Set(urlList)).slice(0, 10000);
   if (!unique.length) return { ok: true, count: 0, skipped: true };
 
@@ -26,8 +25,22 @@ async function pingIndexNow(urlList: string[]) {
   return { ok: res.ok, status: res.status, count: unique.length, response: text };
 }
 
+function isAuthorized(req: Request): boolean {
+  const secret = Deno.env.get("INDEXNOW_INTERNAL_SECRET");
+  if (!secret) return false; // refuse if no secret configured
+  const provided = req.headers.get("x-internal-secret");
+  return typeof provided === "string" && provided === secret;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
+  if (!isAuthorized(req)) {
+    return Response.json(
+      { error: "Unauthorized" },
+      { status: 401, headers: corsHeaders },
+    );
+  }
 
   try {
     const body: Body = req.method === "POST" ? await req.json().catch(() => ({})) : {};
@@ -53,8 +66,9 @@ Deno.serve(async (req) => {
     const result = await pingIndexNow(urls);
     return Response.json(result, { headers: corsHeaders });
   } catch (e) {
+    console.error("[indexnow-ping]", e);
     return Response.json(
-      { error: e instanceof Error ? e.message : "Unexpected error" },
+      { error: "Unexpected error" },
       { status: 500, headers: corsHeaders },
     );
   }
