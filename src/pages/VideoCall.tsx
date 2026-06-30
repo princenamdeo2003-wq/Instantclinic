@@ -92,6 +92,7 @@ const VideoCall = () => {
   };
   const containerRef = useRef<HTMLDivElement>(null);
   const apiRef = useRef<any>(null);
+  const cancelBtnRef = useRef<HTMLButtonElement>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [displayName, setDisplayName] = useState<string>(params.get("name") || "Guest");
@@ -125,6 +126,22 @@ const VideoCall = () => {
       robots: "noindex, nofollow",
     });
   }, [room]);
+
+  useEffect(() => {
+    if (!confirmEnd) return;
+    const timer = setTimeout(() => cancelBtnRef.current?.focus(), 10);
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setConfirmEnd(false);
+      }
+    };
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [confirmEnd]);
 
   useEffect(() => {
     if (!user) return;
@@ -284,16 +301,32 @@ const VideoCall = () => {
         </div>
       </div>
       <AlertDialog open={confirmEnd} onOpenChange={setConfirmEnd}>
-        <AlertDialogContent>
+        <AlertDialogContent
+          onOpenAutoFocus={(e) => {
+            e.preventDefault();
+            cancelBtnRef.current?.focus();
+          }}
+        >
           <AlertDialogHeader>
-            <AlertDialogTitle>End this call?</AlertDialogTitle>
-            <AlertDialogDescription>
-              You'll disconnect from the consultation and return to your dashboard.
-              {callStartedAt && ` Call duration: ${formatDuration(elapsed)}.`}
+            <AlertDialogTitle className="flex items-center gap-2 text-destructive">
+              <PhoneOff className="w-5 h-5" />
+              End the consultation?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="space-y-2">
+              <p>
+                You are about to leave the video call. This will disconnect you and end the consultation for everyone in the room.
+              </p>
+              {callStartedAt && (
+                <p className="text-foreground font-medium">
+                  Call duration so far: {formatDuration(elapsed)}
+                </p>
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Stay in call</AlertDialogCancel>
+            <AlertDialogCancel ref={cancelBtnRef} onClick={() => setConfirmEnd(false)}>
+              Stay in call
+            </AlertDialogCancel>
             <AlertDialogAction
               onClick={endCall}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
