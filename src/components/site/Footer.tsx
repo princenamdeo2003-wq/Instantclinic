@@ -62,7 +62,7 @@ const Footer = () => (
       <div className="pt-8 border-t border-background/20 flex flex-col sm:flex-row gap-4 justify-between text-sm text-background/75">
         <div>© {new Date().getFullYear()} Instant Clinic. All rights reserved.</div>
         <div className="flex gap-6">
-          <a href="#" className="hover:text-background">Terms</a>
+          <Link to="/terms" className="hover:text-background">Terms</Link>
           <a href="#" className="hover:text-background">Privacy</a>
         </div>
       </div>
