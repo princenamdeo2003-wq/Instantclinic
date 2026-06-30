@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Loader2, ArrowLeft, Copy, RefreshCw, Share2, PhoneOff } from "lucide-react";
+import { Loader2, ArrowLeft, Copy, RefreshCw, Share2, PhoneOff, Mic, MicOff, Video, VideoOff } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { applySeo } from "@/lib/seo";
