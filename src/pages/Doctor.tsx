@@ -328,8 +328,46 @@ const AppointmentCard = ({
     const room = roomNameFromLink(a.meeting_link);
     return room ? `/call/${encodeURIComponent(room)}` : null;
   })();
-  const startCall = () => {
-    if (callHref) navigate(callHref);
+  const startCall = async () => {
+    if (!callHref) return;
+    const room = roomNameFromLink(a.meeting_link)!;
+    const patientUserId = a.patient?.user_id;
+    if (patientUserId) {
+      try {
+        const { data: me } = await supabase
+          .from("profiles")
+          .select("full_name")
+          .eq("user_id", (await supabase.auth.getUser()).data.user?.id ?? "")
+          .maybeSingle();
+        const { data: doc } = await supabase
+          .from("doctors")
+          .select("photo_url")
+          .eq("id", doctorId)
+          .maybeSingle();
+        const channel = supabase.channel(`incoming-calls:${patientUserId}`);
+        await new Promise<void>((resolve) => {
+          channel.subscribe((status) => {
+            if (status === "SUBSCRIBED") resolve();
+          });
+          setTimeout(resolve, 1200);
+        });
+        await channel.send({
+          type: "broadcast",
+          event: "ringing",
+          payload: {
+            room,
+            doctorName: me?.full_name ?? null,
+            doctorPhoto: doc?.photo_url ?? null,
+            appointmentId: a.id,
+          },
+        });
+        setTimeout(() => { try { supabase.removeChannel(channel); } catch {} }, 2000);
+        toast.success("Ringing patient…");
+      } catch {
+        /* ignore signaling errors and still join */
+      }
+    }
+    navigate(callHref);
   };
   const copyLink = async () => {
     if (!callHref) return;
