@@ -195,16 +195,12 @@ const ProfileTab = () => {
                 <Label htmlFor="experience_years">Experience (years)</Label>
                 <Input id="experience_years" name="experience_years" type="number" min="0" max="80" defaultValue={doctor?.experience_years ?? ""} />
               </div>
-              <div className="flex items-center gap-3 pt-7">
-                <input
-                  id="mci_verified"
-                  name="mci_verified"
-                  type="checkbox"
-                  defaultChecked={doctor?.mci_verified ?? false}
-                  className="w-5 h-5 rounded border-border accent-primary"
-                />
-                <Label htmlFor="mci_verified" className="cursor-pointer">MCI verified</Label>
-              </div>
+              {doctor?.mci_verified && (
+                <div className="flex items-center gap-3 pt-7 text-sm text-muted-foreground">
+                  <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary font-medium">MCI verified</span>
+                  <span>(set by admin)</span>
+                </div>
+              )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="address">Clinic address</Label>
