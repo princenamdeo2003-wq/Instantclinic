@@ -48,10 +48,17 @@ export const organizationSchema = {
   "@type": "MedicalOrganization",
   name: "Instant Clinic",
   url: SITE_URL,
-  logo: `${SITE_URL}/favicon.ico`,
+  logo: `${SITE_URL}/logo.jpeg`,
   areaServed: "India",
   description:
     "Online doctor consultation platform in India — connect with verified doctors via video, chat or in-clinic visit, 24/7.",
+};
+
+export const websiteSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Instant Clinic",
+  url: SITE_URL,
 };
 
 type Crumb = { name: string; url: string };
@@ -65,4 +72,23 @@ export const breadcrumbSchema = (crumbs: Crumb[]) => ({
     name: c.name,
     item: c.url.startsWith("http") ? c.url : `${SITE_URL}${c.url}`,
   })),
+});
+
+export const webPageSchema = ({
+  name,
+  url,
+  description,
+}: {
+  name: string;
+  url: string;
+  description?: string;
+}) => ({
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": url,
+  name,
+  url,
+  ...(description ? { description } : {}),
+  isPartOf: websiteSchema,
+  mainEntityOfPage: { "@type": "WebPage", "@id": url },
 });
