@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Routes, Route, Navigate, Link, useNavigate } from "react-router-dom";
+import { Routes, Route, Navigate, Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useUnreadMessages } from "@/hooks/useUnreadMessages";
 import { DashboardShell } from "@/components/DashboardShell";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
