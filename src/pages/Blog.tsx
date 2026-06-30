@@ -167,7 +167,7 @@ const Blog = () => {
                       <div className="mt-4 pt-4 border-t border-border flex items-center justify-between">
                         <span className="text-xs font-medium text-foreground">{p.author_name}</span>
                         <span className="text-primary text-sm font-medium inline-flex items-center gap-1 group-hover:gap-2 transition-smooth">
-                          Read more <ArrowRight className="w-4 h-4" />
+                          Read full article <ArrowRight className="w-4 h-4" />
                         </span>
                       </div>
                     </div>
