@@ -9,7 +9,7 @@ const sections = [
   {
     title: "1. Introduction",
     content:
-      "InstantClinic ("we", "us", or "our") operates the telemedicine platform at instantclinic.online. This Privacy Policy explains how we collect, use, store, and protect your personal and health information when you use our website, mobile applications, and related services. This page is maintained by the InstantClinic team to answer common privacy questions about the platform. It is not a certification or legal opinion from any third party.",
+      "InstantClinic (\"we\", \"us\", or \"our\") operates the telemedicine platform at instantclinic.online. This Privacy Policy explains how we collect, use, store, and protect your personal and health information when you use our website, mobile applications, and related services. This page is maintained by the InstantClinic team to answer common privacy questions about the platform. It is not a certification or legal opinion from any third party.",
   },
   {
     title: "2. Information We Collect",
