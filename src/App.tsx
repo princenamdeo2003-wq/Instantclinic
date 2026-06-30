@@ -48,7 +48,7 @@ const App = () => (
             <Route path="/doctors/specialty/:specialty/page/:page" element={<BrowseDoctors mode="specialty" />} />
             <Route path="/doctors/in/:city" element={<BrowseDoctors mode="city" />} />
             <Route path="/doctors/in/:city/page/:page" element={<BrowseDoctors mode="city" />} />
-            <Route path="/call/:room" element={<ProtectedRoute><VideoCall /></ProtectedRoute>} />
+            <Route path="/call/:room" element={<VideoCall />} />
             <Route path="/blog" element={<Blog />} />
             <Route path="/blog/:slug" element={<BlogPost />} />
             <Route path="/about" element={<About />} />
