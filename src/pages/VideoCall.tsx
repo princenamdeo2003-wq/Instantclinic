@@ -226,7 +226,7 @@ const VideoCall = () => {
     <div className="fixed inset-0 bg-background flex flex-col">
       <div className="flex items-center justify-between gap-2 px-3 sm:px-4 py-2 border-b">
         <Button variant="ghost" size="sm" onClick={() => navigate(-1)}>
-          <ArrowLeft className="w-4 h-4" /> Leave
+          <ArrowLeft className="w-4 h-4" /> Back
         </Button>
         <div className="flex items-center gap-2 min-w-0">
           {callStartedAt && (
@@ -250,8 +250,38 @@ const VideoCall = () => {
           <Button variant="ghost" size="sm" onClick={copyInvite} title="Copy invite link">
             <Copy className="w-4 h-4" />
           </Button>
+          <Button
+            variant="destructive"
+            size="sm"
+            onClick={() => setConfirmEnd(true)}
+            title="End call"
+            className="ml-1"
+          >
+            <PhoneOff className="w-4 h-4" />
+            <span className="hidden sm:inline ml-1">End call</span>
+          </Button>
         </div>
       </div>
+      <AlertDialog open={confirmEnd} onOpenChange={setConfirmEnd}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>End this call?</AlertDialogTitle>
+            <AlertDialogDescription>
+              You'll disconnect from the consultation and return to your dashboard.
+              {callStartedAt && ` Call duration: ${formatDuration(elapsed)}.`}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Stay in call</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={endCall}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              <PhoneOff className="w-4 h-4 mr-1" /> End call
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <div className="relative flex-1 bg-black">
         {loading && (
           <div className="absolute inset-0 grid place-items-center text-white z-10 pointer-events-none">
