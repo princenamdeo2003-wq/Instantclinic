@@ -98,6 +98,11 @@ const Admin = () => {
     if (error) toast.error(error.message); else { toast.success(`Doctor ${status}`); load(); }
   };
 
+  const toggleMci = async (id: string, next: boolean) => {
+    const { error } = await supabase.from("doctors").update({ mci_verified: next }).eq("id", id);
+    if (error) toast.error(error.message); else { toast.success(next ? "Marked MCI verified" : "Removed MCI verified"); load(); }
+  };
+
   const deleteDoctor = async (d: any) => {
     const { error } = await supabase.from("doctors").delete().eq("id", d.id);
     if (error) toast.error(error.message); else { toast.success("Doctor removed"); load(); }
