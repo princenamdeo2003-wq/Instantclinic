@@ -201,8 +201,19 @@ const VideoCall = () => {
         <Button variant="ghost" size="sm" onClick={() => navigate(-1)}>
           <ArrowLeft className="w-4 h-4" /> Leave
         </Button>
-        <div className="hidden sm:block text-sm text-muted-foreground truncate">
-          Instant Clinic · Secure consultation · {participants} in room
+        <div className="flex items-center gap-2 min-w-0">
+          {callStartedAt && (
+            <div
+              className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-red-500/10 text-red-600 dark:text-red-400 text-xs font-medium tabular-nums"
+              aria-label="Call duration"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+              {formatDuration(elapsed)}
+            </div>
+          )}
+          <div className="hidden sm:block text-sm text-muted-foreground truncate">
+            Instant Clinic · {participants} in room
+          </div>
         </div>
         <div className="flex items-center gap-1">
           <Button variant="ghost" size="sm" onClick={shareInvite} title="Share invite">
