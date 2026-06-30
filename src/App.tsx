@@ -48,6 +48,7 @@ const App = () => (
             <Route path="/call/:room" element={<ProtectedRoute><VideoCall /></ProtectedRoute>} />
             <Route path="/blog" element={<Blog />} />
             <Route path="/blog/:slug" element={<BlogPost />} />
+            <Route path="/about" element={<About />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
           <FloatingConsultButton />
