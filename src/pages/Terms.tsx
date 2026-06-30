@@ -2,7 +2,7 @@ import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
 import { useEffect } from "react";
 import { applySeo } from "@/lib/seo";
-import { SITE_URL, breadcrumbSchema, organizationSchema } from "@/lib/seoHelpers";
+import { SITE_URL, breadcrumbSchema, organizationSchema, webPageSchema } from "@/lib/seoHelpers";
 import { FileText } from "lucide-react";
 
 const sections = [
@@ -117,6 +117,12 @@ const Terms = () => {
       ],
       jsonLd: [
         organizationSchema,
+        webPageSchema({
+          name: "Terms & Conditions | InstantClinic",
+          url: `${SITE_URL}/terms`,
+          description:
+            "Read the InstantClinic Terms & Conditions. By using our telemedicine platform you agree to our medical disclaimer, user responsibilities, privacy practices, and governing law.",
+        }),
         breadcrumbSchema([
           { name: "Home", url: "/" },
           { name: "Terms & Conditions", url: "/terms" },

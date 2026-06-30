@@ -2,7 +2,7 @@ import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
 import { useEffect } from "react";
 import { applySeo } from "@/lib/seo";
-import { SITE_URL, breadcrumbSchema, organizationSchema } from "@/lib/seoHelpers";
+import { SITE_URL, breadcrumbSchema, organizationSchema, webPageSchema } from "@/lib/seoHelpers";
 import { Shield } from "lucide-react";
 
 const sections = [
@@ -93,6 +93,12 @@ const Privacy = () => {
       ],
       jsonLd: [
         organizationSchema,
+        webPageSchema({
+          name: "Privacy Policy | InstantClinic",
+          url: `${SITE_URL}/privacy`,
+          description:
+            "Read the InstantClinic Privacy Policy to learn how we collect, use, secure, and protect your personal and health information on our telemedicine platform.",
+        }),
         breadcrumbSchema([
           { name: "Home", url: "/" },
           { name: "Privacy Policy", url: "/privacy" },
