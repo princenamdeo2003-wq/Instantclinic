@@ -57,7 +57,24 @@ const VideoCall = () => {
   const { room } = useParams<{ room: string }>();
   const [params] = useSearchParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, roles } = useAuth();
+  const [confirmEnd, setConfirmEnd] = useState(false);
+
+  const dashboardPath = roles?.includes("admin")
+    ? "/admin"
+    : roles?.includes("doctor")
+    ? "/doctor"
+    : roles?.includes("patient")
+    ? "/patient"
+    : "/";
+
+  const endCall = () => {
+    try { apiRef.current?.executeCommand?.("hangup"); } catch {}
+    try { apiRef.current?.dispose(); } catch {}
+    apiRef.current = null;
+    setConfirmEnd(false);
+    navigate(dashboardPath, { replace: true });
+  };
   const containerRef = useRef<HTMLDivElement>(null);
   const apiRef = useRef<any>(null);
   const [loading, setLoading] = useState(true);
