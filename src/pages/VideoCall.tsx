@@ -198,6 +198,12 @@ const VideoCall = () => {
         api.addEventListener("participantLeft", () => {
           setParticipants(api.getNumberOfParticipants?.() ?? 1);
         });
+        api.addEventListener("audioMuteStatusChanged", (e: any) => {
+          setAudioMuted(!!e?.muted);
+        });
+        api.addEventListener("videoMuteStatusChanged", (e: any) => {
+          setVideoMuted(!!e?.muted);
+        });
 
         apiRef.current = api;
         // Safety: clear loader even if join event doesn't fire promptly
