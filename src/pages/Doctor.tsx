@@ -295,6 +295,7 @@ const StatusBadge = ({ status }: { status: string }) => {
 const AppointmentCard = ({
   a, doctorId, onChanged,
 }: { a: any; doctorId: string; onChanged: () => void }) => {
+  const navigate = useNavigate();
   const [rxOpen, setRxOpen] = useState(false);
   const [recordsOpen, setRecordsOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
@@ -323,15 +324,20 @@ const AppointmentCard = ({
     if (error) toast.error(error.message); else { toast.success("Appointment cancelled"); onChanged(); }
   };
 
+  const callHref = (() => {
+    const room = roomNameFromLink(a.meeting_link);
+    return room ? `/call/${encodeURIComponent(room)}` : null;
+  })();
   const startCall = () => {
-    if (!a.meeting_link) return;
-    window.open(a.meeting_link, "_blank", "noopener,noreferrer");
+    if (callHref) navigate(callHref);
   };
   const copyLink = async () => {
-    if (!a.meeting_link) return;
-    await navigator.clipboard.writeText(a.meeting_link);
+    if (!callHref) return;
+    const fullUrl = `${window.location.origin}${callHref}`;
+    await navigator.clipboard.writeText(fullUrl);
     toast.success("Video link copied");
   };
+
 
   return (
     <Card className="p-5">
