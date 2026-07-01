@@ -9,7 +9,13 @@ type MetaInput = {
   keywords?: string[];
   robots?: string;
   jsonLd?: Record<string, any> | Record<string, any>[];
+  siteName?: string;
+  locale?: string;
+  twitterSite?: string;
+  extraMeta?: Record<string, string>; // name→content
+  extraProperty?: Record<string, string>; // property→content (og:/article:)
 };
+
 
 const setTag = (selector: string, create: () => HTMLElement, apply: (el: HTMLElement) => void) => {
   let el = document.head.querySelector(selector) as HTMLElement | null;
@@ -28,27 +34,52 @@ const setMeta = (name: string, content: string, attr: "name" | "property" = "nam
   }, (el) => el.setAttribute("content", content));
 };
 
-export const applySeo = ({ title, description, canonical, image, type = "website", keywords, robots, jsonLd }: MetaInput) => {
+export const applySeo = ({
+  title,
+  description,
+  canonical,
+  image,
+  type = "website",
+  keywords,
+  robots,
+  jsonLd,
+  siteName = "Instant Clinic",
+  locale = "en_IN",
+  twitterSite,
+  extraMeta,
+  extraProperty,
+}: MetaInput) => {
   if (keywords?.length) {
-    setMeta("keywords", Array.from(new Set(keywords.filter(Boolean))).join(", "));
+    const kw = Array.from(new Set(keywords.filter(Boolean))).join(", ");
+    setMeta("keywords", kw);
+    setMeta("news_keywords", kw);
   }
-  setMeta("robots", robots ?? "index, follow, max-image-preview:large");
+  setMeta("robots", robots ?? "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
+  setMeta("googlebot", robots ?? "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
   if (title) {
     document.title = title;
     setMeta("og:title", title, "property");
     setMeta("twitter:title", title);
+    setMeta("DC.title", title);
   }
   if (description) {
     setMeta("description", description);
     setMeta("og:description", description, "property");
     setMeta("twitter:description", description);
+    setMeta("DC.description", description);
   }
   if (image) {
     setMeta("og:image", image, "property");
+    setMeta("og:image:alt", title || siteName, "property");
     setMeta("twitter:image", image);
+    setMeta("twitter:card", "summary_large_image");
+  } else {
     setMeta("twitter:card", "summary_large_image");
   }
   setMeta("og:type", type, "property");
+  setMeta("og:site_name", siteName, "property");
+  setMeta("og:locale", locale, "property");
+  if (twitterSite) setMeta("twitter:site", twitterSite);
 
   const url = canonical ?? window.location.href;
   setTag('link[rel="canonical"]', () => {
@@ -57,6 +88,14 @@ export const applySeo = ({ title, description, canonical, image, type = "website
     return l;
   }, (el) => el.setAttribute("href", url));
   setMeta("og:url", url, "property");
+  setMeta("twitter:url", url);
+
+  if (extraMeta) {
+    for (const [k, v] of Object.entries(extraMeta)) if (v) setMeta(k, v);
+  }
+  if (extraProperty) {
+    for (const [k, v] of Object.entries(extraProperty)) if (v) setMeta(k, v, "property");
+  }
 
   // JSON-LD
   document.head.querySelectorAll('script[data-seo-jsonld="1"]').forEach((s) => s.remove());
@@ -71,3 +110,4 @@ export const applySeo = ({ title, description, canonical, image, type = "website
     });
   }
 };
+

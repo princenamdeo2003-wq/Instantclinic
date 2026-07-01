@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, Navigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { applySeo } from "@/lib/seo";
+import { getSpecialtyMeta } from "@/lib/specialtySeo";
+
 import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -125,13 +127,48 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
     let title = "Find verified doctors near you | Instant Clinic";
     let description =
       "Browse verified doctors on Instant Clinic. Book video consultations or in-clinic visits across India with instant confirmations.";
+    let keywords: string[] = [
+      "online doctor consultation",
+      "book doctor appointment",
+      "video consultation India",
+      "verified doctors online",
+      "instant clinic",
+    ];
 
-    if (mode === "specialty" && label) {
-      title = `${label} Doctors — Online Consult | Instant Clinic`;
-      description = `Consult verified ${label} specialists on Instant Clinic. Book a video consultation or in-clinic visit, view fees, qualifications and availability.`;
+    const specMeta = mode === "specialty" && slug ? getSpecialtyMeta(slug, label || "") : null;
+
+    if (specMeta) {
+      title = `${specMeta.label} Doctors Online — Book Consultation | Instant Clinic`;
+      description = specMeta.tagline;
+      keywords = [
+        `${specMeta.label} doctor`,
+        `${specMeta.label} doctor near me`,
+        `best ${specMeta.label} online`,
+        `online ${specMeta.label} consultation`,
+        `${specMeta.label} appointment booking`,
+        `top ${specMeta.label} in India`,
+        ...specMeta.synonyms.map((s) => `${s} online`),
+        ...specMeta.conditions.map((c) => `${c} doctor`),
+        ...specMeta.conditions.map((c) => `${c} treatment online`),
+        ...specMeta.procedures,
+        "video consultation India",
+        "digital prescription",
+        "verified doctors",
+        "instant clinic",
+      ];
     } else if (mode === "city" && label) {
       title = `Doctors in ${label} — Online Consult | Instant Clinic`;
       description = `Find verified doctors practicing in ${label}. Book online video consultations or in-clinic visits on Instant Clinic — view fees, specialties and availability.`;
+      keywords = [
+        `doctors in ${label}`,
+        `online doctor ${label}`,
+        `book doctor ${label}`,
+        `best doctors ${label}`,
+        `${label} clinic online`,
+        "video consultation India",
+        "verified doctors",
+        "instant clinic",
+      ];
     }
 
     if (page > 1) {
@@ -191,11 +228,51 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
     };
 
     const subject =
-      mode === "specialty" && label
-        ? `a ${label} specialist`
-        : mode === "city" && label
-        ? `a doctor in ${label}`
-        : "a doctor";
+      specMeta ? `a ${specMeta.label} specialist`
+      : mode === "city" && label ? `a doctor in ${label}`
+      : "a doctor";
+
+    // MedicalSpecialty / MedicalWebPage schemas only on the specialty page (page 1).
+    const medicalWebPage = specMeta && page === 1 ? {
+      "@context": "https://schema.org",
+      "@type": "MedicalWebPage",
+      url: baseCanonical,
+      name: `${specMeta.label} Doctors on Instant Clinic`,
+      description: specMeta.tagline,
+      inLanguage: "en-IN",
+      about: {
+        "@type": "MedicalSpecialty",
+        name: specMeta.label,
+        code: {
+          "@type": "MedicalCode",
+          codingSystem: "Schema.org MedicalSpecialty",
+          codeValue: specMeta.schemaSpecialty,
+        },
+      },
+      audience: { "@type": "MedicalAudience", audienceType: "Patient" },
+      lastReviewed: new Date().toISOString().slice(0, 10),
+      significantLink: [
+        `${SITE}/doctors`,
+        `${SITE}/about`,
+      ],
+    } : null;
+
+    const serviceSchema = specMeta && page === 1 ? {
+      "@context": "https://schema.org",
+      "@type": "MedicalService",
+      name: `Online ${specMeta.label} Consultation`,
+      serviceType: `${specMeta.label} tele-consultation`,
+      provider: { "@type": "Organization", name: "Instant Clinic", url: SITE },
+      areaServed: { "@type": "Country", name: "India" },
+      availableChannel: {
+        "@type": "ServiceChannel",
+        serviceUrl: baseCanonical,
+        availableLanguage: ["English", "Hindi"],
+      },
+      ...(specMeta.conditions.length
+        ? { relevantSpecialty: { "@type": "MedicalSpecialty", name: specMeta.label } }
+        : {}),
+    } : null;
 
     // FAQ schema only on page 1 to avoid duplicate-content signals across paginated pages.
     const faqPage = page === 1 ? {
@@ -206,27 +283,71 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
         { "@type": "Question", name: "Are the doctors on Instant Clinic verified?", acceptedAnswer: { "@type": "Answer", text: "Yes. Every doctor on Instant Clinic submits their medical-council registration number and qualifications, which are reviewed before their profile goes live." } },
         { "@type": "Question", name: "Can I consult online or do I need to visit a clinic?", acceptedAnswer: { "@type": "Answer", text: "Both. Doctors offer secure video consultations and, where listed, in-clinic visits. You choose what suits you at booking time." } },
         { "@type": "Question", name: "Will I get a digital prescription?", acceptedAnswer: { "@type": "Answer", text: "Yes. After the consultation, the doctor issues a digital prescription you can download from your patient dashboard and share with any pharmacy." } },
+        ...(specMeta && specMeta.conditions.length ? [{
+          "@type": "Question",
+          name: `What conditions does a ${specMeta.label} treat online?`,
+          acceptedAnswer: { "@type": "Answer", text: `${specMeta.label}s on Instant Clinic commonly consult for ${specMeta.conditions.join(", ")}.` },
+        }] : []),
       ],
     } : null;
+
+    // Pick a hero image for og:image — first doctor photo if any, else site logo.
+    const ogImage =
+      paginated.find((d) => d.photo_url)?.photo_url ||
+      `${SITE}/logo.png`;
 
     applySeo({
       title,
       description,
       canonical,
-      type: "website",
-      keywords: [
-        "online doctor consultation",
-        "book doctor appointment",
-        label && `${label} doctor`,
-        label && mode === "specialty" && `best ${label}`,
-        label && mode === "city" && `doctors in ${label}`,
-        "video consultation India",
-        "Instant Clinic",
-      ].filter(Boolean) as string[],
-      jsonLd: [itemList, breadcrumb, ...(faqPage ? [faqPage] : [])],
+      image: ogImage,
+      type: specMeta ? "profile" : "website",
+      keywords,
+      siteName: "Instant Clinic",
+      locale: "en_IN",
+      twitterSite: "@instantclinic",
+      jsonLd: [
+        itemList,
+        breadcrumb,
+        ...(medicalWebPage ? [medicalWebPage] : []),
+        ...(serviceSchema ? [serviceSchema] : []),
+        ...(faqPage ? [faqPage] : []),
+      ],
+      extraMeta: {
+        "geo.region": "IN",
+        "geo.placename": mode === "city" && label ? label : "India",
+        "geo.position": "20.5937;78.9629",
+        ICBM: "20.5937, 78.9629",
+        language: "en-IN",
+        "content-language": "en-IN",
+        rating: "General",
+        distribution: "global",
+        coverage: "Worldwide",
+        "revisit-after": "3 days",
+        author: "Instant Clinic",
+        publisher: "Instant Clinic",
+        "DC.language": "en-IN",
+        "DC.publisher": "Instant Clinic",
+        "DC.subject": specMeta ? specMeta.label : "Online doctor consultation",
+        "DC.type": "Service",
+        ...(specMeta
+          ? {
+              "medical.specialty": specMeta.label,
+              "medical.conditions": specMeta.conditions.join(", "),
+              "medical.procedures": specMeta.procedures.join(", "),
+            }
+          : {}),
+      },
+      extraProperty: {
+        "article:section": specMeta ? specMeta.label : "Doctors",
+        "article:tag": (specMeta ? specMeta.synonyms.join(", ") : "doctors, online consultation"),
+        "og:locale:alternate": "hi_IN",
+        ...(specMeta ? { "profile:username": `${specMeta.label}-doctors` } : {}),
+      },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, label, slug, filtered.length, loading, page, totalPages, pageOutOfRange]);
+
 
   const faqs = useMemo(() => {
     const subject =
