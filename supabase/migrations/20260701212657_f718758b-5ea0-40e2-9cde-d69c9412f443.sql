@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.set_meeting_link_on_confirm() FROM PUBLIC, anon, authenticated;
