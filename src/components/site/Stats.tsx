@@ -32,24 +32,16 @@ const Stats = () => {
     return () => { cancelled = true; };
   }, []);
 
-  const stats = [
-    { v: loaded ? formatCount(counts.patients) : "—", l: "Patients treated" },
-    { v: loaded ? formatCount(counts.doctors) : "—", l: "Verified doctors" },
-    { v: loaded ? formatCount(counts.appts) : "—", l: "Consultations booked" },
-    { v: "24/7", l: "Always open" },
-  ];
-
   return (
     <section className="py-16 lg:py-20 bg-primary text-primary-foreground">
       <div className="container">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
-          {stats.map((s) => (
-            <div key={s.l} className="text-center lg:text-left">
-              <div className="font-display text-4xl lg:text-5xl font-semibold tracking-tight">{s.v}</div>
-              <div className="mt-2 text-sm text-primary-foreground/90">{s.l}</div>
-            </div>
-          ))}
+        <div className="mb-12 text-center">
+          <div className="font-display text-5xl lg:text-6xl font-semibold tracking-tight">
+            {loaded ? formatCount(counts.patients) : "—"}
+          </div>
+          <div className="mt-2 text-sm text-primary-foreground/90">Patients treated</div>
         </div>
+
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-6 pt-10 border-t border-primary-foreground/15">
           <div className="text-center sm:text-left">
