@@ -9,7 +9,13 @@ type MetaInput = {
   keywords?: string[];
   robots?: string;
   jsonLd?: Record<string, any> | Record<string, any>[];
+  siteName?: string;
+  locale?: string;
+  twitterSite?: string;
+  extraMeta?: Record<string, string>; // name→content
+  extraProperty?: Record<string, string>; // property→content (og:/article:)
 };
+
 
 const setTag = (selector: string, create: () => HTMLElement, apply: (el: HTMLElement) => void) => {
   let el = document.head.querySelector(selector) as HTMLElement | null;
