@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Routes, Route, Navigate, Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useUnreadMessages } from "@/hooks/useUnreadMessages";
 import { DashboardShell } from "@/components/DashboardShell";
+import { PatientTokenTracker } from "@/components/TokenQueue";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -874,6 +875,7 @@ const AppointmentsTab = () => {
 
   return (
     <div className="space-y-3">
+      <PatientTokenTracker patientId={patientId} />
       {items.length === 0 && <Card className="p-8 text-center text-muted-foreground">No appointments yet. <Link to="/patient/doctors" className="text-primary hover:underline">Find a doctor</Link>.</Card>}
       {items.map((a) => <PatientApptCard key={a.id} a={a} />)}
     </div>

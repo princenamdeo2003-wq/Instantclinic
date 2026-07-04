@@ -55,6 +55,7 @@ export type Database = {
           reason: string | null
           scheduled_at: string
           status: Database["public"]["Enums"]["appointment_status"]
+          token_number: number | null
           updated_at: string
           visit_type: Database["public"]["Enums"]["appointment_visit_type"]
         }
@@ -68,6 +69,7 @@ export type Database = {
           reason?: string | null
           scheduled_at: string
           status?: Database["public"]["Enums"]["appointment_status"]
+          token_number?: number | null
           updated_at?: string
           visit_type?: Database["public"]["Enums"]["appointment_visit_type"]
         }
@@ -81,6 +83,7 @@ export type Database = {
           reason?: string | null
           scheduled_at?: string
           status?: Database["public"]["Enums"]["appointment_status"]
+          token_number?: number | null
           updated_at?: string
           visit_type?: Database["public"]["Enums"]["appointment_visit_type"]
         }
@@ -284,11 +287,13 @@ export type Database = {
           clinic_visit_hours: string | null
           consultation_fee: number | null
           created_at: string
+          current_serving_token: number
           experience_years: number | null
           id: string
           mci_verified: boolean
           photo_url: string | null
           qualifications: string
+          queue_date: string | null
           registration_no: string
           slot_minutes: number
           specialty: string | null
@@ -303,11 +308,13 @@ export type Database = {
           clinic_visit_hours?: string | null
           consultation_fee?: number | null
           created_at?: string
+          current_serving_token?: number
           experience_years?: number | null
           id?: string
           mci_verified?: boolean
           photo_url?: string | null
           qualifications: string
+          queue_date?: string | null
           registration_no: string
           slot_minutes?: number
           specialty?: string | null
@@ -322,11 +329,13 @@ export type Database = {
           clinic_visit_hours?: string | null
           consultation_fee?: number | null
           created_at?: string
+          current_serving_token?: number
           experience_years?: number | null
           id?: string
           mci_verified?: boolean
           photo_url?: string | null
           qualifications?: string
+          queue_date?: string | null
           registration_no?: string
           slot_minutes?: number
           specialty?: string | null
@@ -645,6 +654,13 @@ export type Database = {
         }
         Returns: boolean
       }
+      call_next_token: {
+        Args: { _target_date?: string }
+        Returns: {
+          current_serving: number
+          queue_day: string
+        }[]
+      }
       can_chat_appointment: {
         Args: { _appointment: string; _user: string }
         Returns: boolean
@@ -676,6 +692,7 @@ export type Database = {
           patients_count: number
         }[]
       }
+      reset_token_queue: { Args: never; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "doctor" | "patient"
