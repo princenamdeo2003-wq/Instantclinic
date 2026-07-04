@@ -114,6 +114,9 @@ export function DoctorTokenQueue() {
     const row = Array.isArray(data) ? data[0] : data;
     if (row?.current_serving != null) {
       toast.success(`Now serving token ${row.current_serving}`);
+      // Fire-and-forget email notifications to the newly-called patient
+      // and the patient two tokens ahead.
+      supabase.functions.invoke("notify-token-progress").catch(() => {});
     }
   };
 
