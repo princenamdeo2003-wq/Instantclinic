@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Routes, Route, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { useUnreadMessages } from "@/hooks/useUnreadMessages";
 import { DashboardShell } from "@/components/DashboardShell";
+import { DoctorTokenQueue } from "@/components/TokenQueue";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -857,6 +858,7 @@ const PrescriptionDialog = ({ appointment, doctorId, onDone }: { appointment: an
 const Doctor = () => {
   const nav = [
     { to: "/doctor", label: "Appointments" },
+    { to: "/doctor/queue", label: "Token queue" },
     { to: "/doctor/availability", label: "Availability" },
     { to: "/doctor/profile", label: "Profile" },
   ];
@@ -875,6 +877,7 @@ const Doctor = () => {
     <DashboardShell nav={nav} title="Doctor dashboard">
       <Routes>
         <Route index element={<AppointmentsTab />} />
+        <Route path="queue" element={<DoctorTokenQueue />} />
         <Route path="availability" element={<AvailabilityTab />} />
         <Route path="profile" element={<ProfileTab />} />
         <Route path="*" element={<Navigate to="/doctor" replace />} />
