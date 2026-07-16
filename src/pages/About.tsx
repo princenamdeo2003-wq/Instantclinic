@@ -27,9 +27,9 @@ const whyChoose = [
 const About = () => {
   useEffect(() => {
     applySeo({
-      title: "About Instant Clinic | Trusted Telemedicine in India",
+      title: "About Instant Clinic | Verified Online Doctors in India",
       description:
-        "Instant Clinic is a telemedicine platform founded by Dr. Prince Namdeo (MBBS). Connect with verified doctors for online consultations, prescriptions and follow-ups across India.",
+        "Founded by Dr. Prince Namdeo (MBBS), Instant Clinic connects patients across India with verified doctors for online video consultations, digital prescriptions and follow-ups — 24/7 from ₹199.",
       canonical: `${SITE_URL}/about`,
       keywords: [
         "about Instant Clinic",
