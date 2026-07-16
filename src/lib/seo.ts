@@ -5,6 +5,10 @@ type MetaInput = {
   description?: string;
   canonical?: string;
   image?: string;
+  imageAlt?: string;
+  imageWidth?: number;
+  imageHeight?: number;
+  imageType?: string; // e.g. "image/jpeg"
   type?: string; // og:type
   keywords?: string[];
   robots?: string;
