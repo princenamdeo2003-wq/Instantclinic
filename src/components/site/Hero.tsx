@@ -1,7 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Video, ShieldCheck, Building2 } from "lucide-react";
 import { Link } from "react-router-dom";
-import heroDoctor from "@/assets/hero-doctor.png";
 import QuickConsultDialog from "@/components/site/QuickConsultDialog";
 
 const Hero = () => {
