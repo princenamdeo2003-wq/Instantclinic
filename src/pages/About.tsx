@@ -43,6 +43,13 @@ const About = () => {
       ],
       jsonLd: [
         organizationSchema,
+        medicalWebPageSchema({
+          name: "About Instant Clinic",
+          url: `${SITE_URL}/about`,
+          description:
+            "Instant Clinic is a telemedicine platform founded by Dr. Prince Namdeo (MBBS) connecting patients across India with verified doctors 24/7.",
+          reviewedBy: { name: "Dr. Prince Namdeo", credentials: "MBBS" },
+        }),
         breadcrumbSchema([
           { name: "Home", url: "/" },
           { name: "About", url: "/about" },
