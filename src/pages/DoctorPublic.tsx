@@ -178,7 +178,42 @@ const DoctorPublic = () => {
             image: doc.photo_url || undefined,
             type: "profile",
             keywords,
-            jsonLd: [physician, faqLd, breadcrumbLd],
+          const clinicLd = (doc.address || doc.clinic_map_url)
+            ? medicalClinicSchema({
+                name: `${name} Clinic`,
+                url: canonical,
+                image: doc.photo_url || undefined,
+                telephone: doc.phone || undefined,
+                address: doc.address || undefined,
+                city: city || undefined,
+                hasMap: doc.clinic_map_url || undefined,
+                openingHours: doc.clinic_visit_hours || undefined,
+                priceRange: doc.consultation_fee ? "₹₹" : undefined,
+              })
+            : null;
+          const medWebPage = {
+            "@context": "https://schema.org",
+            "@type": "MedicalWebPage",
+            "@id": canonical,
+            name: title,
+            url: canonical,
+            description: desc,
+            inLanguage: "en-IN",
+            mainEntity: { "@id": `${canonical}#physician` },
+            audience: { "@type": "MedicalAudience", audienceType: "Patient" },
+            about: doc.specialty ? { "@type": "MedicalSpecialty", name: doc.specialty } : undefined,
+          };
+          physician["@id"] = `${canonical}#physician`;
+          jsonLd: [physician, faqLd, breadcrumbLd];
+          applySeo({
+            title,
+            description: desc,
+            canonical,
+            image: doc.photo_url || undefined,
+            type: "profile",
+            keywords,
+            jsonLd: [organizationSchema, medWebPage, physician, ...(clinicLd ? [clinicLd] : []), faqLd, breadcrumbLd],
+          });
           });
         }
       }
