@@ -5,6 +5,10 @@ type MetaInput = {
   description?: string;
   canonical?: string;
   image?: string;
+  imageAlt?: string;
+  imageWidth?: number;
+  imageHeight?: number;
+  imageType?: string; // e.g. "image/jpeg"
   type?: string; // og:type
   keywords?: string[];
   robots?: string;
@@ -39,6 +43,10 @@ export const applySeo = ({
   description,
   canonical,
   image,
+  imageAlt,
+  imageWidth,
+  imageHeight,
+  imageType,
   type = "website",
   keywords,
   robots,
@@ -68,13 +76,17 @@ export const applySeo = ({
     setMeta("twitter:description", description);
     setMeta("DC.description", description);
   }
+  setMeta("twitter:card", "summary_large_image");
   if (image) {
+    const alt = imageAlt || title || siteName;
     setMeta("og:image", image, "property");
-    setMeta("og:image:alt", title || siteName, "property");
+    setMeta("og:image:secure_url", image, "property");
+    setMeta("og:image:alt", alt, "property");
+    if (imageType) setMeta("og:image:type", imageType, "property");
+    if (imageWidth) setMeta("og:image:width", String(imageWidth), "property");
+    if (imageHeight) setMeta("og:image:height", String(imageHeight), "property");
     setMeta("twitter:image", image);
-    setMeta("twitter:card", "summary_large_image");
-  } else {
-    setMeta("twitter:card", "summary_large_image");
+    setMeta("twitter:image:alt", alt);
   }
   setMeta("og:type", type, "property");
   setMeta("og:site_name", siteName, "property");
