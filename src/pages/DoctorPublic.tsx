@@ -171,13 +171,6 @@ const DoctorPublic = () => {
               { "@type": "ListItem", position: doc.specialty ? 4 : 3, name, item: canonical },
             ],
           };
-          applySeo({
-            title,
-            description: desc,
-            canonical,
-            image: doc.photo_url || undefined,
-            type: "profile",
-            keywords,
           const clinicLd = (doc.address || doc.clinic_map_url)
             ? medicalClinicSchema({
                 name: `${name} Clinic`,
@@ -191,6 +184,7 @@ const DoctorPublic = () => {
                 priceRange: doc.consultation_fee ? "₹₹" : undefined,
               })
             : null;
+          physician["@id"] = `${canonical}#physician`;
           const medWebPage = {
             "@context": "https://schema.org",
             "@type": "MedicalWebPage",
@@ -203,8 +197,6 @@ const DoctorPublic = () => {
             audience: { "@type": "MedicalAudience", audienceType: "Patient" },
             about: doc.specialty ? { "@type": "MedicalSpecialty", name: doc.specialty } : undefined,
           };
-          physician["@id"] = `${canonical}#physician`;
-          jsonLd: [physician, faqLd, breadcrumbLd];
           applySeo({
             title,
             description: desc,
@@ -213,7 +205,6 @@ const DoctorPublic = () => {
             type: "profile",
             keywords,
             jsonLd: [organizationSchema, medWebPage, physician, ...(clinicLd ? [clinicLd] : []), faqLd, breadcrumbLd],
-          });
           });
         }
       }
