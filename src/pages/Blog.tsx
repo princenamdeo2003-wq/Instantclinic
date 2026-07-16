@@ -21,9 +21,9 @@ const Blog = () => {
 
   useEffect(() => {
     applySeo({
-      title: "Health Blog | Doctor-Reviewed Articles | Instant Clinic",
+      title: "Health Blog | Doctor-Reviewed Articles in India | Instant Clinic",
       description:
-        "Trusted medical articles on diabetes, PCOS, heart health, mental health and more. Written and reviewed by Indian doctors at Instant Clinic.",
+        "Doctor-reviewed health articles on diabetes, PCOS, heart health, mental wellness, skin & child care — practical advice written by verified Indian doctors at Instant Clinic.",
       canonical: `${SITE_URL}/blog`,
       keywords: [
         "health blog India",
