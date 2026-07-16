@@ -25,14 +25,16 @@ const Hero = () => {
           </div>
 
           <h1 className="font-display text-[2.75rem] sm:text-6xl lg:text-[5.25rem] font-semibold leading-[0.98] tracking-[-0.02em] text-foreground">
-            Healthcare,
+            Online doctor
+            <br />
+            consultation,
             <br />
             <span className="italic font-normal text-primary">on your time.</span>
           </h1>
 
           <p className="mt-7 text-lg lg:text-xl text-muted-foreground max-w-xl leading-[1.55]">
-            Connect with licensed physicians in minutes — for urgent care,
-            prescriptions, follow-ups and mental health support.
+            Consult verified MBBS doctors across India via video, chat or clinic
+            visit — 24/7, with digital prescriptions and follow-ups included.
           </p>
 
           <div className="mt-10 flex flex-wrap gap-3 items-center">
