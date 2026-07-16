@@ -48,7 +48,14 @@ export const organizationSchema = {
   "@type": "MedicalOrganization",
   name: "Instant Clinic",
   url: SITE_URL,
-  logo: `${SITE_URL}/logo.jpeg`,
+  logo: {
+    "@type": "ImageObject",
+    url: `${SITE_URL}/logo.jpeg`,
+    width: 1221,
+    height: 1371,
+    caption: "Instant Clinic logo",
+  },
+  image: `${SITE_URL}/logo.jpeg`,
   areaServed: "India",
   description:
     "Online doctor consultation platform in India — connect with verified doctors via video, chat or in-clinic visit, 24/7.",
