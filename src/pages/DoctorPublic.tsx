@@ -8,7 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Loader2, Stethoscope, MapPin, IndianRupee, ArrowRight, QrCode, Copy, MessageCircle, Clock, Building2, Video, HelpCircle } from "lucide-react";
 import { toast } from "sonner";
 import { applySeo } from "@/lib/seo";
-import { SITE_URL } from "@/lib/seoHelpers";
+import { SITE_URL, medicalClinicSchema, organizationSchema } from "@/lib/seoHelpers";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 const buildFaqs = (doc: any) => {
