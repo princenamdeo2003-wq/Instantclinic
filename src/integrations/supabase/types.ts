@@ -664,6 +664,57 @@ export type Database = {
         }
         Relationships: []
       }
+      seo_checks: {
+        Row: {
+          checked_at: string
+          gsc_coverage: string | null
+          gsc_rich_results: Json | null
+          gsc_verdict: string | null
+          http_status: number | null
+          id: string
+          jsonld_count: number | null
+          jsonld_errors: string | null
+          jsonld_types: string[] | null
+          jsonld_valid: boolean | null
+          last_crawl: string | null
+          notes: string | null
+          run_id: string
+          url: string
+        }
+        Insert: {
+          checked_at?: string
+          gsc_coverage?: string | null
+          gsc_rich_results?: Json | null
+          gsc_verdict?: string | null
+          http_status?: number | null
+          id?: string
+          jsonld_count?: number | null
+          jsonld_errors?: string | null
+          jsonld_types?: string[] | null
+          jsonld_valid?: boolean | null
+          last_crawl?: string | null
+          notes?: string | null
+          run_id: string
+          url: string
+        }
+        Update: {
+          checked_at?: string
+          gsc_coverage?: string | null
+          gsc_rich_results?: Json | null
+          gsc_verdict?: string | null
+          http_status?: number | null
+          id?: string
+          jsonld_count?: number | null
+          jsonld_errors?: string | null
+          jsonld_types?: string[] | null
+          jsonld_valid?: boolean | null
+          last_crawl?: string | null
+          notes?: string | null
+          run_id?: string
+          url?: string
+        }
+        Relationships: []
+      }
       site_settings: {
         Row: {
           id: boolean
