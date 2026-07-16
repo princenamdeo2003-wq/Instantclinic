@@ -78,9 +78,9 @@ const sections = [
 const Privacy = () => {
   useEffect(() => {
     applySeo({
-      title: "Privacy Policy | InstantClinic",
+      title: "Privacy Policy | How We Protect Your Health Data | Instant Clinic",
       description:
-        "Read the InstantClinic Privacy Policy to learn how we collect, use, secure, and protect your personal and health information on our telemedicine platform.",
+        "How Instant Clinic collects, uses, encrypts and protects your personal and medical data across video consultations, prescriptions and account records — India-compliant telemedicine privacy.",
       canonical: `${SITE_URL}/privacy`,
       image: `${SITE_URL}/og-image.jpg`,
       keywords: [
