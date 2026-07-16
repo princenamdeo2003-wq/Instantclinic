@@ -2,7 +2,7 @@ import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
 import { useEffect } from "react";
 import { applySeo } from "@/lib/seo";
-import { SITE_URL, breadcrumbSchema, organizationSchema } from "@/lib/seoHelpers";
+import { SITE_URL, breadcrumbSchema, organizationSchema, medicalWebPageSchema } from "@/lib/seoHelpers";
 import { Heart, Shield, Clock, Users, Stethoscope, Award, CheckCircle2, Sparkles } from "lucide-react";
 
 const offerings = [
@@ -43,6 +43,13 @@ const About = () => {
       ],
       jsonLd: [
         organizationSchema,
+        medicalWebPageSchema({
+          name: "About Instant Clinic",
+          url: `${SITE_URL}/about`,
+          description:
+            "Instant Clinic is a telemedicine platform founded by Dr. Prince Namdeo (MBBS) connecting patients across India with verified doctors 24/7.",
+          reviewedBy: { name: "Dr. Prince Namdeo", credentials: "MBBS" },
+        }),
         breadcrumbSchema([
           { name: "Home", url: "/" },
           { name: "About", url: "/about" },

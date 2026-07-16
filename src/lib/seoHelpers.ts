@@ -45,8 +45,10 @@ export const createDoctorSeo = ({
 
 export const organizationSchema = {
   "@context": "https://schema.org",
-  "@type": "MedicalOrganization",
+  "@type": ["MedicalOrganization", "MedicalBusiness", "Organization"],
+  "@id": `${SITE_URL}/#organization`,
   name: "Instant Clinic",
+  alternateName: ["InstantClinic", "Instant Clinic India"],
   url: SITE_URL,
   logo: {
     "@type": "ImageObject",
@@ -56,10 +58,131 @@ export const organizationSchema = {
     caption: "Instant Clinic logo",
   },
   image: `${SITE_URL}/logo.jpeg`,
-  areaServed: "India",
+  areaServed: { "@type": "Country", name: "India" },
+  priceRange: "₹₹",
   description:
     "Online doctor consultation platform in India — connect with verified doctors via video, chat or in-clinic visit, 24/7.",
+  medicalSpecialty: [
+    "GeneralPractice",
+    "Pediatric",
+    "Dermatologic",
+    "Cardiovascular",
+    "Gynecologic",
+    "Psychiatric",
+  ],
+  contactPoint: {
+    "@type": "ContactPoint",
+    contactType: "customer support",
+    availableLanguage: ["English", "Hindi"],
+    areaServed: "IN",
+  },
+  sameAs: [
+    "https://www.instantclinic.online",
+    "https://instantclinic.online",
+  ],
+  availableService: [
+    {
+      "@type": "MedicalProcedure",
+      name: "Online Video Doctor Consultation",
+      procedureType: "https://schema.org/TherapeuticProcedure",
+    },
+    {
+      "@type": "MedicalProcedure",
+      name: "Digital Prescription",
+      procedureType: "https://schema.org/TherapeuticProcedure",
+    },
+    {
+      "@type": "MedicalProcedure",
+      name: "Chat with Doctor",
+      procedureType: "https://schema.org/TherapeuticProcedure",
+    },
+  ],
 };
+
+export const medicalWebPageSchema = ({
+  name,
+  url,
+  description,
+  about,
+  lastReviewed,
+  reviewedBy,
+}: {
+  name: string;
+  url: string;
+  description?: string;
+  about?: string;
+  lastReviewed?: string;
+  reviewedBy?: { name: string; credentials?: string };
+}) => ({
+  "@context": "https://schema.org",
+  "@type": "MedicalWebPage",
+  "@id": url,
+  name,
+  url,
+  ...(description ? { description } : {}),
+  inLanguage: "en-IN",
+  isPartOf: websiteSchema,
+  mainEntityOfPage: { "@type": "WebPage", "@id": url },
+  ...(about ? { about: { "@type": "MedicalCondition", name: about } } : {}),
+  ...(lastReviewed ? { lastReviewed } : {}),
+  ...(reviewedBy
+    ? {
+        reviewedBy: {
+          "@type": "Physician",
+          name: reviewedBy.name,
+          ...(reviewedBy.credentials ? { hasCredential: reviewedBy.credentials } : {}),
+        },
+      }
+    : {}),
+  audience: { "@type": "MedicalAudience", audienceType: "Patient" },
+});
+
+export const medicalClinicSchema = ({
+  name,
+  url,
+  image,
+  telephone,
+  address,
+  city,
+  geo,
+  hasMap,
+  openingHours,
+  priceRange,
+}: {
+  name: string;
+  url: string;
+  image?: string;
+  telephone?: string;
+  address?: string;
+  city?: string;
+  geo?: { lat: number; lng: number };
+  hasMap?: string;
+  openingHours?: string;
+  priceRange?: string;
+}) => ({
+  "@context": "https://schema.org",
+  "@type": ["MedicalClinic", "LocalBusiness"],
+  "@id": `${url}#clinic`,
+  name,
+  url,
+  ...(image ? { image } : {}),
+  ...(telephone ? { telephone } : {}),
+  ...(priceRange ? { priceRange } : {}),
+  ...(hasMap ? { hasMap } : {}),
+  ...(openingHours ? { openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", description: openingHours }] } : {}),
+  ...(address || city
+    ? {
+        address: {
+          "@type": "PostalAddress",
+          ...(address ? { streetAddress: address } : {}),
+          ...(city ? { addressLocality: city } : {}),
+          addressCountry: "IN",
+        },
+      }
+    : {}),
+  ...(geo ? { geo: { "@type": "GeoCoordinates", latitude: geo.lat, longitude: geo.lng } } : {}),
+  parentOrganization: { "@id": `${SITE_URL}/#organization` },
+});
 
 export const websiteSchema = {
   "@context": "https://schema.org",

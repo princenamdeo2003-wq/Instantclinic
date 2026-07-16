@@ -8,7 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Loader2, Stethoscope, MapPin, IndianRupee, ArrowRight, QrCode, Copy, MessageCircle, Clock, Building2, Video, HelpCircle } from "lucide-react";
 import { toast } from "sonner";
 import { applySeo } from "@/lib/seo";
-import { SITE_URL } from "@/lib/seoHelpers";
+import { SITE_URL, medicalClinicSchema, organizationSchema } from "@/lib/seoHelpers";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 const buildFaqs = (doc: any) => {
@@ -171,6 +171,32 @@ const DoctorPublic = () => {
               { "@type": "ListItem", position: doc.specialty ? 4 : 3, name, item: canonical },
             ],
           };
+          const clinicLd = (doc.address || doc.clinic_map_url)
+            ? medicalClinicSchema({
+                name: `${name} Clinic`,
+                url: canonical,
+                image: doc.photo_url || undefined,
+                telephone: doc.phone || undefined,
+                address: doc.address || undefined,
+                city: city || undefined,
+                hasMap: doc.clinic_map_url || undefined,
+                openingHours: doc.clinic_visit_hours || undefined,
+                priceRange: doc.consultation_fee ? "₹₹" : undefined,
+              })
+            : null;
+          physician["@id"] = `${canonical}#physician`;
+          const medWebPage = {
+            "@context": "https://schema.org",
+            "@type": "MedicalWebPage",
+            "@id": canonical,
+            name: title,
+            url: canonical,
+            description: desc,
+            inLanguage: "en-IN",
+            mainEntity: { "@id": `${canonical}#physician` },
+            audience: { "@type": "MedicalAudience", audienceType: "Patient" },
+            about: doc.specialty ? { "@type": "MedicalSpecialty", name: doc.specialty } : undefined,
+          };
           applySeo({
             title,
             description: desc,
@@ -178,7 +204,7 @@ const DoctorPublic = () => {
             image: doc.photo_url || undefined,
             type: "profile",
             keywords,
-            jsonLd: [physician, faqLd, breadcrumbLd],
+            jsonLd: [organizationSchema, medWebPage, physician, ...(clinicLd ? [clinicLd] : []), faqLd, breadcrumbLd],
           });
         }
       }
