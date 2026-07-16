@@ -134,7 +134,7 @@ Deno.serve(async (req) => {
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const auditSecret = Deno.env.get("SEO_AUDIT_SECRET");
+    const auditSecret = Deno.env.get("SEO_AUDIT_SECRET") ?? Deno.env.get("SEO_CRON_TOKEN");
     const admin = createClient(supabaseUrl, serviceRoleKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
