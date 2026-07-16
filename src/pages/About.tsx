@@ -2,7 +2,7 @@ import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
 import { useEffect } from "react";
 import { applySeo } from "@/lib/seo";
-import { SITE_URL, breadcrumbSchema, organizationSchema } from "@/lib/seoHelpers";
+import { SITE_URL, breadcrumbSchema, organizationSchema, medicalWebPageSchema } from "@/lib/seoHelpers";
 import { Heart, Shield, Clock, Users, Stethoscope, Award, CheckCircle2, Sparkles } from "lucide-react";
 
 const offerings = [
