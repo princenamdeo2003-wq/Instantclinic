@@ -1,7 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Video, ShieldCheck, Building2 } from "lucide-react";
 import { Link } from "react-router-dom";
-import heroDoctor from "@/assets/hero-doctor.png";
 import QuickConsultDialog from "@/components/site/QuickConsultDialog";
 
 const Hero = () => {
@@ -72,21 +71,20 @@ const Hero = () => {
           </div>
         </div>
 
-        {/* Right: portrait-style image, single floating card */}
+        {/* Right: branded hero card */}
         <div className="lg:col-span-5 relative animate-fade-up" style={{ animationDelay: "0.15s" }}>
           <div className="relative rounded-[2rem] overflow-hidden shadow-elevated bg-secondary">
             <img
-              src={heroDoctor}
-              alt="Telemedicine doctor on a video consultation with Instant Clinic"
-              width={1024}
-              height={1280}
-              className="w-full h-full object-cover aspect-[4/3]"
+              src="/og-image.jpg"
+              alt="Instant Clinic — online doctor consultation 24/7 in India with verified MBBS doctors"
+              width={1200}
+              height={630}
+              className="w-full h-auto object-cover"
               loading="eager"
               decoding="async"
               // @ts-ignore - valid HTML attribute
               fetchpriority="high"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-foreground/30 via-transparent to-transparent" />
           </div>
 
           <div className="absolute -left-3 lg:-left-8 bottom-8 bg-card/95 backdrop-blur rounded-2xl shadow-elevated px-4 py-3 flex items-center gap-3 animate-float w-[230px] border border-border/60">
