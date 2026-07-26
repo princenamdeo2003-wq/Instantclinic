@@ -183,7 +183,7 @@ const Index = () => {
       <FeaturedHospitals />
       <HowItWorks />
       <Services />
-      <Testimonials />
+      
       <Pricing />
       <HealthAwareness />
       <Stats />

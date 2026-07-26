@@ -69,17 +69,14 @@ const Hero = () => {
           <div className="mt-12 pt-8 border-t border-border/60 flex flex-wrap items-center gap-x-10 gap-y-4 text-sm text-muted-foreground">
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-primary" />
-              <span>HIPAA compliant</span>
+              <span>Secure & private consultations</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="font-display text-foreground text-base font-semibold tracking-tight">4.9</span>
-              <span>· 12k+ patient reviews</span>
-            </div>
-            <div className="hidden sm:flex items-center gap-2">
               <span className="font-display text-foreground text-base font-semibold tracking-tight">24/7</span>
               <span>· Always available</span>
             </div>
           </div>
+
         </div>
 
         {/* Right: branded hero card */}
