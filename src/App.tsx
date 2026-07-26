@@ -22,6 +22,7 @@ import About from "./pages/About.tsx";
 import Terms from "./pages/Terms.tsx";
 import Privacy from "./pages/Privacy.tsx";
 import Unsubscribe from "./pages/Unsubscribe.tsx";
+import Connect from "./pages/Connect.tsx";
 import Hospital from "./pages/Hospital.tsx";
 import HospitalPublic from "./pages/HospitalPublic.tsx";
 import BookOffline from "./pages/BookOffline.tsx";
