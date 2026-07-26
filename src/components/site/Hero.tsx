@@ -34,6 +34,8 @@ const Hero = () => {
           <p className="mt-7 text-lg lg:text-xl text-muted-foreground max-w-xl leading-[1.55]">
             Consult verified MBBS doctors across India via video, chat or clinic
             visit — 24/7, with digital prescriptions and follow-ups included.
+            You can also book an offline appointment at the clinic with live
+            token tracking.
           </p>
 
           <div className="mt-10 flex flex-wrap gap-3 items-center">
@@ -45,10 +47,11 @@ const Hero = () => {
               }
             />
             <Link to="/#doctors">
-              <Button variant="soft" size="xl" aria-label="Book a physical clinic visit">
-                <Building2 className="w-5 h-5" /> Visit clinic
+              <Button variant="soft" size="xl" aria-label="Book an offline clinic appointment">
+                <Building2 className="w-5 h-5" /> Book offline appointment
               </Button>
             </Link>
+
             <Link to="/auth?role=doctor&redirect=/onboarding">
               <Button variant="outline" size="xl" aria-label="Register as a doctor">
                 <Stethoscope className="w-5 h-5" /> Register as doctor
