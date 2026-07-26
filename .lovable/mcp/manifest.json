@@ -49,7 +49,7 @@
       {
         "name": "get_doctor",
         "title": "Get doctor profile",
-        "description": "Fetch a full approved doctor profile by ID from Instant Clinic.",
+        "description": "Fetch a public approved doctor profile by ID from Instant Clinic.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,

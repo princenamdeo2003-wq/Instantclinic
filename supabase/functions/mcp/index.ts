@@ -48,6 +48,7 @@ var search_doctors_default = defineTool({
 import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.20.1";
 import { createClient as createClient2 } from "npm:@supabase/supabase-js@^2.104.0";
 import { z as z2 } from "npm:zod@^3.25.76";
+var PUBLIC_DOCTOR_COLUMNS = "id, specialty, qualifications, address, bio, consultation_fee, experience_years, mci_verified, photo_url, slot_minutes, clinic_map_url, clinic_visit_hours";
 function sb2() {
   return createClient2(
     process.env.SUPABASE_URL,
@@ -58,13 +59,13 @@ function sb2() {
 var get_doctor_default = defineTool2({
   name: "get_doctor",
   title: "Get doctor profile",
-  description: "Fetch a full approved doctor profile by ID from Instant Clinic.",
+  description: "Fetch a public approved doctor profile by ID from Instant Clinic.",
   inputSchema: {
     id: z2.string().uuid().describe("Doctor profile UUID (the `id` in search_doctors results).")
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async ({ id }) => {
-    const { data, error } = await sb2().from("doctors").select("*").eq("id", id).eq("status", "approved").maybeSingle();
+    const { data, error } = await sb2().from("doctors").select(PUBLIC_DOCTOR_COLUMNS).eq("id", id).eq("status", "approved").maybeSingle();
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
     if (!data) return { content: [{ type: "text", text: "Doctor not found." }], isError: true };
     const doctor = { ...data, profile_url: `https://www.instantclinic.online/d/${data.id}` };
