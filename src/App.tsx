@@ -43,6 +43,8 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
+
             <Route path="/onboarding" element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
             <Route path="/doctor/*" element={<ProtectedRoute requireRole="doctor"><Doctor /></ProtectedRoute>} />
             <Route path="/patient/*" element={<ProtectedRoute requireRole="patient"><Patient /></ProtectedRoute>} />
