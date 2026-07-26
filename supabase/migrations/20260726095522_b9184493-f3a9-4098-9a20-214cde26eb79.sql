@@ -1,0 +1,1 @@
+ALTER TABLE public.doctors ADD COLUMN IF NOT EXISTS whatsapp_phone text;
