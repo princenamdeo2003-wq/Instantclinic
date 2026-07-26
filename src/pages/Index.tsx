@@ -8,6 +8,7 @@ import HealthAwareness from "@/components/site/HealthAwareness";
 import FeaturedDoctors from "@/components/site/FeaturedDoctors";
 import FeaturedHospitals from "@/components/site/FeaturedHospitals";
 import InstagramFeed from "@/components/site/InstagramFeed";
+import Founder from "@/components/site/Founder";
 import CTA from "@/components/site/CTA";
 import Footer from "@/components/site/Footer";
 import { useEffect } from "react";
@@ -188,24 +189,8 @@ const Index = () => {
       <Stats />
       <InstagramFeed />
 
-      <section aria-labelledby="about-teaser-heading" className="py-16 lg:py-24 bg-background">
-        <div className="container max-w-4xl text-center">
-          <span className="text-sm font-semibold text-primary uppercase tracking-widest">Who we are</span>
-          <h2 id="about-teaser-heading" className="font-display text-3xl lg:text-4xl font-semibold tracking-tight mt-3 mb-5">
-            Healthcare, Anytime. Anywhere.
-          </h2>
-          <p className="text-muted-foreground leading-relaxed mb-7 max-w-2xl mx-auto">
-            Instant Clinic was founded by Dr. Prince Namdeo (MBBS) to make quality healthcare accessible, affordable,
-            and convenient. We connect patients with verified doctors through secure online consultations across India.
-          </p>
-          <a
-            href="/about"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-smooth"
-          >
-            Learn more about us
-          </a>
-        </div>
-      </section>
+      <Founder />
+
 
       <section id="faq" aria-labelledby="home-faq-heading" className="py-16 lg:py-24 bg-muted/30">
         <div className="container max-w-3xl">
