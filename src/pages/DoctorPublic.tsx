@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { applySeo } from "@/lib/seo";
 import { SITE_URL, medicalClinicSchema, organizationSchema } from "@/lib/seoHelpers";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import DoctorReviews from "@/components/DoctorReviews";
 
 const buildFaqs = (doc: any) => {
   const name = `Dr. ${doc.full_name ?? doc.profile?.full_name ?? ""}`.trim();
@@ -437,6 +438,8 @@ const DoctorPublic = () => {
               );
             })()}
           </div>
+
+          <DoctorReviews doctorId={doctor.id} doctorName={doctor.profile?.full_name ?? undefined} />
 
           <section className="mt-10" aria-labelledby="faq-heading">
             <div className="flex items-center gap-2 mb-3">
