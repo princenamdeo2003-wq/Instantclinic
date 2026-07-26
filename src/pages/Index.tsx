@@ -76,9 +76,11 @@ const Index = () => {
           sameAs: ["https://www.instantclinic.online"],
           description:
             "Instant Clinic connects patients with verified doctors for online video consultations, chat and in-clinic visits across India.",
+          email: "drprince@instantclinic.online",
           contactPoint: {
             "@type": "ContactPoint",
             contactType: "customer support",
+            email: "drprince@instantclinic.online",
             availableLanguage: ["English", "Hindi"],
             areaServed: "IN",
           },
