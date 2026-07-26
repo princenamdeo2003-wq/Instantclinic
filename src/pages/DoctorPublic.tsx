@@ -436,7 +436,6 @@ const DoctorPublic = () => {
                 </a>
               );
             })()}
-            )}
           </div>
 
           <section className="mt-10" aria-labelledby="faq-heading">
