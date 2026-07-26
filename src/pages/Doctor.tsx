@@ -38,6 +38,7 @@ type DoctorRow = {
   clinic_visit_hours: string | null;
   experience_years: number | null;
   mci_verified: boolean;
+  whatsapp_phone: string | null;
   instagram_url: string | null;
   facebook_url: string | null;
   youtube_url: string | null;
@@ -115,6 +116,7 @@ const ProfileTab = () => {
       clinic_map_url: String(fd.get("clinic_map_url") || "").trim() || null,
       clinic_visit_hours: String(fd.get("clinic_visit_hours") || "").trim() || null,
       experience_years: fd.get("experience_years") ? Number(fd.get("experience_years")) : null,
+      whatsapp_phone: String(fd.get("whatsapp_phone") || "").trim() || null,
       instagram_url: String(fd.get("instagram_url") || "").trim() || null,
       facebook_url: String(fd.get("facebook_url") || "").trim() || null,
       youtube_url: String(fd.get("youtube_url") || "").trim() || null,
@@ -231,6 +233,11 @@ const ProfileTab = () => {
                 <Label htmlFor="clinic_visit_hours">Physical visit hours</Label>
                 <Input id="clinic_visit_hours" name="clinic_visit_hours" defaultValue={doctor?.clinic_visit_hours ?? ""} placeholder="Mon–Sat, 5pm–8pm" maxLength={200} />
               </div>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="whatsapp_phone">WhatsApp number (with country code)</Label>
+              <Input id="whatsapp_phone" name="whatsapp_phone" type="tel" defaultValue={doctor?.whatsapp_phone ?? ""} placeholder="919876543210" maxLength={20} />
+              <p className="text-xs text-muted-foreground">Patients are connected to this number for WhatsApp video calls and chat. Leave blank to use your profile phone.</p>
             </div>
             <div className="grid sm:grid-cols-3 gap-4">
               <div className="space-y-2">

@@ -4,6 +4,7 @@ import { useUnreadMessages } from "@/hooks/useUnreadMessages";
 import { DashboardShell } from "@/components/DashboardShell";
 import { PatientTokenTracker } from "@/components/TokenQueue";
 import { useAuth } from "@/hooks/useAuth";
+import { waDigits, waLink } from "@/lib/whatsapp";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -818,7 +819,7 @@ const AppointmentsTab = () => {
     if (doctorIds.length) {
       const { data: docs } = await supabase
         .from("doctors")
-        .select("id, specialty, user_id")
+        .select("id, specialty, user_id, whatsapp_phone")
         .in("id", doctorIds);
       (docs ?? []).forEach((d: any) => doctorMap.set(d.id, { specialty: d.specialty, user_id: d.user_id }));
       const userIds = Array.from(new Set((docs ?? []).map((d: any) => d.user_id).filter(Boolean)));
@@ -938,13 +939,11 @@ const PatientApptCard = ({ a }: { a: any }) => {
             </Button>
           )}
           {a.status === "confirmed" && (() => {
-            const digits = String(a.doctor?.profile?.phone ?? "").replace(/[^0-9]/g, "");
+            const digits = waDigits(a.doctor?.whatsapp_phone, a.doctor?.profile?.phone);
             if (!digits) return null;
-            const text = encodeURIComponent(
-              `Hi Dr. ${a.doctor?.profile?.full_name ?? ""}, I'm ready for my Instant Clinic video consultation.`,
-            );
+            const href = waLink(digits, `Hi Dr. ${a.doctor?.profile?.full_name ?? ""}, I'm ready for my Instant Clinic video consultation.`);
             return (
-              <a href={`https://wa.me/${digits}?text=${text}`} target="_blank" rel="noopener noreferrer">
+              <a href={href} target="_blank" rel="noopener noreferrer">
                 <Button size="sm" className="bg-[hsl(142_70%_45%)] text-white hover:bg-[hsl(142_70%_40%)]">
                   <Video className="w-4 h-4" /> Video call on WhatsApp
                 </Button>
@@ -986,7 +985,7 @@ const PrescriptionsTab = () => {
       const doctorMap = new Map<string, any>();
       const profileMap = new Map<string, any>();
       if (doctorIds.length) {
-        const { data: docs } = await supabase.from("doctors").select("id, specialty, user_id").in("id", doctorIds);
+        const { data: docs } = await supabase.from("doctors").select("id, specialty, user_id, whatsapp_phone").in("id", doctorIds);
         (docs ?? []).forEach((d: any) => doctorMap.set(d.id, d));
         const userIds = Array.from(new Set((docs ?? []).map((d: any) => d.user_id).filter(Boolean)));
         if (userIds.length) {
