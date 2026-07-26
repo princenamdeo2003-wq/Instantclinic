@@ -12,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { MapPin, Stethoscope, ArrowRight, Search, X } from "lucide-react";
+import { MapPin, Stethoscope, ArrowRight, Search, X, BadgeCheck } from "lucide-react";
 
 type DoctorRow = {
   id: string;
@@ -241,19 +241,31 @@ const FeaturedDoctors = () => {
                         </AvatarFallback>
                       </Avatar>
                       <div className="min-w-0 flex-1">
-                        <div className="font-semibold truncate">Dr. {d.full_name ?? "Verified doctor"}</div>
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <span className="font-semibold truncate">Dr. {d.full_name ?? "Verified doctor"}</span>
+                          {d.mci_verified && (
+                            <BadgeCheck className="w-4 h-4 shrink-0 text-primary" aria-label="MCI verified doctor" />
+                          )}
+                        </div>
                         {d.specialty && (
                           <div className="text-sm text-primary font-medium truncate">{d.specialty}</div>
                         )}
                         <div className="text-xs text-muted-foreground truncate">{d.qualifications}</div>
-                        {(d.experience_years || d.mci_verified) && (
-                          <div className="flex items-center gap-2 mt-1">
-                            {d.experience_years ? (
-                              <span className="text-xs text-muted-foreground">{d.experience_years}+ yrs exp</span>
-                            ) : null}
-                            {d.mci_verified && (
-                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium">MCI</span>
-                            )}
+                        <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                          {d.mci_verified && (
+                            <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium">
+                              <BadgeCheck className="w-3 h-3" /> MCI verified
+                            </span>
+                          )}
+                          {d.experience_years ? (
+                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-secondary text-secondary-foreground font-medium">
+                              {d.experience_years}+ yrs experience
+                            </span>
+                          ) : null}
+                        </div>
+                        {d.registration_no && (
+                          <div className="text-[11px] text-muted-foreground mt-1 truncate">
+                            Reg. No: {d.registration_no}
                           </div>
                         )}
                       </div>
