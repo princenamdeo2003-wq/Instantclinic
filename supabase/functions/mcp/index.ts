@@ -3,7 +3,7 @@
 // supabase function: mcp
 // Bundled from src/lib/mcp/index.ts by @lovable.dev/mcp-js.
 // src/lib/mcp/index.ts
-import { defineMcp } from "npm:@lovable.dev/mcp-js@0.20.1";
+import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@0.20.1";
 
 // src/lib/mcp/tools/search-doctors.ts
 import { defineTool } from "npm:@lovable.dev/mcp-js@0.20.1";
@@ -179,11 +179,16 @@ var get_blog_post_default = defineTool5({
 });
 
 // src/lib/mcp/index.ts
+var projectRef = "vrvcngcuxocxtsrckmth";
 var mcp_default = defineMcp({
   name: "instant-clinic-mcp",
   title: "Instant Clinic",
   version: "0.1.0",
-  instructions: "Tools for Instant Clinic, an online doctor consultation platform. Use `search_doctors` to find verified doctors by specialty or city, `get_doctor` for a full profile, `list_specialties` to discover what's offered, and `list_blog_posts` / `get_blog_post` for health articles. All data is public (approved doctors and published posts).",
+  instructions: "Tools for Instant Clinic, an online doctor consultation platform. Use `search_doctors` to find verified doctors by specialty or city, `get_doctor` for a public profile, `list_specialties` to discover what's offered, and `list_blog_posts` / `get_blog_post` for health articles. Callers must sign in to Instant Clinic.",
+  auth: auth.oauth.issuer({
+    issuer: `https://${projectRef}.supabase.co/auth/v1`,
+    acceptedAudiences: "authenticated"
+  }),
   tools: [search_doctors_default, get_doctor_default, list_specialties_default, list_blog_posts_default, get_blog_post_default]
 });
 
