@@ -941,12 +941,27 @@ const PatientApptCard = ({ a }: { a: any }) => {
           {a.meeting_link && a.status === "confirmed" && (() => {
             const room = roomNameFromLink(a.meeting_link);
             const href = room ? `/call/${encodeURIComponent(room)}` : a.meeting_link;
+            const digits = String(a.doctor?.profile?.phone ?? "").replace(/[^0-9]/g, "");
+            const fullUrl = room ? `${window.location.origin}${href}` : a.meeting_link;
+            const text = encodeURIComponent(
+              `Hi Dr. ${a.doctor?.profile?.full_name ?? ""}, I'm ready for my video consultation on Instant Clinic.\nCall link: ${fullUrl}`,
+            );
             return (
-              <Link to={href}>
-                <Button size="sm" variant="hero"><Video className="w-4 h-4" /> Join call</Button>
-              </Link>
+              <>
+                <Link to={href}>
+                  <Button size="sm" variant="hero"><Video className="w-4 h-4" /> Join call</Button>
+                </Link>
+                {digits && (
+                  <a href={`https://wa.me/${digits}?text=${text}`} target="_blank" rel="noopener noreferrer">
+                    <Button size="sm" className="bg-[hsl(142_70%_45%)] text-white hover:bg-[hsl(142_70%_40%)]">
+                      <MessageCircle className="w-4 h-4" /> WhatsApp doctor
+                    </Button>
+                  </a>
+                )}
+              </>
             );
           })()}
+
         </div>
       </div>
       {canChat && (
