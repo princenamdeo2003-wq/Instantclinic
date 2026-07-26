@@ -249,6 +249,51 @@ export type Database = {
           },
         ]
       }
+      doctor_reviews: {
+        Row: {
+          comment: string | null
+          created_at: string
+          doctor_id: string
+          id: string
+          patient_user_id: string
+          rating: number
+          updated_at: string
+        }
+        Insert: {
+          comment?: string | null
+          created_at?: string
+          doctor_id: string
+          id?: string
+          patient_user_id: string
+          rating: number
+          updated_at?: string
+        }
+        Update: {
+          comment?: string | null
+          created_at?: string
+          doctor_id?: string
+          id?: string
+          patient_user_id?: string
+          rating?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "doctor_reviews_doctor_id_fkey"
+            columns: ["doctor_id"]
+            isOneToOne: false
+            referencedRelation: "doctors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "doctor_reviews_doctor_id_fkey"
+            columns: ["doctor_id"]
+            isOneToOne: false
+            referencedRelation: "public_doctor_directory"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       doctor_weekly_hours: {
         Row: {
           created_at: string
@@ -984,6 +1029,14 @@ export type Database = {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
       }
+      doctor_review_stats: {
+        Args: { _doctor_ids: string[] }
+        Returns: {
+          avg_rating: number
+          doctor_id: string
+          review_count: number
+        }[]
+      }
       doctor_treats_patient: {
         Args: { _doctor_user: string; _patient_id: string }
         Returns: boolean
@@ -1015,6 +1068,10 @@ export type Database = {
       }
       owns_hospital: {
         Args: { _hospital: string; _user: string }
+        Returns: boolean
+      }
+      patient_had_appointment_with_doctor: {
+        Args: { _doctor: string; _user: string }
         Returns: boolean
       }
       patient_sees_doctor: {
