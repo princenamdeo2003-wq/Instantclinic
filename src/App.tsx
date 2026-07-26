@@ -26,6 +26,7 @@ import Privacy from "./pages/Privacy.tsx";
 import Unsubscribe from "./pages/Unsubscribe.tsx";
 import Hospital from "./pages/Hospital.tsx";
 import HospitalPublic from "./pages/HospitalPublic.tsx";
+import BookOffline from "./pages/BookOffline.tsx";
 
 const queryClient = new QueryClient();
 
@@ -48,6 +49,7 @@ const App = () => (
             <Route path="/h/:id" element={<HospitalPublic />} />
             <Route path="/d/:id" element={<DoctorPublic />} />
 
+            <Route path="/book-offline" element={<BookOffline />} />
             <Route path="/doctors" element={<BrowseDoctors mode="all" />} />
             <Route path="/doctors/page/:page" element={<BrowseDoctors mode="all" />} />
             <Route path="/doctors/specialty/:specialty" element={<BrowseDoctors mode="specialty" />} />

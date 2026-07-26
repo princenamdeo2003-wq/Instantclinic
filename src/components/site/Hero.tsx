@@ -46,7 +46,7 @@ const Hero = () => {
                 </Button>
               }
             />
-            <Link to="/#doctors">
+            <Link to="/book-offline">
               <Button variant="soft" size="xl" aria-label="Book an offline clinic appointment">
                 <Building2 className="w-5 h-5" /> Book offline appointment
               </Button>
