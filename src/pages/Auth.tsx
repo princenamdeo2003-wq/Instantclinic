@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate, Link, useSearchParams } from "react-router-dom";
+
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
@@ -24,8 +25,16 @@ const otpSchema = z.string().trim().regex(/^[0-9]{6}$/, "Enter the 6-digit code"
 
 const Auth = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { user, roles, loading } = useAuth();
   const [busy, setBusy] = useState(false);
+
+  // Same-origin relative return path (used by the OAuth consent flow).
+  const nextPath = useMemo(() => {
+    const raw = searchParams.get("next") ?? "";
+    return /^\/(?!\/)/.test(raw) ? raw : "";
+  }, [searchParams]);
+  const returnUrl = nextPath ? `${window.location.origin}${nextPath}` : window.location.origin;
 
   // OTP state
   const [otpStep, setOtpStep] = useState<"request" | "verify">("request");
@@ -48,11 +57,13 @@ const Auth = () => {
 
   useEffect(() => {
     if (loading || !user) return;
-    if (roles.includes("admin")) navigate("/admin", { replace: true });
+    if (nextPath) navigate(nextPath, { replace: true });
+    else if (roles.includes("admin")) navigate("/admin", { replace: true });
     else if (roles.includes("doctor")) navigate("/doctor", { replace: true });
     else if (roles.includes("patient")) navigate("/patient", { replace: true });
     else navigate("/onboarding", { replace: true });
-  }, [user, roles, loading, navigate]);
+  }, [user, roles, loading, navigate, nextPath]);
+
 
   const handleSignIn = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -95,7 +106,7 @@ const Auth = () => {
       password: pv.data,
       options: {
         data: { full_name: nv.data, ...(phoneClean ? { phone: phoneClean } : {}) },
-        emailRedirectTo: window.location.origin,
+        emailRedirectTo: returnUrl,
       },
     });
     setBusy(false);
@@ -105,7 +116,7 @@ const Auth = () => {
 
   const handleGoogle = async () => {
     setBusy(true);
-    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
+    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: returnUrl });
     if (result.error) {
       setBusy(false);
       toast.error(result.error.message ?? "Google sign-in failed");
@@ -131,7 +142,7 @@ const Auth = () => {
     const { error } = await supabase.auth.signInWithOtp({
       email: ev.data,
       options: {
-        emailRedirectTo: window.location.origin,
+        emailRedirectTo: returnUrl,
         shouldCreateUser: true,
         data: phone ? { phone } : undefined,
       },
@@ -172,7 +183,7 @@ const Auth = () => {
     setBusy(true);
     const { error } = await supabase.auth.signInWithOtp({
       email: otpEmail,
-      options: { emailRedirectTo: window.location.origin, shouldCreateUser: true },
+      options: { emailRedirectTo: returnUrl, shouldCreateUser: true },
     });
     setBusy(false);
     if (error) return toast.error(error.message);

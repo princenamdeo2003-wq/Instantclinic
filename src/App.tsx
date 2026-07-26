@@ -27,6 +27,8 @@ import Unsubscribe from "./pages/Unsubscribe.tsx";
 import Hospital from "./pages/Hospital.tsx";
 import HospitalPublic from "./pages/HospitalPublic.tsx";
 import BookOffline from "./pages/BookOffline.tsx";
+import OAuthConsent from "./pages/OAuthConsent.tsx";
+
 
 const queryClient = new QueryClient();
 
@@ -41,6 +43,8 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
+
             <Route path="/onboarding" element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
             <Route path="/doctor/*" element={<ProtectedRoute requireRole="doctor"><Doctor /></ProtectedRoute>} />
             <Route path="/patient/*" element={<ProtectedRoute requireRole="patient"><Patient /></ProtectedRoute>} />

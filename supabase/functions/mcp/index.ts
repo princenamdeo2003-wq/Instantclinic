@@ -3,7 +3,7 @@
 // supabase function: mcp
 // Bundled from src/lib/mcp/index.ts by @lovable.dev/mcp-js.
 // src/lib/mcp/index.ts
-import { defineMcp } from "npm:@lovable.dev/mcp-js@0.20.1";
+import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@0.20.1";
 
 // src/lib/mcp/tools/search-doctors.ts
 import { defineTool } from "npm:@lovable.dev/mcp-js@0.20.1";
@@ -48,6 +48,7 @@ var search_doctors_default = defineTool({
 import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.20.1";
 import { createClient as createClient2 } from "npm:@supabase/supabase-js@^2.104.0";
 import { z as z2 } from "npm:zod@^3.25.76";
+var PUBLIC_DOCTOR_COLUMNS = "id, specialty, qualifications, address, bio, consultation_fee, experience_years, mci_verified, photo_url, slot_minutes, clinic_map_url, clinic_visit_hours";
 function sb2() {
   return createClient2(
     process.env.SUPABASE_URL,
@@ -58,13 +59,13 @@ function sb2() {
 var get_doctor_default = defineTool2({
   name: "get_doctor",
   title: "Get doctor profile",
-  description: "Fetch a full approved doctor profile by ID from Instant Clinic.",
+  description: "Fetch a public approved doctor profile by ID from Instant Clinic.",
   inputSchema: {
     id: z2.string().uuid().describe("Doctor profile UUID (the `id` in search_doctors results).")
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async ({ id }) => {
-    const { data, error } = await sb2().from("doctors").select("*").eq("id", id).eq("status", "approved").maybeSingle();
+    const { data, error } = await sb2().from("doctors").select(PUBLIC_DOCTOR_COLUMNS).eq("id", id).eq("status", "approved").maybeSingle();
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
     if (!data) return { content: [{ type: "text", text: "Doctor not found." }], isError: true };
     const doctor = { ...data, profile_url: `https://www.instantclinic.online/d/${data.id}` };
@@ -178,11 +179,16 @@ var get_blog_post_default = defineTool5({
 });
 
 // src/lib/mcp/index.ts
+var projectRef = "vrvcngcuxocxtsrckmth";
 var mcp_default = defineMcp({
   name: "instant-clinic-mcp",
   title: "Instant Clinic",
   version: "0.1.0",
-  instructions: "Tools for Instant Clinic, an online doctor consultation platform. Use `search_doctors` to find verified doctors by specialty or city, `get_doctor` for a full profile, `list_specialties` to discover what's offered, and `list_blog_posts` / `get_blog_post` for health articles. All data is public (approved doctors and published posts).",
+  instructions: "Tools for Instant Clinic, an online doctor consultation platform. Use `search_doctors` to find verified doctors by specialty or city, `get_doctor` for a public profile, `list_specialties` to discover what's offered, and `list_blog_posts` / `get_blog_post` for health articles. Callers must sign in to Instant Clinic.",
+  auth: auth.oauth.issuer({
+    issuer: `https://${projectRef}.supabase.co/auth/v1`,
+    acceptedAudiences: "authenticated"
+  }),
   tools: [search_doctors_default, get_doctor_default, list_specialties_default, list_blog_posts_default, get_blog_post_default]
 });
 

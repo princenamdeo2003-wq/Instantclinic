@@ -3,7 +3,11 @@
   "sdk_version": "0.20.1",
   "path": "/functions/v1/mcp",
   "auth": {
-    "type": "none"
+    "type": "oauth",
+    "issuer": "https://vrvcngcuxocxtsrckmth.supabase.co/auth/v1",
+    "accepted_audiences": [
+      "authenticated"
+    ]
   },
   "mcp": {
     "server": {
@@ -49,7 +53,7 @@
       {
         "name": "get_doctor",
         "title": "Get doctor profile",
-        "description": "Fetch a full approved doctor profile by ID from Instant Clinic.",
+        "description": "Fetch a public approved doctor profile by ID from Instant Clinic.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
