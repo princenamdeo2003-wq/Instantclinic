@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Loader2, Stethoscope, MapPin, IndianRupee, ArrowRight, QrCode, Copy, MessageCircle, Clock, Building2, Video, HelpCircle } from "lucide-react";
+import { Loader2, Stethoscope, MapPin, IndianRupee, ArrowRight, QrCode, Copy, MessageCircle, Clock, Building2, Video, HelpCircle, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { applySeo } from "@/lib/seo";
 import { SITE_URL, medicalClinicSchema, organizationSchema } from "@/lib/seoHelpers";
@@ -92,6 +92,7 @@ const DoctorPublic = () => {
             description: doc.bio || undefined,
             identifier: doc.registration_no || undefined,
             knowsLanguage: ["English", "Hindi"],
+            sameAs: [doc.instagram_url, doc.facebook_url, doc.youtube_url].filter(Boolean),
             priceRange: doc.consultation_fee ? `₹${doc.consultation_fee}` : undefined,
             memberOf: { "@type": "MedicalOrganization", name: "Instant Clinic", url: SITE_URL },
             availableService: [
@@ -326,6 +327,35 @@ const DoctorPublic = () => {
                   </Button>
                 </a>
               )}
+            </div>
+          )}
+
+          {(doctor.instagram_url || doctor.facebook_url || doctor.youtube_url) && (
+            <div className="mt-4 p-4 rounded-2xl bg-muted/50">
+              <h2 className="font-semibold text-sm mb-3">Follow Dr. {doctor.profile?.full_name}</h2>
+              <div className="flex flex-wrap gap-2">
+                {doctor.instagram_url && (
+                  <a href={doctor.instagram_url} target="_blank" rel="noopener noreferrer nofollow">
+                    <Button variant="outline" size="sm" className="rounded-full">
+                      <ExternalLink className="w-4 h-4" /> Instagram
+                    </Button>
+                  </a>
+                )}
+                {doctor.facebook_url && (
+                  <a href={doctor.facebook_url} target="_blank" rel="noopener noreferrer nofollow">
+                    <Button variant="outline" size="sm" className="rounded-full">
+                      <ExternalLink className="w-4 h-4" /> Facebook
+                    </Button>
+                  </a>
+                )}
+                {doctor.youtube_url && (
+                  <a href={doctor.youtube_url} target="_blank" rel="noopener noreferrer nofollow">
+                    <Button variant="outline" size="sm" className="rounded-full">
+                      <ExternalLink className="w-4 h-4" /> YouTube
+                    </Button>
+                  </a>
+                )}
+              </div>
             </div>
           )}
 

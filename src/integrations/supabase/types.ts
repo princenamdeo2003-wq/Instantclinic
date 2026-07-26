@@ -289,7 +289,9 @@ export type Database = {
           created_at: string
           current_serving_token: number
           experience_years: number | null
+          facebook_url: string | null
           id: string
+          instagram_url: string | null
           mci_verified: boolean
           photo_url: string | null
           qualifications: string
@@ -300,6 +302,7 @@ export type Database = {
           status: Database["public"]["Enums"]["doctor_status"]
           updated_at: string
           user_id: string
+          youtube_url: string | null
         }
         Insert: {
           address?: string | null
@@ -310,7 +313,9 @@ export type Database = {
           created_at?: string
           current_serving_token?: number
           experience_years?: number | null
+          facebook_url?: string | null
           id?: string
+          instagram_url?: string | null
           mci_verified?: boolean
           photo_url?: string | null
           qualifications: string
@@ -321,6 +326,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["doctor_status"]
           updated_at?: string
           user_id: string
+          youtube_url?: string | null
         }
         Update: {
           address?: string | null
@@ -331,7 +337,9 @@ export type Database = {
           created_at?: string
           current_serving_token?: number
           experience_years?: number | null
+          facebook_url?: string | null
           id?: string
+          instagram_url?: string | null
           mci_verified?: boolean
           photo_url?: string | null
           qualifications?: string
@@ -342,6 +350,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["doctor_status"]
           updated_at?: string
           user_id?: string
+          youtube_url?: string | null
         }
         Relationships: []
       }
