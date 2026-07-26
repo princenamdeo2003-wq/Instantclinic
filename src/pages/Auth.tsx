@@ -106,7 +106,7 @@ const Auth = () => {
       password: pv.data,
       options: {
         data: { full_name: nv.data, ...(phoneClean ? { phone: phoneClean } : {}) },
-        emailRedirectTo: window.location.origin,
+        emailRedirectTo: returnUrl,
       },
     });
     setBusy(false);
@@ -116,7 +116,7 @@ const Auth = () => {
 
   const handleGoogle = async () => {
     setBusy(true);
-    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
+    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: returnUrl });
     if (result.error) {
       setBusy(false);
       toast.error(result.error.message ?? "Google sign-in failed");
@@ -142,7 +142,7 @@ const Auth = () => {
     const { error } = await supabase.auth.signInWithOtp({
       email: ev.data,
       options: {
-        emailRedirectTo: window.location.origin,
+        emailRedirectTo: returnUrl,
         shouldCreateUser: true,
         data: phone ? { phone } : undefined,
       },
@@ -183,7 +183,7 @@ const Auth = () => {
     setBusy(true);
     const { error } = await supabase.auth.signInWithOtp({
       email: otpEmail,
-      options: { emailRedirectTo: window.location.origin, shouldCreateUser: true },
+      options: { emailRedirectTo: returnUrl, shouldCreateUser: true },
     });
     setBusy(false);
     if (error) return toast.error(error.message);
