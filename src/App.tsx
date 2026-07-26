@@ -24,6 +24,8 @@ import About from "./pages/About.tsx";
 import Terms from "./pages/Terms.tsx";
 import Privacy from "./pages/Privacy.tsx";
 import Unsubscribe from "./pages/Unsubscribe.tsx";
+import Hospital from "./pages/Hospital.tsx";
+import HospitalPublic from "./pages/HospitalPublic.tsx";
 
 const queryClient = new QueryClient();
 
