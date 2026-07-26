@@ -25,8 +25,16 @@ const otpSchema = z.string().trim().regex(/^[0-9]{6}$/, "Enter the 6-digit code"
 
 const Auth = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { user, roles, loading } = useAuth();
   const [busy, setBusy] = useState(false);
+
+  // Same-origin relative return path (used by the OAuth consent flow).
+  const nextPath = useMemo(() => {
+    const raw = searchParams.get("next") ?? "";
+    return /^\/(?!\/)/.test(raw) ? raw : "";
+  }, [searchParams]);
+  const returnUrl = nextPath ? `${window.location.origin}${nextPath}` : window.location.origin;
 
   // OTP state
   const [otpStep, setOtpStep] = useState<"request" | "verify">("request");
@@ -49,11 +57,13 @@ const Auth = () => {
 
   useEffect(() => {
     if (loading || !user) return;
-    if (roles.includes("admin")) navigate("/admin", { replace: true });
+    if (nextPath) navigate(nextPath, { replace: true });
+    else if (roles.includes("admin")) navigate("/admin", { replace: true });
     else if (roles.includes("doctor")) navigate("/doctor", { replace: true });
     else if (roles.includes("patient")) navigate("/patient", { replace: true });
     else navigate("/onboarding", { replace: true });
-  }, [user, roles, loading, navigate]);
+  }, [user, roles, loading, navigate, nextPath]);
+
 
   const handleSignIn = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
