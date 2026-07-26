@@ -123,6 +123,15 @@ const Auth = () => {
     }
   };
 
+  const handleApple = async () => {
+    setBusy(true);
+    const result = await lovable.auth.signInWithOAuth("apple", { redirect_uri: returnUrl });
+    if (result.error) {
+      setBusy(false);
+      toast.error(result.error.message ?? "Apple sign-in failed");
+    }
+  };
+
   // ---- OTP (email) login ----
   const handleRequestOtp = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
