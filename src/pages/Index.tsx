@@ -8,6 +8,7 @@ import HealthAwareness from "@/components/site/HealthAwareness";
 import FeaturedDoctors from "@/components/site/FeaturedDoctors";
 import FeaturedHospitals from "@/components/site/FeaturedHospitals";
 import InstagramFeed from "@/components/site/InstagramFeed";
+import Founder from "@/components/site/Founder";
 import CTA from "@/components/site/CTA";
 import Footer from "@/components/site/Footer";
 import { useEffect } from "react";
