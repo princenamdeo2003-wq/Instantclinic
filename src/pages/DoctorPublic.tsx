@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
+import { waDigits, waLink } from "@/lib/whatsapp";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -419,18 +420,22 @@ const DoctorPublic = () => {
                 </Button>
               </Link>
             )}
-            {doctor.profile?.phone && (
-              <a
-                href={`https://wa.me/${String(doctor.profile.phone).replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Hi Dr. ${doctor.profile?.full_name ?? ""}, I'd like to book a consultation via Instant Clinic.`)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1 min-w-[200px]"
-              >
-                <Button size="lg" className="w-full rounded-full bg-[hsl(142_70%_45%)] text-white hover:bg-[hsl(142_70%_40%)]">
-                  <MessageCircle className="w-4 h-4" /> Chat on WhatsApp
-                </Button>
-              </a>
-            )}
+            {(() => {
+              const digits = waDigits(doctor.whatsapp_phone, doctor.profile?.phone);
+              if (!digits) return null;
+              return (
+                <a
+                  href={waLink(digits, `Hi Dr. ${doctor.profile?.full_name ?? ""}, I'd like to book a consultation via Instant Clinic.`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 min-w-[200px]"
+                >
+                  <Button size="lg" className="w-full rounded-full bg-[hsl(142_70%_45%)] text-white hover:bg-[hsl(142_70%_40%)]">
+                    <MessageCircle className="w-4 h-4" /> Chat on WhatsApp
+                  </Button>
+                </a>
+              );
+            })()}
           </div>
 
           <section className="mt-10" aria-labelledby="faq-heading">

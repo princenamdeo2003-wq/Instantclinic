@@ -302,6 +302,7 @@ export type Database = {
           status: Database["public"]["Enums"]["doctor_status"]
           updated_at: string
           user_id: string
+          whatsapp_phone: string | null
           youtube_url: string | null
         }
         Insert: {
@@ -326,6 +327,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["doctor_status"]
           updated_at?: string
           user_id: string
+          whatsapp_phone?: string | null
           youtube_url?: string | null
         }
         Update: {
@@ -350,6 +352,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["doctor_status"]
           updated_at?: string
           user_id?: string
+          whatsapp_phone?: string | null
           youtube_url?: string | null
         }
         Relationships: []
