@@ -6,6 +6,7 @@ import Stats from "@/components/site/Stats";
 import Pricing from "@/components/site/Pricing";
 import HealthAwareness from "@/components/site/HealthAwareness";
 import FeaturedDoctors from "@/components/site/FeaturedDoctors";
+import FeaturedHospitals from "@/components/site/FeaturedHospitals";
 import InstagramFeed from "@/components/site/InstagramFeed";
 import Testimonials from "@/components/site/Testimonials";
 import CTA from "@/components/site/CTA";
@@ -179,6 +180,7 @@ const Index = () => {
       <Header />
       <Hero />
       <FeaturedDoctors />
+      <FeaturedHospitals />
       <HowItWorks />
       <Services />
       <Testimonials />
