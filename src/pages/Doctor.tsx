@@ -116,9 +116,21 @@ const ProfileTab = () => {
       clinic_map_url: String(fd.get("clinic_map_url") || "").trim() || null,
       clinic_visit_hours: String(fd.get("clinic_visit_hours") || "").trim() || null,
       experience_years: fd.get("experience_years") ? Number(fd.get("experience_years")) : null,
+      instagram_url: String(fd.get("instagram_url") || "").trim() || null,
+      facebook_url: String(fd.get("facebook_url") || "").trim() || null,
+      youtube_url: String(fd.get("youtube_url") || "").trim() || null,
     };
     if (payload.clinic_map_url && !/^https?:\/\//i.test(payload.clinic_map_url)) {
       return toast.error("Clinic map link must start with http(s)://");
+    }
+    for (const [label, value] of [
+      ["Instagram", payload.instagram_url],
+      ["Facebook", payload.facebook_url],
+      ["YouTube", payload.youtube_url],
+    ] as const) {
+      if (value && !/^https?:\/\//i.test(value)) {
+        return toast.error(`${label} link must start with http(s)://`);
+      }
     }
     if (upiId && !/^[\w.\-]{2,256}@[a-zA-Z]{2,64}$/.test(upiId)) {
       return toast.error("Enter a valid UPI ID like name@bank");
