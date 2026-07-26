@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Loader2, Stethoscope, MapPin, IndianRupee, ArrowRight, QrCode, Copy, MessageCircle, Clock, Building2, Video, HelpCircle, Instagram, Facebook, Youtube } from "lucide-react";
+import { Loader2, Stethoscope, MapPin, IndianRupee, ArrowRight, QrCode, Copy, MessageCircle, Clock, Building2, Video, HelpCircle, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { applySeo } from "@/lib/seo";
 import { SITE_URL, medicalClinicSchema, organizationSchema } from "@/lib/seoHelpers";
@@ -337,21 +337,21 @@ const DoctorPublic = () => {
                 {doctor.instagram_url && (
                   <a href={doctor.instagram_url} target="_blank" rel="noopener noreferrer nofollow">
                     <Button variant="outline" size="sm" className="rounded-full">
-                      <Instagram className="w-4 h-4" /> Instagram
+                      <ExternalLink className="w-4 h-4" /> Instagram
                     </Button>
                   </a>
                 )}
                 {doctor.facebook_url && (
                   <a href={doctor.facebook_url} target="_blank" rel="noopener noreferrer nofollow">
                     <Button variant="outline" size="sm" className="rounded-full">
-                      <Facebook className="w-4 h-4" /> Facebook
+                      <ExternalLink className="w-4 h-4" /> Facebook
                     </Button>
                   </a>
                 )}
                 {doctor.youtube_url && (
                   <a href={doctor.youtube_url} target="_blank" rel="noopener noreferrer nofollow">
                     <Button variant="outline" size="sm" className="rounded-full">
-                      <Youtube className="w-4 h-4" /> YouTube
+                      <ExternalLink className="w-4 h-4" /> YouTube
                     </Button>
                   </a>
                 )}
