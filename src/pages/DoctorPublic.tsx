@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Loader2, Stethoscope, MapPin, IndianRupee, ArrowRight, QrCode, Copy, MessageCircle, Clock, Building2, Video, HelpCircle } from "lucide-react";
+import { Loader2, Stethoscope, MapPin, IndianRupee, ArrowRight, QrCode, Copy, MessageCircle, Clock, Building2, Video, HelpCircle, Instagram, Facebook, Youtube } from "lucide-react";
 import { toast } from "sonner";
 import { applySeo } from "@/lib/seo";
 import { SITE_URL, medicalClinicSchema, organizationSchema } from "@/lib/seoHelpers";
