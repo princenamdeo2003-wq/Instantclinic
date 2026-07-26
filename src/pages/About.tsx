@@ -195,6 +195,12 @@ const About = () => {
           <p className="font-display text-2xl lg:text-4xl font-semibold tracking-tight">
             InstantClinic — Quality Healthcare, Just a Click Away.
           </p>
+          <p className="mt-6 text-muted-foreground">
+            Questions or support? Email us at{" "}
+            <a href="mailto:drprince@instantclinic.online" className="text-primary font-medium hover:underline">
+              drprince@instantclinic.online
+            </a>
+          </p>
         </div>
       </section>
 

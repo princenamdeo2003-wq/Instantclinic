@@ -19,6 +19,12 @@ const Footer = () => (
           <p className="mt-5 text-background/80 max-w-sm leading-relaxed">
             Online doctor consultations, digital prescriptions and in-clinic visits — 24/7 across India.
           </p>
+          <p className="mt-4 text-sm text-background/80">
+            Contact:{" "}
+            <a href="mailto:drprince@instantclinic.online" className="underline hover:text-background transition-smooth">
+              drprince@instantclinic.online
+            </a>
+          </p>
         </div>
 
         <div>
