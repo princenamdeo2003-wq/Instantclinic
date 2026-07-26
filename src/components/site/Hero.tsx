@@ -32,7 +32,7 @@ const Hero = () => {
           </h1>
 
           <p className="mt-7 text-lg lg:text-xl text-muted-foreground max-w-xl leading-[1.55]">
-            Consult verified MBBS doctors across India via video, chat or clinic
+            Consult verified doctors across India via video, chat or clinic
             visit — 24/7, with digital prescriptions and follow-ups included.
             You can also book an offline appointment at the clinic with live
             token tracking.
@@ -87,7 +87,7 @@ const Hero = () => {
           <div className="relative rounded-[2rem] overflow-hidden shadow-elevated bg-secondary">
             <img
               src="/og-image.jpg"
-              alt="Instant Clinic — online doctor consultation 24/7 in India with verified MBBS doctors"
+              alt="Instant Clinic — online doctor consultation 24/7 in India with verified doctors"
               width={1200}
               height={630}
               className="w-full h-auto object-cover"
