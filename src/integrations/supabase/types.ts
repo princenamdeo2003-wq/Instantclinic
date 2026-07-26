@@ -432,6 +432,147 @@ export type Database = {
         }
         Relationships: []
       }
+      hospital_doctors: {
+        Row: {
+          created_at: string
+          doctor_id: string
+          hospital_id: string
+          id: string
+        }
+        Insert: {
+          created_at?: string
+          doctor_id: string
+          hospital_id: string
+          id?: string
+        }
+        Update: {
+          created_at?: string
+          doctor_id?: string
+          hospital_id?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hospital_doctors_doctor_id_fkey"
+            columns: ["doctor_id"]
+            isOneToOne: false
+            referencedRelation: "doctors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hospital_doctors_doctor_id_fkey"
+            columns: ["doctor_id"]
+            isOneToOne: false
+            referencedRelation: "public_doctor_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hospital_doctors_hospital_id_fkey"
+            columns: ["hospital_id"]
+            isOneToOne: false
+            referencedRelation: "hospitals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hospital_social_posts: {
+        Row: {
+          caption: string | null
+          created_at: string
+          hospital_id: string
+          id: string
+          platform: string
+          updated_at: string
+          url: string
+        }
+        Insert: {
+          caption?: string | null
+          created_at?: string
+          hospital_id: string
+          id?: string
+          platform?: string
+          updated_at?: string
+          url: string
+        }
+        Update: {
+          caption?: string | null
+          created_at?: string
+          hospital_id?: string
+          id?: string
+          platform?: string
+          updated_at?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hospital_social_posts_hospital_id_fkey"
+            columns: ["hospital_id"]
+            isOneToOne: false
+            referencedRelation: "hospitals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hospitals: {
+        Row: {
+          address: string | null
+          city: string | null
+          created_at: string
+          description: string | null
+          email: string | null
+          facebook_url: string | null
+          id: string
+          instagram_url: string | null
+          kind: string
+          logo_url: string | null
+          name: string
+          owner_user_id: string
+          phone: string | null
+          status: Database["public"]["Enums"]["hospital_status"]
+          updated_at: string
+          website: string | null
+          youtube_url: string | null
+        }
+        Insert: {
+          address?: string | null
+          city?: string | null
+          created_at?: string
+          description?: string | null
+          email?: string | null
+          facebook_url?: string | null
+          id?: string
+          instagram_url?: string | null
+          kind?: string
+          logo_url?: string | null
+          name: string
+          owner_user_id: string
+          phone?: string | null
+          status?: Database["public"]["Enums"]["hospital_status"]
+          updated_at?: string
+          website?: string | null
+          youtube_url?: string | null
+        }
+        Update: {
+          address?: string | null
+          city?: string | null
+          created_at?: string
+          description?: string | null
+          email?: string | null
+          facebook_url?: string | null
+          id?: string
+          instagram_url?: string | null
+          kind?: string
+          logo_url?: string | null
+          name?: string
+          owner_user_id?: string
+          phone?: string | null
+          status?: Database["public"]["Enums"]["hospital_status"]
+          updated_at?: string
+          website?: string | null
+          youtube_url?: string | null
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           body: string | null
@@ -860,6 +1001,10 @@ export type Database = {
         }
         Returns: number
       }
+      owns_hospital: {
+        Args: { _hospital: string; _user: string }
+        Returns: boolean
+      }
       patient_sees_doctor: {
         Args: { _doctor_user: string; _patient_user: string }
         Returns: boolean
@@ -887,6 +1032,7 @@ export type Database = {
       appointment_status: "pending" | "confirmed" | "completed" | "cancelled"
       appointment_visit_type: "online" | "clinic"
       doctor_status: "pending" | "approved" | "suspended"
+      hospital_status: "pending" | "approved" | "suspended"
       patient_document_kind:
         | "old_prescription"
         | "lab_report"
@@ -1023,6 +1169,7 @@ export const Constants = {
       appointment_status: ["pending", "confirmed", "completed", "cancelled"],
       appointment_visit_type: ["online", "clinic"],
       doctor_status: ["pending", "approved", "suspended"],
+      hospital_status: ["pending", "approved", "suspended"],
       patient_document_kind: [
         "old_prescription",
         "lab_report",
