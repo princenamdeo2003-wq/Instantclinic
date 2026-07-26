@@ -233,6 +233,20 @@ const ProfileTab = () => {
                 <Input id="clinic_visit_hours" name="clinic_visit_hours" defaultValue={doctor?.clinic_visit_hours ?? ""} placeholder="Mon–Sat, 5pm–8pm" maxLength={200} />
               </div>
             </div>
+            <div className="grid sm:grid-cols-3 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="instagram_url">Instagram link</Label>
+                <Input id="instagram_url" name="instagram_url" type="url" defaultValue={doctor?.instagram_url ?? ""} placeholder="https://instagram.com/…" maxLength={500} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="facebook_url">Facebook link</Label>
+                <Input id="facebook_url" name="facebook_url" type="url" defaultValue={doctor?.facebook_url ?? ""} placeholder="https://facebook.com/…" maxLength={500} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="youtube_url">YouTube link</Label>
+                <Input id="youtube_url" name="youtube_url" type="url" defaultValue={doctor?.youtube_url ?? ""} placeholder="https://youtube.com/@…" maxLength={500} />
+              </div>
+            </div>
             <div className="space-y-2">
               <Label htmlFor="bio">Short bio</Label>
               <Textarea id="bio" name="bio" defaultValue={doctor?.bio ?? ""} rows={3} maxLength={1000} />
