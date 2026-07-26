@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Video, ShieldCheck, Building2 } from "lucide-react";
+import { ArrowRight, Video, ShieldCheck, Building2, Stethoscope } from "lucide-react";
 import { Link } from "react-router-dom";
 import QuickConsultDialog from "@/components/site/QuickConsultDialog";
 
@@ -49,11 +49,17 @@ const Hero = () => {
                 <Building2 className="w-5 h-5" /> Visit clinic
               </Button>
             </Link>
+            <Link to="/auth?role=doctor&redirect=/onboarding">
+              <Button variant="outline" size="xl" aria-label="Register as a doctor">
+                <Stethoscope className="w-5 h-5" /> Register as doctor
+              </Button>
+            </Link>
             <Link to="/hospital">
               <Button variant="outline" size="xl" aria-label="Register as hospital or clinic">
                 <Building2 className="w-5 h-5" /> Register as hospital or clinic
               </Button>
             </Link>
+
             <a href="#how" className="text-sm font-medium text-foreground/70 hover:text-foreground underline-offset-4 hover:underline px-2 py-2">
               See how it works
             </a>
