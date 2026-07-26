@@ -44,7 +44,10 @@ const App = () => (
             <Route path="/doctor/*" element={<ProtectedRoute requireRole="doctor"><Doctor /></ProtectedRoute>} />
             <Route path="/patient/*" element={<ProtectedRoute requireRole="patient"><Patient /></ProtectedRoute>} />
             <Route path="/admin/*" element={<ProtectedRoute requireRole="admin"><Admin /></ProtectedRoute>} />
+            <Route path="/hospital" element={<ProtectedRoute><Hospital /></ProtectedRoute>} />
+            <Route path="/h/:id" element={<HospitalPublic />} />
             <Route path="/d/:id" element={<DoctorPublic />} />
+
             <Route path="/doctors" element={<BrowseDoctors mode="all" />} />
             <Route path="/doctors/page/:page" element={<BrowseDoctors mode="all" />} />
             <Route path="/doctors/specialty/:specialty" element={<BrowseDoctors mode="specialty" />} />
