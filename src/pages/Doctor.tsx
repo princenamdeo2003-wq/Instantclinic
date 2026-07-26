@@ -421,11 +421,26 @@ const AppointmentCard = ({
               <Button size="sm" variant="hero" onClick={startCall}>
                 <Video className="w-4 h-4" /> Start video call
               </Button>
+              {(() => {
+                const digits = String(a.patient?.profile?.phone ?? "").replace(/[^0-9]/g, "");
+                if (!digits || !callHref) return null;
+                const text = encodeURIComponent(
+                  `Hi ${a.patient?.profile?.full_name ?? ""}, your video consultation on Instant Clinic is ready.\nJoin here: ${window.location.origin}${callHref}`,
+                );
+                return (
+                  <a href={`https://wa.me/${digits}?text=${text}`} target="_blank" rel="noopener noreferrer">
+                    <Button size="sm" className="bg-[hsl(142_70%_45%)] text-white hover:bg-[hsl(142_70%_40%)]">
+                      <MessageCircle className="w-4 h-4" /> Send link on WhatsApp
+                    </Button>
+                  </a>
+                );
+              })()}
               <Button size="sm" variant="ghost" onClick={copyLink}>
                 <Copy className="w-4 h-4" /> Copy link
               </Button>
             </div>
           )}
+
           {a.status === "confirmed" && a.patient?.profile?.phone && (() => {
             const digits = String(a.patient.profile.phone).replace(/[^0-9]/g, "");
             if (!digits) return null;
