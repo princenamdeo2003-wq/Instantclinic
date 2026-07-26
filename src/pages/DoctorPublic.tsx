@@ -92,6 +92,7 @@ const DoctorPublic = () => {
             description: doc.bio || undefined,
             identifier: doc.registration_no || undefined,
             knowsLanguage: ["English", "Hindi"],
+            sameAs: [doc.instagram_url, doc.facebook_url, doc.youtube_url].filter(Boolean),
             priceRange: doc.consultation_fee ? `₹${doc.consultation_fee}` : undefined,
             memberOf: { "@type": "MedicalOrganization", name: "Instant Clinic", url: SITE_URL },
             availableService: [
@@ -326,6 +327,35 @@ const DoctorPublic = () => {
                   </Button>
                 </a>
               )}
+            </div>
+          )}
+
+          {(doctor.instagram_url || doctor.facebook_url || doctor.youtube_url) && (
+            <div className="mt-4 p-4 rounded-2xl bg-muted/50">
+              <h2 className="font-semibold text-sm mb-3">Follow Dr. {doctor.profile?.full_name}</h2>
+              <div className="flex flex-wrap gap-2">
+                {doctor.instagram_url && (
+                  <a href={doctor.instagram_url} target="_blank" rel="noopener noreferrer nofollow">
+                    <Button variant="outline" size="sm" className="rounded-full">
+                      <Instagram className="w-4 h-4" /> Instagram
+                    </Button>
+                  </a>
+                )}
+                {doctor.facebook_url && (
+                  <a href={doctor.facebook_url} target="_blank" rel="noopener noreferrer nofollow">
+                    <Button variant="outline" size="sm" className="rounded-full">
+                      <Facebook className="w-4 h-4" /> Facebook
+                    </Button>
+                  </a>
+                )}
+                {doctor.youtube_url && (
+                  <a href={doctor.youtube_url} target="_blank" rel="noopener noreferrer nofollow">
+                    <Button variant="outline" size="sm" className="rounded-full">
+                      <Youtube className="w-4 h-4" /> YouTube
+                    </Button>
+                  </a>
+                )}
+              </div>
             </div>
           )}
 
