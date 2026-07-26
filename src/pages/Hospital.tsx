@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Building2, Loader2, Plus, Trash2, Instagram, Search, ExternalLink, ShieldCheck } from "lucide-react";
+import { Building2, Loader2, Plus, Trash2, Search, ExternalLink, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { applySeo } from "@/lib/seo";
 
@@ -72,7 +72,7 @@ const Hospital = () => {
     applySeo({
       title: "Hospital & Clinic Dashboard | Instant Clinic",
       description: "Manage your hospital or clinic profile, doctors and social media posts on Instant Clinic.",
-      noindex: true,
+      robots: "noindex, nofollow",
     });
   }, []);
 
@@ -430,7 +430,7 @@ const Hospital = () => {
               ))}
               {!posts.length && (
                 <p className="text-sm text-muted-foreground inline-flex items-center gap-2">
-                  <Instagram className="w-4 h-4" /> No posts yet — paste links to your Instagram, Facebook or YouTube posts.
+                  No posts yet — paste links to your Instagram, Facebook or YouTube posts.
                 </p>
               )}
             </Card>
