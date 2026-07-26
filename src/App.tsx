@@ -27,6 +27,8 @@ import Unsubscribe from "./pages/Unsubscribe.tsx";
 import Hospital from "./pages/Hospital.tsx";
 import HospitalPublic from "./pages/HospitalPublic.tsx";
 import BookOffline from "./pages/BookOffline.tsx";
+import OAuthConsent from "./pages/OAuthConsent.tsx";
+
 
 const queryClient = new QueryClient();
 
