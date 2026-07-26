@@ -815,7 +815,7 @@ const AppointmentsTab = () => {
     const rows = appts ?? [];
     const doctorIds = Array.from(new Set(rows.map((r: any) => r.doctor_id).filter(Boolean)));
     let doctorMap = new Map<string, { specialty: string | null; user_id: string }>();
-    let profileMap = new Map<string, { full_name: string | null }>();
+    let profileMap = new Map<string, { full_name: string | null; phone: string | null }>();
     if (doctorIds.length) {
       const { data: docs } = await supabase
         .from("doctors")
@@ -826,16 +826,17 @@ const AppointmentsTab = () => {
       if (userIds.length) {
         const { data: profs } = await supabase
           .from("profiles")
-          .select("user_id, full_name")
+          .select("user_id, full_name, phone")
           .in("user_id", userIds);
-        (profs ?? []).forEach((p: any) => profileMap.set(p.user_id, { full_name: p.full_name }));
+        (profs ?? []).forEach((p: any) => profileMap.set(p.user_id, { full_name: p.full_name, phone: p.phone ?? null }));
       }
     }
     const merged = rows.map((r: any) => {
       const d = doctorMap.get(r.doctor_id);
       const prof = d ? profileMap.get(d.user_id) : undefined;
-      return { ...r, doctor: d ? { specialty: d.specialty, profile: { full_name: prof?.full_name ?? null } } : null };
+      return { ...r, doctor: d ? { specialty: d.specialty, profile: { full_name: prof?.full_name ?? null, phone: prof?.phone ?? null } } : null };
     });
+
     setItems(merged);
   };
 
