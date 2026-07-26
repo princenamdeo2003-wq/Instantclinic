@@ -19,7 +19,6 @@ import {
 } from "lucide-react";
 import { AppointmentChat } from "@/components/AppointmentChat";
 import { toast } from "sonner";
-import { generateJitsiLink, roomNameFromLink } from "@/lib/jitsi";
 import { format, isAfter, isBefore } from "date-fns";
 import { DoctorShareCard } from "@/components/DoctorShareCard";
 import { DoctorPhotoUpload } from "@/components/DoctorPhotoUpload";
@@ -350,10 +349,9 @@ const AppointmentCard = ({
 
   const confirm = async () => {
     setBusy("confirm");
-    const link = a.meeting_link || generateJitsiLink(a.id);
     const { error } = await supabase
       .from("appointments")
-      .update({ status: "confirmed", meeting_link: link })
+      .update({ status: "confirmed" })
       .eq("id", a.id);
     setBusy(null);
     if (error) toast.error(error.message); else { toast.success("Appointment confirmed — patient notified"); onChanged(); }
@@ -371,66 +369,6 @@ const AppointmentCard = ({
     if (error) toast.error(error.message); else { toast.success("Appointment cancelled"); onChanged(); }
   };
 
-  const callHref = (() => {
-    const room = roomNameFromLink(a.meeting_link);
-    return room ? `/call/${encodeURIComponent(room)}` : null;
-  })();
-  const startCall = async () => {
-    if (!callHref) return;
-    // iOS Safari: request camera/mic synchronously inside the click gesture,
-    // BEFORE the awaits below — otherwise the permission prompt is suppressed
-    // and the call fails to connect on mobile.
-    try {
-      const p = navigator.mediaDevices?.getUserMedia?.({ audio: true, video: true });
-      p?.then((stream) => {
-        setTimeout(() => stream.getTracks().forEach((t) => t.stop()), 250);
-      }).catch(() => { /* ignore — Jitsi reprompts */ });
-    } catch { /* ignore */ }
-    const room = roomNameFromLink(a.meeting_link)!;
-    const patientUserId = a.patient?.user_id;
-    if (patientUserId) {
-      try {
-        const { data: me } = await supabase
-          .from("profiles")
-          .select("full_name")
-          .eq("user_id", (await supabase.auth.getUser()).data.user?.id ?? "")
-          .maybeSingle();
-        const { data: doc } = await supabase
-          .from("doctors")
-          .select("photo_url")
-          .eq("id", doctorId)
-          .maybeSingle();
-        const channel = supabase.channel(`incoming-calls:${patientUserId}`);
-        await new Promise<void>((resolve) => {
-          channel.subscribe((status) => {
-            if (status === "SUBSCRIBED") resolve();
-          });
-          setTimeout(resolve, 1200);
-        });
-        await channel.send({
-          type: "broadcast",
-          event: "ringing",
-          payload: {
-            room,
-            doctorName: me?.full_name ?? null,
-            doctorPhoto: doc?.photo_url ?? null,
-            appointmentId: a.id,
-          },
-        });
-        setTimeout(() => { try { supabase.removeChannel(channel); } catch {} }, 2000);
-        toast.success("Ringing patient…");
-      } catch {
-        /* ignore signaling errors and still join */
-      }
-    }
-    navigate(callHref);
-  };
-  const copyLink = async () => {
-    if (!callHref) return;
-    const fullUrl = `${window.location.origin}${callHref}`;
-    await navigator.clipboard.writeText(fullUrl);
-    toast.success("Video link copied");
-  };
 
 
   return (
