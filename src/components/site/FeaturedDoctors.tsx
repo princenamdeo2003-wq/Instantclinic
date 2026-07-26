@@ -12,7 +12,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { MapPin, Stethoscope, ArrowRight, Search, X, BadgeCheck } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { MapPin, Stethoscope, ArrowRight, Search, X, BadgeCheck, Info } from "lucide-react";
 
 type DoctorRow = {
   id: string;
@@ -253,9 +254,21 @@ const FeaturedDoctors = () => {
                         <div className="text-xs text-muted-foreground truncate">{d.qualifications}</div>
                         <div className="flex flex-wrap items-center gap-1.5 mt-2">
                           {d.mci_verified && (
-                            <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium">
-                              <BadgeCheck className="w-3 h-3" /> MCI verified
-                            </span>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <button
+                                  type="button"
+                                  className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium cursor-help"
+                                >
+                                  <BadgeCheck className="w-3 h-3" /> MCI verified
+                                  <Info className="w-2.5 h-2.5 opacity-70" />
+                                </button>
+                              </TooltipTrigger>
+                              <TooltipContent className="max-w-[220px] text-xs">
+                                This doctor's medical council registration number has been checked against
+                                official records by our team.
+                              </TooltipContent>
+                            </Tooltip>
                           )}
                           {d.experience_years ? (
                             <span className="text-[10px] px-1.5 py-0.5 rounded bg-secondary text-secondary-foreground font-medium">
@@ -263,6 +276,11 @@ const FeaturedDoctors = () => {
                             </span>
                           ) : null}
                         </div>
+                        {d.mci_verified && (
+                          <div className="text-[11px] text-muted-foreground mt-1 leading-snug">
+                            Registration verified with the medical council
+                          </div>
+                        )}
                         {d.registration_no && (
                           <div className="text-[11px] text-muted-foreground mt-1 truncate">
                             Reg. No: {d.registration_no}
