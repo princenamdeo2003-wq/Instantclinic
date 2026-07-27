@@ -122,23 +122,36 @@ const Auth = () => {
     toast.success("Account created! You're all set.");
   };
 
-  const handleGoogle = async () => {
+  const oauthErrorMessage = (provider: string, raw?: string) => {
+    const m = raw ?? "";
+    if (/popup|closed|cancel|denied|access_denied/i.test(m)) return `${provider} sign-in was cancelled. Please try again.`;
+    if (/unsupported provider|provider is not enabled/i.test(m)) return `${provider} sign-in isn't available right now. Please use email instead.`;
+    if (/network|fetch|timeout/i.test(m)) return "Network problem. Check your connection and try again.";
+    if (/redirect/i.test(m)) return `${provider} sign-in couldn't return to the site. Please try again.`;
+    return m || `${provider} sign-in failed. Please try again.`;
+  };
+
+  const handleOAuth = async (provider: "google" | "apple", label: string) => {
     setBusy(true);
-    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: returnUrl });
-    if (result.error) {
+    try {
+      const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: returnUrl });
+      if (result.error) {
+        setBusy(false);
+        return toast.error(oauthErrorMessage(label, result.error.message));
+      }
+      if (result.redirected) return; // browser navigates away
+      // Popup flow: session is set — the auth effect handles routing.
       setBusy(false);
-      toast.error(result.error.message ?? "Google sign-in failed");
+      toast.success("Signed in!");
+    } catch (err) {
+      setBusy(false);
+      toast.error(oauthErrorMessage(label, err instanceof Error ? err.message : undefined));
     }
   };
 
-  const handleApple = async () => {
-    setBusy(true);
-    const result = await lovable.auth.signInWithOAuth("apple", { redirect_uri: returnUrl });
-    if (result.error) {
-      setBusy(false);
-      toast.error(result.error.message ?? "Apple sign-in failed");
-    }
-  };
+  const handleGoogle = () => handleOAuth("google", "Google");
+  const handleApple = () => handleOAuth("apple", "Apple");
+
 
   // ---- OTP (email) login ----
   const handleRequestOtp = async (e: React.FormEvent<HTMLFormElement>) => {
