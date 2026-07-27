@@ -110,8 +110,16 @@ const Auth = () => {
       },
     });
     setBusy(false);
-    if (error) return toast.error(error.message);
-    toast.success("Account created! Check your email to verify.");
+    if (error) {
+      if ((error as { code?: string }).code === "weak_password" || /weak/i.test(error.message)) {
+        return toast.error("That password appears in known data breaches. Please pick a stronger, unique password.");
+      }
+      if (/already registered|already been registered/i.test(error.message)) {
+        return toast.error("This email is already registered. Try signing in instead.");
+      }
+      return toast.error(error.message);
+    }
+    toast.success("Account created! You're all set.");
   };
 
   const handleGoogle = async () => {
