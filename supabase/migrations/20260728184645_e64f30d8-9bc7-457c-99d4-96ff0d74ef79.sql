@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.doctor_review_stats(uuid[]) FROM PUBLIC, anon;
