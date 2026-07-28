@@ -38,20 +38,24 @@ Deno.serve(async (req) => {
         return Response.json({ doctor: null }, { status: 404, headers: corsHeaders });
       }
 
-      const [{ data: profile }, { data: pay }] = await Promise.all([
-        admin.from("profiles").select("full_name, phone").eq("user_id", doctor.user_id).maybeSingle(),
-        admin.from("doctor_payment_methods").select("upi_id, payment_qr_url").eq("doctor_id", doctor.id).maybeSingle(),
-      ]);
+      // Only public-safe fields are returned here. The doctor's private
+      // profile phone and payment (UPI/QR) details are never exposed to
+      // unauthenticated visitors — RLS keeps them for the doctor/admin only.
+      const { data: profile } = await admin
+        .from("profiles")
+        .select("full_name")
+        .eq("user_id", doctor.user_id)
+        .maybeSingle();
+
+      const { user_id: _userId, status: _status, created_at: _createdAt, ...publicDoctor } = doctor;
 
       return Response.json({
         doctor: {
-          ...doctor,
+          ...publicDoctor,
           full_name: profile?.full_name ?? null,
-          phone: profile?.phone ?? null,
-          upi_id: pay?.upi_id ?? null,
-          payment_qr_url: pay?.payment_qr_url ?? null,
         },
       }, { headers: corsHeaders });
+
     }
 
     const { data: doctors, error } = await query.limit(limit);
