@@ -79,7 +79,7 @@ const Index = () => {
           identifier: {
             "@type": "PropertyValue",
             name: "MSME Udyam Registration Number",
-            value: "UDYAM-MP-40-0034939",
+            value: "UDYAM-MP-40-0034929",
           },
           email: "drprince@instantclinic.online",
           contactPoint: {
