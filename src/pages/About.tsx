@@ -201,6 +201,10 @@ const About = () => {
               drprince@instantclinic.online
             </a>
           </p>
+          <div className="mt-8 inline-flex flex-col items-center gap-1 rounded-2xl border border-border bg-muted/40 px-6 py-4">
+            <span className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">MSME Registered</span>
+            <span className="font-medium">Reg. No. UDYAM-MP-40-0034939</span>
+          </div>
         </div>
       </section>
 
