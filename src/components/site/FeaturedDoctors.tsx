@@ -236,7 +236,14 @@ const FeaturedDoctors = () => {
                   <>
                     <div className="flex items-start gap-4">
                       <Avatar className="w-16 h-16 border-2 border-background shadow">
-                        <AvatarImage src={d.photo_url ?? undefined} alt={d.full_name ?? "Doctor"} />
+                        <AvatarImage
+                          src={d.photo_url ?? undefined}
+                          alt={
+                            d.full_name
+                              ? `Profile photo of ${d.full_name}${d.specialty ? `, ${d.specialty} on Instant Clinic` : " on Instant Clinic"}`
+                              : "Verified healthcare professional on Instant Clinic"
+                          }
+                        />
                         <AvatarFallback className="bg-gradient-hero text-primary-foreground">
                           <Stethoscope className="w-6 h-6" />
                         </AvatarFallback>
