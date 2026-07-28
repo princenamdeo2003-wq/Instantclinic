@@ -40,7 +40,7 @@ const Header = () => {
               Instant<span className="text-primary">Clinic</span>
             </span>
             <span className="mt-0.5 hidden sm:block text-[9px] font-medium tracking-wide text-muted-foreground whitespace-nowrap">
-              MSME Reg. UDYAM-MP-40-0034939
+              MSME Reg. UDYAM-MP-40-0034929
             </span>
           </span>
         </Link>

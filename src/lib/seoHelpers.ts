@@ -63,7 +63,7 @@ export const organizationSchema = {
   identifier: {
     "@type": "PropertyValue",
     name: "MSME Udyam Registration Number",
-    value: "UDYAM-MP-40-0034939",
+    value: "UDYAM-MP-40-0034929",
   },
   description:
     "Online doctor consultation platform in India — connect with verified doctors via video, chat or in-clinic visit, 24/7.",

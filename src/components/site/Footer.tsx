@@ -27,7 +27,7 @@ const Footer = () => (
           </p>
           <div className="mt-4 inline-flex flex-col gap-0.5 rounded-xl border border-background/25 bg-background/10 px-3.5 py-2.5">
             <span className="text-[11px] uppercase tracking-[0.14em] text-background/70">MSME Registered</span>
-            <span className="text-sm font-medium">Reg. No. UDYAM-MP-40-0034939</span>
+            <span className="text-sm font-medium">Reg. No. UDYAM-MP-40-0034929</span>
           </div>
         </div>
 
