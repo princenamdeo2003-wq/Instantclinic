@@ -39,8 +39,9 @@ const Header = () => {
             <span className="font-display text-xl font-semibold tracking-tight whitespace-nowrap">
               Instant<span className="text-primary">Clinic</span>
             </span>
-            <span className="mt-0.5 hidden sm:block text-[9px] font-medium tracking-wide text-muted-foreground whitespace-nowrap">
-              MSME Reg. UDYAM-MP-40-0034929
+            <span className="mt-0.5 block text-[8px] sm:text-[9px] font-medium tracking-wide text-muted-foreground whitespace-nowrap">
+              <span className="sm:hidden">UDYAM-MP-40-0034929</span>
+              <span className="hidden sm:inline">MSME Reg. UDYAM-MP-40-0034929</span>
             </span>
           </span>
         </Link>
