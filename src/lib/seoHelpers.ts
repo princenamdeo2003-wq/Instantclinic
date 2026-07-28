@@ -196,6 +196,34 @@ export const websiteSchema = {
   url: SITE_URL,
 };
 
+/** Footer / primary navigation exposed to search engines as SiteNavigationElement. */
+export const SITE_NAVIGATION: { name: string; path: string }[] = [
+  { name: "Home", path: "/" },
+  { name: "Services", path: "/#services" },
+  { name: "How it works", path: "/#how" },
+  { name: "Health awareness", path: "/#awareness" },
+  { name: "All doctors", path: "/doctors" },
+  { name: "Book offline appointment", path: "/book-offline" },
+  { name: "Health blog", path: "/blog" },
+  { name: "About us", path: "/about" },
+  { name: "FAQ", path: "/#faq" },
+  { name: "Connect AI assistant", path: "/connect" },
+  { name: "Privacy policy", path: "/privacy" },
+  { name: "Terms and conditions", path: "/terms" },
+];
+
+export const siteNavigationSchema = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  name: "Instant Clinic site navigation",
+  itemListElement: SITE_NAVIGATION.map((item, i) => ({
+    "@type": "SiteNavigationElement",
+    position: i + 1,
+    name: item.name,
+    url: `${SITE_URL}${item.path}`,
+  })),
+};
+
 type Crumb = { name: string; url: string };
 
 export const breadcrumbSchema = (crumbs: Crumb[]) => ({

@@ -12,6 +12,7 @@ import CTA from "@/components/site/CTA";
 import Footer from "@/components/site/Footer";
 import { useEffect } from "react";
 import { applySeo } from "@/lib/seo";
+import { siteNavigationSchema } from "@/lib/seoHelpers";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { HelpCircle } from "lucide-react";
 
@@ -66,6 +67,7 @@ const Index = () => {
         "hair fall treatment online","anxiety depression doctor online","pregnancy consultation online",
       ],
       jsonLd: [
+        siteNavigationSchema,
         {
           "@context": "https://schema.org",
           "@type": "Organization",
