@@ -68,7 +68,7 @@ const DoctorPublic = () => {
           ...doc,
           profile: {
             full_name: doc.full_name,
-            phone: doc.phone ?? null,
+            phone: null,
           },
         };
         setDoctor(merged);
@@ -180,7 +180,7 @@ const DoctorPublic = () => {
                 name: `${name} Clinic`,
                 url: canonical,
                 image: doc.photo_url || undefined,
-                telephone: doc.phone || undefined,
+                telephone: doc.whatsapp_phone || undefined,
                 address: doc.address || undefined,
                 city: city || undefined,
                 hasMap: doc.clinic_map_url || undefined,
