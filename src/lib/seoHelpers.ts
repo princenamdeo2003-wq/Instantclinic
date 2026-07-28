@@ -60,6 +60,11 @@ export const organizationSchema = {
   image: `${SITE_URL}/logo.jpeg`,
   areaServed: { "@type": "Country", name: "India" },
   priceRange: "₹₹",
+  identifier: {
+    "@type": "PropertyValue",
+    name: "MSME Udyam Registration Number",
+    value: "UDYAM-MP-40-0034939",
+  },
   description:
     "Online doctor consultation platform in India — connect with verified doctors via video, chat or in-clinic visit, 24/7.",
   medicalSpecialty: [

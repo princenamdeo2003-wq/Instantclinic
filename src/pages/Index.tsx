@@ -76,6 +76,11 @@ const Index = () => {
           sameAs: ["https://www.instantclinic.online"],
           description:
             "Instant Clinic connects patients with verified doctors for online video consultations, chat and in-clinic visits across India.",
+          identifier: {
+            "@type": "PropertyValue",
+            name: "MSME Udyam Registration Number",
+            value: "UDYAM-MP-40-0034939",
+          },
           email: "drprince@instantclinic.online",
           contactPoint: {
             "@type": "ContactPoint",
