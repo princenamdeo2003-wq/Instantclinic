@@ -35,9 +35,15 @@ const Header = () => {
             height={44}
             className="w-11 h-11 rounded-xl object-contain shadow-soft group-hover:shadow-glow transition-smooth"
           />
-          <span className="font-display text-xl font-semibold tracking-tight">
-            Instant<span className="text-primary">Clinic</span>
+          <span className="flex flex-col leading-none">
+            <span className="font-display text-xl font-semibold tracking-tight">
+              Instant<span className="text-primary">Clinic</span>
+            </span>
+            <span className="mt-0.5 text-[9px] font-medium tracking-wide text-muted-foreground">
+              MSME Reg. UDYAM-MP-40-0034939
+            </span>
           </span>
+
         </Link>
 
         <nav className="hidden md:flex items-center gap-8">
