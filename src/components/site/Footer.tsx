@@ -62,7 +62,10 @@ const Footer = () => (
           <ul className="space-y-2.5">
             <li><Link to="/about" className="text-background/80 hover:text-background transition-smooth text-sm">About us</Link></li>
             <li><Link to="/doctors" className="text-background/80 hover:text-background transition-smooth text-sm">All doctors</Link></li>
+            <li><Link to="/#how" className="text-background/80 hover:text-background transition-smooth text-sm">How it works</Link></li>
             <li><Link to="/blog" className="text-background/80 hover:text-background transition-smooth text-sm">Health blog</Link></li>
+            <li><Link to="/#awareness" className="text-background/80 hover:text-background transition-smooth text-sm">Health awareness</Link></li>
+            <li><Link to="/privacy" className="text-background/80 hover:text-background transition-smooth text-sm">Privacy</Link></li>
             <li><Link to="/#faq" className="text-background/80 hover:text-background transition-smooth text-sm">FAQ</Link></li>
             <li><Link to="/connect" className="text-background/80 hover:text-background transition-smooth text-sm">Connect AI assistant</Link></li>
             <li><Link to="/auth" className="text-background/80 hover:text-background transition-smooth text-sm">Sign in</Link></li>
