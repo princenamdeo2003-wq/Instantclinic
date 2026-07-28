@@ -24,11 +24,11 @@ const Hero = () => {
           </div>
 
           <h1 className="font-display text-[2.75rem] sm:text-6xl lg:text-[5.25rem] font-semibold leading-[0.98] tracking-[-0.02em] text-foreground">
-            Online doctor
+            Online Doctor
             <br />
-            consultation,
+            Consultation &amp; Clinic Visits
             <br />
-            <span className="italic font-normal text-primary">on your time.</span>
+            <span className="italic font-normal text-primary">— Instant Clinic</span>
           </h1>
 
           <p className="mt-7 text-lg lg:text-xl text-muted-foreground max-w-xl leading-[1.55]">
