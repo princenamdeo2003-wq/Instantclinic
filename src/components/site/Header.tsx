@@ -27,32 +27,32 @@ const Header = () => {
   return (
     <header className="fixed top-0 inset-x-0 z-50 backdrop-blur-md bg-background/75 border-b border-border/50">
       <div className="container flex h-18 items-center justify-between py-4">
-        <Link to="/" className="flex items-center gap-2.5 group" aria-label="Instant Clinic home">
+        <Link to="/" className="flex items-center gap-2.5 group shrink-0 min-w-0" aria-label="Instant Clinic home">
           <img
             src={logo}
             alt="Instant Clinic logo"
             width={44}
             height={44}
-            className="w-11 h-11 rounded-xl object-contain shadow-soft group-hover:shadow-glow transition-smooth"
+            className="w-11 h-11 shrink-0 rounded-xl object-contain shadow-soft group-hover:shadow-glow transition-smooth"
           />
-          <span className="flex flex-col leading-none">
-            <span className="font-display text-xl font-semibold tracking-tight">
+          <span className="flex flex-col leading-none min-w-0">
+            <span className="font-display text-xl font-semibold tracking-tight whitespace-nowrap">
               Instant<span className="text-primary">Clinic</span>
             </span>
-            <span className="mt-0.5 text-[9px] font-medium tracking-wide text-muted-foreground">
+            <span className="mt-0.5 hidden sm:block text-[9px] font-medium tracking-wide text-muted-foreground whitespace-nowrap">
               MSME Reg. UDYAM-MP-40-0034939
             </span>
           </span>
-
         </Link>
 
-        <nav className="hidden md:flex items-center gap-8">
+        <nav className="hidden md:flex items-center gap-4 lg:gap-8 min-w-0">
           {nav.map((n) => (
-            <a key={n.label} href={n.href} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-smooth">
+            <a key={n.label} href={n.href} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-smooth whitespace-nowrap">
               {n.label}
             </a>
           ))}
         </nav>
+
 
         <div className="hidden md:flex items-center gap-2">
           {user ? (
