@@ -67,6 +67,7 @@ const Index = () => {
         "hair fall treatment online","anxiety depression doctor online","pregnancy consultation online",
       ],
       jsonLd: [
+        siteNavigationSchema,
         {
           "@context": "https://schema.org",
           "@type": "Organization",
