@@ -8,8 +8,10 @@
   Both are listed in /robots.txt so crawlers always pick up new doctor,
   specialty and city pages without a redeploy.
 
-  Routes intentionally NOT listed (they are noindex):
-    /auth, /reset-password, /onboarding, /patient/*, /doctor/*, /admin/*, /call/*
+  Routes intentionally NOT listed (they are private / noindex utility pages):
+    /auth, /reset-password, /onboarding, /unsubscribe, /hospital,
+    /patient/*, /doctor/*, /admin/*, /call/:room, /.lovable/*
+
 -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <!-- Core pages -->
