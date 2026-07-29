@@ -998,32 +998,12 @@ export type Database = {
       }
     }
     Functions: {
-      appointment_doctor_patient_match: {
-        Args: { _doctor_id: string; _id: string; _patient_id: string }
-        Returns: boolean
-      }
-      appointment_immutable_fields_match: {
-        Args: {
-          _doctor_id: string
-          _doctor_notes: string
-          _id: string
-          _meeting_link: string
-          _patient_id: string
-          _scheduled_at: string
-          _visit_type: string
-        }
-        Returns: boolean
-      }
       call_next_token: {
         Args: { _target_date?: string }
         Returns: {
           current_serving: number
           queue_day: string
         }[]
-      }
-      can_chat_appointment: {
-        Args: { _appointment: string; _user: string }
-        Returns: boolean
       }
       delete_email: {
         Args: { message_id: number; queue_name: string }
@@ -1037,10 +1017,6 @@ export type Database = {
           review_count: number
         }[]
       }
-      doctor_treats_patient: {
-        Args: { _doctor_user: string; _patient_id: string }
-        Returns: boolean
-      }
       email_queue_dispatch: { Args: never; Returns: undefined }
       enqueue_email: {
         Args: { payload: Json; queue_name: string }
@@ -1049,13 +1025,6 @@ export type Database = {
       get_my_roles: {
         Args: never
         Returns: Database["public"]["Enums"]["app_role"][]
-      }
-      has_role: {
-        Args: {
-          _role: Database["public"]["Enums"]["app_role"]
-          _user_id: string
-        }
-        Returns: boolean
       }
       move_to_dlq: {
         Args: {
@@ -1066,16 +1035,8 @@ export type Database = {
         }
         Returns: number
       }
-      owns_hospital: {
-        Args: { _hospital: string; _user: string }
-        Returns: boolean
-      }
       patient_had_appointment_with_doctor: {
         Args: { _doctor: string; _user: string }
-        Returns: boolean
-      }
-      patient_sees_doctor: {
-        Args: { _doctor_user: string; _patient_user: string }
         Returns: boolean
       }
       public_stats: {
