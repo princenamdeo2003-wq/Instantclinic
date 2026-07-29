@@ -151,7 +151,7 @@ const Auth = () => {
     } else if (detail) {
       message = decodeURIComponent(detail.replace(/\+/g, " "));
     }
-    toast.error(message);
+    setAlert({ scope: "oauth", message });
     window.history.replaceState({}, "", window.location.pathname);
   }, [searchParams]);
 
