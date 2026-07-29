@@ -1,7 +1,28 @@
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 
-const CTA = () => (
+const CTA = () => {
+  const [patients, setPatients] = useState<number | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      const { data, error } = await supabase.functions.invoke("public-stats");
+      if (cancelled || error || !data) return;
+      setPatients(Number((data as { patients_count?: number }).patients_count) || 0);
+    };
+    load();
+    // keep the number fresh while the page stays open
+    const id = setInterval(load, 5 * 60 * 1000);
+    return () => {
+      cancelled = true;
+      clearInterval(id);
+    };
+  }, []);
+
+  return (
   <section className="py-24 lg:py-32 bg-background">
     <div className="container">
       <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-hero text-primary-foreground p-12 lg:p-20 text-center shadow-elevated">
