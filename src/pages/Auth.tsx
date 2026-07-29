@@ -116,61 +116,89 @@ const Auth = () => {
   }, [user, roles, loading, navigate, nextPath]);
 
 
-  const handleSignIn = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const fd = new FormData(e.currentTarget);
-    const email = String(fd.get("email") || "");
-    const password = String(fd.get("password") || "");
+  // ---- Password sign-in ----
+  const submitSignIn = async (email: string, password: string) => {
+    clearScope("signin");
     const ev = emailSchema.safeParse(email);
     const pv = passwordSchema.safeParse(password);
-    if (!ev.success) return toast.error(ev.error.issues[0].message);
-    if (!pv.success) return toast.error(pv.error.issues[0].message);
+    const fe: Record<string, string> = {};
+    if (!ev.success) fe["si-email"] = ev.error.issues[0].message;
+    if (!pv.success) fe["si-password"] = pv.error.issues[0].message;
+    if (Object.keys(fe).length) return setFieldErrors((p) => ({ ...p, ...fe }));
+
     setBusy(true);
-    const { error } = await supabase.auth.signInWithPassword({ email: ev.data, password: pv.data });
+    const { error } = await supabase.auth.signInWithPassword({ email: ev.data!, password: pv.data! });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) {
+      const m = error.message || "";
+      let message = m;
+      if (/invalid login credentials/i.test(m)) message = "That email and password don't match. Check them and try again.";
+      else if (/email not confirmed/i.test(m)) message = "Please confirm your email address first, then sign in.";
+      else if (/rate limit|too many/i.test(m)) message = "Too many attempts. Please wait a minute and try again.";
+      else if (/network|fetch|timeout/i.test(m)) message = "Network problem. Check your connection and try again.";
+      return setAlert({ scope: "signin", message, retry: () => submitSignIn(email, password) });
+    }
     toast.success("Welcome back!");
   };
 
-  const handleSignUp = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSignIn = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
-    const name = String(fd.get("name") || "");
-    const email = String(fd.get("email") || "");
-    const password = String(fd.get("password") || "");
-    const phone = String(fd.get("phone") || "").trim();
+    return submitSignIn(String(fd.get("email") || ""), String(fd.get("password") || ""));
+  };
+
+  // ---- Sign up ----
+  const submitSignUp = async (name: string, email: string, password: string, phone: string) => {
+    clearScope("signup");
     const nv = nameSchema.safeParse(name);
     const ev = emailSchema.safeParse(email);
     const pv = passwordSchema.safeParse(password);
-    if (!nv.success) return toast.error(nv.error.issues[0].message);
-    if (!ev.success) return toast.error(ev.error.issues[0].message);
-    if (!pv.success) return toast.error(pv.error.issues[0].message);
-    let phoneClean: string | undefined;
-    if (phone) {
-      const ph = phoneSchema.safeParse(phone);
-      if (!ph.success) return toast.error(ph.error.issues[0].message);
-      phoneClean = ph.data;
-    }
+    const ph = phone ? phoneSchema.safeParse(phone) : null;
+    const fe: Record<string, string> = {};
+    if (!nv.success) fe["su-name"] = nv.error.issues[0].message;
+    if (!ev.success) fe["su-email"] = ev.error.issues[0].message;
+    if (!pv.success) fe["su-password"] = pv.error.issues[0].message;
+    if (ph && !ph.success) fe["su-phone"] = ph.error.issues[0].message;
+    if (Object.keys(fe).length) return setFieldErrors((p) => ({ ...p, ...fe }));
+
     setBusy(true);
     const { error } = await supabase.auth.signUp({
-      email: ev.data,
-      password: pv.data,
+      email: ev.data!,
+      password: pv.data!,
       options: {
-        data: { full_name: nv.data, ...(phoneClean ? { phone: phoneClean } : {}) },
+        data: { full_name: nv.data!, ...(ph?.success ? { phone: ph.data } : {}) },
         emailRedirectTo: returnUrl,
       },
     });
     setBusy(false);
     if (error) {
-      if ((error as { code?: string }).code === "weak_password" || /weak/i.test(error.message)) {
-        return toast.error("That password appears in known data breaches. Please pick a stronger, unique password.");
+      const m = error.message || "";
+      if ((error as { code?: string }).code === "weak_password" || /weak/i.test(m)) {
+        return setFieldErrors((p) => ({
+          ...p,
+          "su-password": "This password appears in known data breaches. Pick a stronger, unique one.",
+        }));
       }
-      if (/already registered|already been registered/i.test(error.message)) {
-        return toast.error("This email is already registered. Try signing in instead.");
+      if (/already registered|already been registered/i.test(m)) {
+        return setFieldErrors((p) => ({ ...p, "su-email": "This email is already registered — try signing in instead." }));
       }
-      return toast.error(error.message);
+      const message = /network|fetch|timeout/i.test(m)
+        ? "Network problem. Check your connection and try again."
+        : m || "We couldn't create your account. Please try again.";
+      return setAlert({ scope: "signup", message, retry: () => submitSignUp(name, email, password, phone) });
     }
     toast.success("Account created! You're all set.");
+  };
+
+  const handleSignUp = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    return submitSignUp(
+      String(fd.get("name") || ""),
+      String(fd.get("email") || ""),
+      String(fd.get("password") || ""),
+      String(fd.get("phone") || "").trim(),
+    );
   };
 
   const oauthErrorMessage = (provider: string, raw?: string) => {
@@ -183,12 +211,17 @@ const Auth = () => {
   };
 
   const handleOAuth = async (provider: "google" | "apple", label: string) => {
+    clearScope("oauth");
     setBusy(true);
     try {
       const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: returnUrl });
       if (result.error) {
         setBusy(false);
-        return toast.error(oauthErrorMessage(label, result.error.message));
+        return setAlert({
+          scope: "oauth",
+          message: oauthErrorMessage(label, result.error.message),
+          retry: () => handleOAuth(provider, label),
+        });
       }
       if (result.redirected) return; // browser navigates away
       // Popup flow: session is set — the auth effect handles routing.
@@ -196,7 +229,11 @@ const Auth = () => {
       toast.success("Signed in!");
     } catch (err) {
       setBusy(false);
-      toast.error(oauthErrorMessage(label, err instanceof Error ? err.message : undefined));
+      setAlert({
+        scope: "oauth",
+        message: oauthErrorMessage(label, err instanceof Error ? err.message : undefined),
+        retry: () => handleOAuth(provider, label),
+      });
     }
   };
 
@@ -205,50 +242,60 @@ const Auth = () => {
 
 
   // ---- OTP (email) login ----
-  const handleRequestOtp = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const fd = new FormData(e.currentTarget);
-    const email = String(fd.get("otp-email") || "");
-    const phone = String(fd.get("otp-phone") || "").trim();
+  const submitRequestOtp = async (email: string, phone: string) => {
+    clearScope("otp");
     const ev = emailSchema.safeParse(email);
-    if (!ev.success) return toast.error(ev.error.issues[0].message);
-    if (phone) {
-      const ph = phoneSchema.safeParse(phone);
-      if (!ph.success) return toast.error(ph.error.issues[0].message);
-      setOtpPhone(ph.data);
-    } else {
-      setOtpPhone("");
-    }
+    const ph = phone ? phoneSchema.safeParse(phone) : null;
+    const fe: Record<string, string> = {};
+    if (!ev.success) fe["otp-email"] = ev.error.issues[0].message;
+    if (ph && !ph.success) fe["otp-phone"] = ph.error.issues[0].message;
+    if (Object.keys(fe).length) return setFieldErrors((p) => ({ ...p, ...fe }));
+    setOtpPhone(ph?.success ? ph.data : "");
+
     setBusy(true);
     const { error } = await supabase.auth.signInWithOtp({
-      email: ev.data,
+      email: ev.data!,
       options: {
         emailRedirectTo: returnUrl,
         shouldCreateUser: true,
-        data: phone ? { phone } : undefined,
+        data: ph?.success ? { phone: ph.data } : undefined,
       },
     });
     setBusy(false);
-    if (error) return toast.error(error.message);
-    setOtpEmail(ev.data);
+    if (error) {
+      const m = error.message || "";
+      const message = /rate limit|too many|over_email_send/i.test(m)
+        ? "We've sent too many codes recently. Please wait a minute and try again."
+        : m || "We couldn't send the code. Please try again.";
+      return setAlert({ scope: "otp", message, retry: () => submitRequestOtp(email, phone) });
+    }
+    setOtpEmail(ev.data!);
     setOtpStep("verify");
     toast.success("Code sent to your email.");
   };
 
-  const handleVerifyOtp = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleRequestOtp = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
-    const code = String(fd.get("otp-code") || "");
+    return submitRequestOtp(String(fd.get("otp-email") || ""), String(fd.get("otp-phone") || "").trim());
+  };
+
+  const submitVerifyOtp = async (code: string) => {
+    clearScope("otp");
     const ov = otpSchema.safeParse(code);
-    if (!ov.success) return toast.error(ov.error.issues[0].message);
+    if (!ov.success) return setFieldErrors((p) => ({ ...p, "otp-code": ov.error.issues[0].message }));
     setBusy(true);
-    const { error } = await supabase.auth.verifyOtp({
-      email: otpEmail,
-      token: ov.data,
-      type: "email",
-    });
+    const { error } = await supabase.auth.verifyOtp({ email: otpEmail, token: ov.data, type: "email" });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) {
+      const m = error.message || "";
+      const message = /expired/i.test(m)
+        ? "That code has expired. Send yourself a new one."
+        : /invalid|token/i.test(m)
+          ? "That code isn't correct. Check the email and try again."
+          : m || "We couldn't verify the code. Please try again.";
+      return setAlert({ scope: "otp", message, retry: () => submitVerifyOtp(code) });
+    }
     toast.success("Signed in!");
     // Best-effort: persist phone on profile after first sign-in via OTP.
     if (otpPhone) {
@@ -259,33 +306,62 @@ const Auth = () => {
     }
   };
 
+  const handleVerifyOtp = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    return submitVerifyOtp(String(fd.get("otp-code") || ""));
+  };
+
   const handleResendOtp = async () => {
     if (!otpEmail) return;
+    clearScope("otp");
     setBusy(true);
     const { error } = await supabase.auth.signInWithOtp({
       email: otpEmail,
       options: { emailRedirectTo: returnUrl, shouldCreateUser: true },
     });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) {
+      return setAlert({
+        scope: "otp",
+        message: /rate limit|too many|over_email_send/i.test(error.message)
+          ? "We've sent too many codes recently. Please wait a minute and try again."
+          : error.message,
+        retry: handleResendOtp,
+      });
+    }
     toast.success("New code sent.");
   };
 
   // ---- Forgot password ----
-  const handleForgotPassword = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const ev = emailSchema.safeParse(forgotEmail);
-    if (!ev.success) return toast.error(ev.error.issues[0].message);
+  const submitForgotPassword = async (email: string) => {
+    clearScope("forgot");
+    const ev = emailSchema.safeParse(email);
+    if (!ev.success) return setFieldErrors((p) => ({ ...p, "fp-email": ev.error.issues[0].message }));
     setBusy(true);
     const { error } = await supabase.auth.resetPasswordForEmail(ev.data, {
       redirectTo: `${window.location.origin}/reset-password`,
     });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) {
+      return setAlert({
+        scope: "forgot",
+        message: /rate limit|too many/i.test(error.message)
+          ? "Too many reset requests. Please wait a minute and try again."
+          : error.message,
+        retry: () => submitForgotPassword(email),
+      });
+    }
     toast.success("If that email exists, a reset link is on its way.");
     setForgotOpen(false);
     setForgotEmail("");
   };
+
+  const handleForgotPassword = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    return submitForgotPassword(forgotEmail);
+  };
+
 
   return (
     <div className="min-h-screen grid lg:grid-cols-2 bg-background">
