@@ -458,10 +458,12 @@ const Auth = () => {
 
             {/* Password sign-in */}
             <TabsContent value="signin">
-              <form onSubmit={handleSignIn} className="space-y-4">
+              <form onSubmit={handleSignIn} className="space-y-4" noValidate>
+                <FormAlert scope="signin" />
                 <div className="space-y-2">
                   <Label htmlFor="si-email">Email</Label>
-                  <Input id="si-email" name="email" type="email" required placeholder="you@example.com" />
+                  <Input id="si-email" name="email" type="email" required placeholder="you@example.com" {...inputProps("si-email")} />
+                  <FieldError id="si-email" />
                 </div>
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
@@ -474,13 +476,15 @@ const Auth = () => {
                       <KeyRound className="w-3 h-3" /> Forgot password?
                     </button>
                   </div>
-                  <Input id="si-password" name="password" type="password" required minLength={6} />
+                  <Input id="si-password" name="password" type="password" required minLength={6} {...inputProps("si-password")} />
+                  <FieldError id="si-password" />
                 </div>
                 <Button type="submit" variant="hero" size="lg" className="w-full" disabled={busy}>
                   {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : "Sign in"}
                 </Button>
               </form>
             </TabsContent>
+
 
             {/* OTP sign-in */}
             <TabsContent value="otp">
