@@ -655,7 +655,8 @@ const Auth = () => {
               Enter the email on your account and we'll send you a secure link to choose a new password.
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleForgotPassword} className="space-y-4">
+          <form onSubmit={handleForgotPassword} className="space-y-4" noValidate>
+            <FormAlert scope="forgot" />
             <div className="space-y-2">
               <Label htmlFor="fp-email">Email</Label>
               <Input
@@ -663,10 +664,15 @@ const Auth = () => {
                 type="email"
                 required
                 value={forgotEmail}
-                onChange={(e) => setForgotEmail(e.target.value)}
+                onChange={(e) => { setForgotEmail(e.target.value); clearField("fp-email"); }}
                 placeholder="you@example.com"
+                aria-invalid={Boolean(fieldErrors["fp-email"])}
+                aria-describedby={fieldErrors["fp-email"] ? "fp-email-error" : undefined}
+                className={fieldErrors["fp-email"] ? "border-destructive focus-visible:ring-destructive" : undefined}
               />
+              <FieldError id="fp-email" />
             </div>
+
             <DialogFooter>
               <Button type="button" variant="ghost" onClick={() => setForgotOpen(false)}>
                 Cancel
