@@ -12,7 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
-import { Stethoscope, Loader2, Smartphone, Mail, KeyRound, ArrowLeft } from "lucide-react";
+import { Stethoscope, Loader2, Smartphone, Mail, KeyRound, ArrowLeft, AlertCircle, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { applySeo } from "@/lib/seo";
 
