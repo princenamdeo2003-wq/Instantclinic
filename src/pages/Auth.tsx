@@ -74,6 +74,38 @@ const Auth = () => {
     });
   }, []);
 
+  // Surface a clear message when the return link is unusable, or when the
+  // identity provider bounced back with an error.
+  useEffect(() => {
+    if (rawNext && !nextPath) {
+      toast.error("That sign-in link looked unsafe, so we'll take you to the home page after signing in.");
+    }
+  }, [rawNext, nextPath]);
+
+  useEffect(() => {
+    const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const code = searchParams.get("error") ?? searchParams.get("error_code") ?? hash.get("error") ?? hash.get("error_code");
+    if (!code) return;
+    const detail = searchParams.get("error_description") ?? hash.get("error_description") ?? "";
+    const text = `${code} ${detail}`;
+    let message = "Sign-in couldn't be completed. Please try again.";
+    if (/access_denied|denied|cancel/i.test(text)) {
+      message = "You cancelled the sign-in. Please try again when you're ready.";
+    } else if (/redirect|bad_oauth_state|state/i.test(text)) {
+      message = "Sign-in couldn't return to Instant Clinic securely. Please start again from this page.";
+    } else if (/expired|otp_expired/i.test(text)) {
+      message = "That link has expired. Request a new one and try again.";
+    } else if (/provider|unsupported/i.test(text)) {
+      message = "That sign-in method isn't available right now. Please use email instead.";
+    } else if (detail) {
+      message = decodeURIComponent(detail.replace(/\+/g, " "));
+    }
+    toast.error(message);
+    window.history.replaceState({}, "", window.location.pathname);
+  }, [searchParams]);
+
+
+
   useEffect(() => {
     if (loading || !user) return;
     if (nextPath) navigate(nextPath, { replace: true });
