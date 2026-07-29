@@ -23,6 +23,26 @@ const nameSchema = z.string().trim().min(2, "Enter your name").max(100);
 const phoneSchema = z.string().trim().regex(/^\+?[0-9]{7,15}$/, "Enter a valid mobile number");
 const otpSchema = z.string().trim().regex(/^[0-9]{6}$/, "Enter the 6-digit code");
 
+/**
+ * Accepts only a safe same-origin relative path (e.g. "/patient?tab=1").
+ * Rejects absolute URLs, protocol-relative ("//evil.com"), backslash tricks
+ * ("/\evil.com") and anything that resolves to another origin.
+ */
+const safeNextPath = (raw: string): string => {
+  if (!raw) return "";
+  const value = raw.trim();
+  if (!value.startsWith("/")) return "";
+  if (/^\/[/\\]/.test(value)) return "";
+  if (/[\u0000-\u001f\s]/.test(value)) return "";
+  try {
+    const url = new URL(value, window.location.origin);
+    if (url.origin !== window.location.origin) return "";
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return "";
+  }
+};
+
 const Auth = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -30,10 +50,9 @@ const Auth = () => {
   const [busy, setBusy] = useState(false);
 
   // Same-origin relative return path (used by the OAuth consent flow).
-  const nextPath = useMemo(() => {
-    const raw = searchParams.get("next") ?? "";
-    return /^\/(?!\/)/.test(raw) ? raw : "";
-  }, [searchParams]);
+  const rawNext = searchParams.get("next") ?? "";
+  const nextPath = useMemo(() => safeNextPath(rawNext), [rawNext]);
+
   const returnUrl = nextPath ? `${window.location.origin}${nextPath}` : window.location.origin;
 
   // OTP state
