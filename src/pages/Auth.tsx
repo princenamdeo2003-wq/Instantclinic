@@ -584,14 +584,17 @@ const Auth = () => {
 
             {/* Sign up */}
             <TabsContent value="signup">
-              <form onSubmit={handleSignUp} className="space-y-4">
+              <form onSubmit={handleSignUp} className="space-y-4" noValidate>
+                <FormAlert scope="signup" />
                 <div className="space-y-2">
                   <Label htmlFor="su-name">Full name</Label>
-                  <Input id="su-name" name="name" type="text" required maxLength={100} />
+                  <Input id="su-name" name="name" type="text" required maxLength={100} {...inputProps("su-name")} />
+                  <FieldError id="su-name" />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="su-email">Email</Label>
-                  <Input id="su-email" name="email" type="email" required />
+                  <Input id="su-email" name="email" type="email" required {...inputProps("su-email")} />
+                  <FieldError id="su-email" />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="su-phone">Mobile (optional)</Label>
@@ -602,12 +605,16 @@ const Auth = () => {
                     inputMode="tel"
                     placeholder="+91 98xxxxxxxx"
                     maxLength={16}
+                    {...inputProps("su-phone")}
                   />
+                  <FieldError id="su-phone" />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="su-password">Password</Label>
-                  <Input id="su-password" name="password" type="password" required minLength={6} />
+                  <Input id="su-password" name="password" type="password" required minLength={6} {...inputProps("su-password")} />
+                  <FieldError id="su-password" />
                 </div>
+
                 <Button type="submit" variant="hero" size="lg" className="w-full" disabled={busy}>
                   {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : "Create account"}
                 </Button>
