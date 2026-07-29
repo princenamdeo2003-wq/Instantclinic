@@ -489,7 +489,8 @@ const Auth = () => {
             {/* OTP sign-in */}
             <TabsContent value="otp">
               {otpStep === "request" ? (
-                <form onSubmit={handleRequestOtp} className="space-y-4">
+                <form onSubmit={handleRequestOtp} className="space-y-4" noValidate>
+                  <FormAlert scope="otp" />
                   <div className="space-y-2">
                     <Label htmlFor="otp-phone" className="flex items-center gap-2">
                       <Smartphone className="w-4 h-4" /> Mobile number
@@ -502,7 +503,9 @@ const Auth = () => {
                       autoComplete="tel"
                       placeholder="+91 98xxxxxxxx"
                       maxLength={16}
+                      {...inputProps("otp-phone")}
                     />
+                    <FieldError id="otp-phone" />
                     <p className="text-xs text-muted-foreground">
                       We'll save this on your profile so doctors can contact you.
                     </p>
@@ -518,8 +521,11 @@ const Auth = () => {
                       required
                       placeholder="you@example.com"
                       autoComplete="email"
+                      {...inputProps("otp-email")}
                     />
+                    <FieldError id="otp-email" />
                   </div>
+
                   <Button type="submit" variant="hero" size="lg" className="w-full" disabled={busy}>
                     {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : "Send 6-digit code"}
                   </Button>
