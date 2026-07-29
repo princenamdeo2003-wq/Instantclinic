@@ -534,7 +534,8 @@ const Auth = () => {
                   </p>
                 </form>
               ) : (
-                <form onSubmit={handleVerifyOtp} className="space-y-4">
+                <form onSubmit={handleVerifyOtp} className="space-y-4" noValidate>
+                  <FormAlert scope="otp" />
                   <button
                     type="button"
                     onClick={() => { setOtpStep("request"); }}
@@ -553,8 +554,13 @@ const Auth = () => {
                       maxLength={6}
                       required
                       placeholder="••••••"
-                      className="text-center tracking-[0.5em] text-lg"
+                      aria-invalid={Boolean(fieldErrors["otp-code"])}
+                      aria-describedby={fieldErrors["otp-code"] ? "otp-code-error" : undefined}
+                      onChange={() => clearField("otp-code")}
+                      className={`text-center tracking-[0.5em] text-lg ${fieldErrors["otp-code"] ? "border-destructive focus-visible:ring-destructive" : ""}`}
                     />
+                    <FieldError id="otp-code" />
+
                     <p className="text-xs text-muted-foreground">
                       Sent to <span className="font-medium text-foreground">{otpEmail}</span>
                     </p>
