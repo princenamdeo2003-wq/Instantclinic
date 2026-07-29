@@ -55,10 +55,61 @@ const Auth = () => {
 
   const returnUrl = nextPath ? `${window.location.origin}${nextPath}` : window.location.origin;
 
+  // Inline error state
+  type Scope = "signin" | "signup" | "otp" | "oauth" | "forgot";
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [alert, setAlert] = useState<{ scope: Scope; message: string; retry?: () => void } | null>(null);
+  const clearScope = (scope: Scope) => {
+    setAlert((a) => (a?.scope === scope ? null : a));
+    setFieldErrors({});
+  };
+  const clearField = (id: string) =>
+    setFieldErrors((p) => (p[id] ? { ...p, [id]: "" } : p));
+
+  const FieldError = ({ id }: { id: string }) =>
+    fieldErrors[id] ? (
+      <p id={`${id}-error`} role="alert" className="text-xs text-destructive flex items-center gap-1">
+        <AlertCircle className="w-3 h-3 shrink-0" /> {fieldErrors[id]}
+      </p>
+    ) : null;
+
+  const FormAlert = ({ scope }: { scope: Scope }) =>
+    alert && alert.scope === scope ? (
+      <div
+        role="alert"
+        className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive space-y-2"
+      >
+        <p className="flex items-start gap-2">
+          <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+          <span>{alert.message}</span>
+        </p>
+        {alert.retry && (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={busy}
+            onClick={() => alert.retry?.()}
+            className="h-8"
+          >
+            <RefreshCw className="w-3.5 h-3.5" /> Try again
+          </Button>
+        )}
+      </div>
+    ) : null;
+
+  const inputProps = (id: string) => ({
+    "aria-invalid": Boolean(fieldErrors[id]),
+    "aria-describedby": fieldErrors[id] ? `${id}-error` : undefined,
+    onChange: () => clearField(id),
+    className: fieldErrors[id] ? "border-destructive focus-visible:ring-destructive" : undefined,
+  });
+
   // OTP state
   const [otpStep, setOtpStep] = useState<"request" | "verify">("request");
   const [otpEmail, setOtpEmail] = useState("");
   const [otpPhone, setOtpPhone] = useState("");
+
 
   // Forgot password
   const [forgotOpen, setForgotOpen] = useState(false);
