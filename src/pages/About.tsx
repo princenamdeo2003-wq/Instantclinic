@@ -29,7 +29,7 @@ const About = () => {
     applySeo({
       title: "About Instant Clinic | Verified Online Doctors in India",
       description:
-        "Founded by Dr. Prince Namdeo (MBBS), Instant Clinic connects patients across India with verified doctors for online video consultations, digital prescriptions and follow-ups — 24/7 from ₹199.",
+        "Founded by Dr. Prince Namdeo (MBBS), Instant Clinic connects patients across India with verified doctors for 24/7 video consultations from ₹199.",
       canonical: `${SITE_URL}/about`,
       keywords: [
         "about Instant Clinic",

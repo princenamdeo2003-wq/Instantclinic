@@ -49,7 +49,7 @@ const Index = () => {
     applySeo({
       title: "Online Doctor Consultation 24/7 in India | Instant Clinic",
       description:
-        "Consult verified MBBS doctors online 24/7 across India. Book video consultations from ₹199, chat with doctors and get digital prescriptions instantly on Instant Clinic.",
+        "Consult verified MBBS doctors online 24/7 across India. Book video visits from ₹199, chat with doctors and get digital prescriptions instantly.",
       canonical: `${origin}/`,
       keywords: [
         "online doctor consultation","online doctor","doctor online","consult doctor online",

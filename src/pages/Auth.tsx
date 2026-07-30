@@ -446,7 +446,7 @@ const Auth = () => {
             <span className="font-display text-lg font-semibold">Instant Clinic</span>
           </Link>
 
-          <h1 className="font-display text-3xl font-semibold mb-2">Welcome</h1>
+          <h1 className="font-display text-3xl font-semibold mb-2">Sign in or create your account</h1>
           <p className="text-muted-foreground mb-8">Sign in or create an account to continue.</p>
 
           <Tabs defaultValue="signin">
