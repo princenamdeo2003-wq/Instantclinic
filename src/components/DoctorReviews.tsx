@@ -9,7 +9,6 @@ import { toast } from "sonner";
 type Review = {
   id: string;
   doctor_id: string;
-  patient_user_id: string;
   rating: number;
   comment: string | null;
   created_at: string;
@@ -58,13 +57,24 @@ const DoctorReviews = ({ doctorId, doctorName }: { doctorId: string; doctorName?
   const [comment, setComment] = useState("");
   const [saving, setSaving] = useState(false);
 
-  const load = useCallback(async () => {
+  const [myReviewId, setMyReviewId] = useState<string | null>(null);
+
+  const load = useCallback(async (uid?: string | null) => {
     const { data } = await supabase
       .from("doctor_reviews")
-      .select("id, doctor_id, patient_user_id, rating, comment, created_at")
+      .select("id, doctor_id, rating, comment, created_at")
       .eq("doctor_id", doctorId)
       .order("created_at", { ascending: false });
     setReviews((data as Review[]) ?? []);
+    if (uid) {
+      const { data: mine } = await supabase
+        .from("doctor_reviews")
+        .select("id")
+        .eq("doctor_id", doctorId)
+        .eq("patient_user_id", uid)
+        .maybeSingle();
+      setMyReviewId(mine?.id ?? null);
+    }
     setLoading(false);
   }, [doctorId]);
 
@@ -80,11 +90,11 @@ const DoctorReviews = ({ doctorId, doctorName }: { doctorId: string; doctorName?
         });
         setCanReview(Boolean(ok));
       }
-      await load();
+      await load(uid);
     })();
   }, [doctorId, load]);
 
-  const myReview = userId ? reviews.find((r) => r.patient_user_id === userId) : undefined;
+  const myReview = myReviewId ? reviews.find((r) => r.id === myReviewId) : undefined;
 
   useEffect(() => {
     if (myReview) {
@@ -116,7 +126,7 @@ const DoctorReviews = ({ doctorId, doctorName }: { doctorId: string; doctorName?
       return;
     }
     toast.success(myReview ? "Review updated" : "Thanks for your review!");
-    load();
+    load(userId);
   };
 
   const remove = async () => {
@@ -129,7 +139,7 @@ const DoctorReviews = ({ doctorId, doctorName }: { doctorId: string; doctorName?
     setRating(0);
     setComment("");
     toast.success("Review removed");
-    load();
+    load(userId);
   };
 
   return (
@@ -207,7 +217,7 @@ const DoctorReviews = ({ doctorId, doctorName }: { doctorId: string; doctorName?
                     </span>
                   </div>
                   <div className="text-xs text-muted-foreground mt-1">
-                    {r.patient_user_id === userId ? "Your review" : "Verified patient"}
+                    {r.id === myReviewId ? "Your review" : "Verified patient"}
                   </div>
                   {r.comment && <p className="text-sm mt-2 leading-relaxed">{r.comment}</p>}
                 </li>

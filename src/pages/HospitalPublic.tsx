@@ -20,8 +20,29 @@ const HospitalPublic = () => {
     const load = async () => {
       if (!id) return;
       setLoading(true);
-      const { data: h } = await supabase.from("hospitals").select("*").eq("id", id).eq("status", "approved").maybeSingle();
-      setHospital(h ?? null);
+      const { data: h } = await supabase
+        .from("hospitals")
+        .select(
+          "id, name, kind, description, city, address, website, logo_url, instagram_url, facebook_url, youtube_url, status, created_at"
+        )
+        .eq("id", id)
+        .eq("status", "approved")
+        .maybeSingle();
+      let hospitalRow: any = h ?? null;
+      // Contact details (phone/email) are only readable by signed-in users.
+      if (hospitalRow) {
+        const { data: session } = await supabase.auth.getSession();
+        if (session.session) {
+          const { data: contact } = await supabase
+            .from("hospitals")
+            .select("phone, email")
+            .eq("id", hospitalRow.id)
+            .maybeSingle();
+          if (contact) hospitalRow = { ...hospitalRow, ...contact };
+        }
+      }
+      setHospital(hospitalRow);
+      const h2 = hospitalRow;
       if (h) {
         const [{ data: hd }, { data: sp }] = await Promise.all([
           supabase.from("hospital_doctors").select("id, doctors(id, specialty, qualifications, experience_years, photo_url, user_id, status)").eq("hospital_id", h.id),
@@ -49,7 +70,7 @@ const HospitalPublic = () => {
               name: h.name,
               url: `${origin}/h/${h.id}`,
               description: h.description || undefined,
-              telephone: h.phone || undefined,
+              telephone: h2?.phone || undefined,
               sameAs: [h.instagram_url, h.facebook_url, h.youtube_url, h.website].filter(Boolean),
               address: h.address || h.city ? { "@type": "PostalAddress", streetAddress: h.address || undefined, addressLocality: h.city || undefined, addressCountry: "IN" } : undefined,
             },
