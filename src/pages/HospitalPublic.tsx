@@ -70,7 +70,7 @@ const HospitalPublic = () => {
               name: h.name,
               url: `${origin}/h/${h.id}`,
               description: h.description || undefined,
-              telephone: h.phone || undefined,
+              telephone: h2?.phone || undefined,
               sameAs: [h.instagram_url, h.facebook_url, h.youtube_url, h.website].filter(Boolean),
               address: h.address || h.city ? { "@type": "PostalAddress", streetAddress: h.address || undefined, addressLocality: h.city || undefined, addressCountry: "IN" } : undefined,
             },
