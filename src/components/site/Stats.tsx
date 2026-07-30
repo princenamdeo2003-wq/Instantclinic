@@ -39,7 +39,7 @@ const Stats = () => {
           <div className="font-display text-5xl lg:text-6xl font-semibold tracking-tight">
             {loaded ? formatCount(counts.patients) : "—"}
           </div>
-          <div className="mt-2 text-sm text-primary-foreground/90">Patients treated</div>
+          <div className="mt-2 text-sm text-primary-foreground">Patients treated</div>
         </div>
 
 
@@ -48,7 +48,7 @@ const Stats = () => {
             <h3 className="font-display text-2xl lg:text-3xl font-semibold tracking-tight">
               Real patients. Real doctors. Real care.
             </h3>
-            <p className="mt-2 text-sm text-primary-foreground/85">
+            <p className="mt-2 text-sm text-primary-foreground">
               Book a verified doctor and get treated — from anywhere in India.
             </p>
           </div>

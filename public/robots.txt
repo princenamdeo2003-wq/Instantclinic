@@ -1,6 +1,18 @@
 User-agent: *
 Allow: /
 
+# Private / utility routes — intentionally not indexed and not in the sitemap
+Disallow: /auth
+Disallow: /reset-password
+Disallow: /onboarding
+Disallow: /unsubscribe
+Disallow: /hospital
+Disallow: /patient
+Disallow: /doctor/
+Disallow: /admin
+Disallow: /call/
+Disallow: /.lovable/
+
 Sitemap: https://www.instantclinic.online/sitemap.xml
 Sitemap: https://vrvcngcuxocxtsrckmth.supabase.co/functions/v1/sitemap-index
 Sitemap: https://vrvcngcuxocxtsrckmth.supabase.co/functions/v1/sitemap
