@@ -29,7 +29,7 @@ const HowItWorks = () => {
                 <div className="w-14 h-14 rounded-2xl bg-gradient-hero text-primary-foreground grid place-items-center shadow-soft">
                   <s.icon className="w-6 h-6" />
                 </div>
-                <span className="font-display text-5xl font-semibold text-primary/15">{s.n}</span>
+                <span className="font-display text-5xl font-semibold text-primary/70">{s.n}</span>
               </div>
               <h3 className="font-display text-2xl font-semibold mb-2">{s.title}</h3>
               <p className="text-muted-foreground leading-relaxed">{s.desc}</p>
