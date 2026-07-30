@@ -57,13 +57,24 @@ const DoctorReviews = ({ doctorId, doctorName }: { doctorId: string; doctorName?
   const [comment, setComment] = useState("");
   const [saving, setSaving] = useState(false);
 
-  const load = useCallback(async () => {
+  const [myReviewId, setMyReviewId] = useState<string | null>(null);
+
+  const load = useCallback(async (uid?: string | null) => {
     const { data } = await supabase
       .from("doctor_reviews")
-      .select("id, doctor_id, patient_user_id, rating, comment, created_at")
+      .select("id, doctor_id, rating, comment, created_at")
       .eq("doctor_id", doctorId)
       .order("created_at", { ascending: false });
     setReviews((data as Review[]) ?? []);
+    if (uid) {
+      const { data: mine } = await supabase
+        .from("doctor_reviews")
+        .select("id")
+        .eq("doctor_id", doctorId)
+        .eq("patient_user_id", uid)
+        .maybeSingle();
+      setMyReviewId(mine?.id ?? null);
+    }
     setLoading(false);
   }, [doctorId]);
 
@@ -79,11 +90,11 @@ const DoctorReviews = ({ doctorId, doctorName }: { doctorId: string; doctorName?
         });
         setCanReview(Boolean(ok));
       }
-      await load();
+      await load(uid);
     })();
   }, [doctorId, load]);
 
-  const myReview = userId ? reviews.find((r) => r.patient_user_id === userId) : undefined;
+  const myReview = myReviewId ? reviews.find((r) => r.id === myReviewId) : undefined;
 
   useEffect(() => {
     if (myReview) {
