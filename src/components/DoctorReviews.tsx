@@ -126,7 +126,7 @@ const DoctorReviews = ({ doctorId, doctorName }: { doctorId: string; doctorName?
       return;
     }
     toast.success(myReview ? "Review updated" : "Thanks for your review!");
-    load();
+    load(userId);
   };
 
   const remove = async () => {
@@ -139,7 +139,7 @@ const DoctorReviews = ({ doctorId, doctorName }: { doctorId: string; doctorName?
     setRating(0);
     setComment("");
     toast.success("Review removed");
-    load();
+    load(userId);
   };
 
   return (
