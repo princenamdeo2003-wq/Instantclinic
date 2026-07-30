@@ -9,7 +9,6 @@ import { toast } from "sonner";
 type Review = {
   id: string;
   doctor_id: string;
-  patient_user_id: string;
   rating: number;
   comment: string | null;
   created_at: string;
