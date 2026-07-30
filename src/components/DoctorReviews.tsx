@@ -217,7 +217,7 @@ const DoctorReviews = ({ doctorId, doctorName }: { doctorId: string; doctorName?
                     </span>
                   </div>
                   <div className="text-xs text-muted-foreground mt-1">
-                    {r.patient_user_id === userId ? "Your review" : "Verified patient"}
+                    {r.id === myReviewId ? "Your review" : "Verified patient"}
                   </div>
                   {r.comment && <p className="text-sm mt-2 leading-relaxed">{r.comment}</p>}
                 </li>
