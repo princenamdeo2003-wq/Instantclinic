@@ -14,6 +14,7 @@ import { Building2, Loader2, Plus, Trash2, Search, ExternalLink, ShieldCheck } f
 import { toast } from "sonner";
 import { applySeo } from "@/lib/seo";
 import ManualDoctorsCard from "@/components/hospital/ManualDoctorsCard";
+import HospitalAppointmentsCard from "@/components/hospital/HospitalAppointmentsCard";
 
 type Hospital = {
   id: string;
