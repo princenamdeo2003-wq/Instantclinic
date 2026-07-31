@@ -49,7 +49,7 @@ const HospitalPublic = () => {
           supabase.from("hospital_social_posts").select("*").eq("hospital_id", h.id).order("created_at", { ascending: false }),
           supabase
             .from("hospital_doctor_submissions")
-            .select("id, full_name, specialty, qualifications, experience_years, photo_url, bio")
+            .select("id, full_name, specialty, qualifications, experience_years, photo_url, bio, slot_minutes")
             .eq("hospital_id", h.id)
             .eq("status", "approved")
             .order("created_at", { ascending: false }),
