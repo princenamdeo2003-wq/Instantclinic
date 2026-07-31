@@ -105,7 +105,6 @@ const ProfileTab = () => {
     e.preventDefault();
     if (!user) return;
     const fd = new FormData(e.currentTarget);
-    const upiId = String(fd.get("upi_id") || "").trim() || null;
     const payload = {
       registration_no: String(fd.get("registration_no") || "").trim(),
       qualifications: String(fd.get("qualifications") || "").trim(),
