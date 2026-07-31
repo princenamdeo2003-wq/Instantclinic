@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Building2, MapPin, Phone, Globe, Loader2, ExternalLink, Stethoscope } from "lucide-react";
 import { applySeo } from "@/lib/seo";
+import ManualDoctorBookDialog from "@/components/hospital/ManualDoctorBookDialog";
 
 const HospitalPublic = () => {
   const { id } = useParams<{ id: string }>();
