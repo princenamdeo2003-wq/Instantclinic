@@ -23,6 +23,7 @@ import { toast } from "sonner";
 import { format } from "date-fns";
 import { PatientRecords } from "@/components/PatientRecords";
 import { analytics } from "@/lib/analytics";
+import PatientHospitalAppointments from "@/components/patient/PatientHospitalAppointments";
 
 type PatientForm = {
   date_of_birth: string;
