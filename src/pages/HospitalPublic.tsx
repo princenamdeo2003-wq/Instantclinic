@@ -139,9 +139,9 @@ const HospitalPublic = () => {
                   </div>
                   <div className="min-w-0 flex-1">
                     <h3 className="font-medium truncate">Dr. {d.name}</h3>
-                    <p className="text-xs text-muted-foreground truncate">{d.specialty}{d.experience_years ? ` · ${d.experience_years} yrs` : ""}</p>
+                    <p className="text-xs text-muted-foreground truncate">{[d.specialty, d.manual ? d.qualifications : null, d.experience_years ? `${d.experience_years} yrs` : null].filter(Boolean).join(" · ")}</p>
                   </div>
-                  <Link to={`/d/${d.id}`}><Button size="sm" variant="soft">View</Button></Link>
+                  {!d.manual && <Link to={`/d/${d.id}`}><Button size="sm" variant="soft">View</Button></Link>}
                 </Card>
               ))}
             </div>
