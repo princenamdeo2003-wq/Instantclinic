@@ -351,7 +351,7 @@ const Hospital = () => {
         <Tabs defaultValue="profile">
           <TabsList>
             <TabsTrigger value="profile">Profile</TabsTrigger>
-            <TabsTrigger value="doctors">Doctors ({members.length})</TabsTrigger>
+            <TabsTrigger value="doctors">Doctors ({members.length + manualCount})</TabsTrigger>
             <TabsTrigger value="social">Social posts ({posts.length})</TabsTrigger>
           </TabsList>
 
