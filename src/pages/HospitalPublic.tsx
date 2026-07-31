@@ -44,9 +44,15 @@ const HospitalPublic = () => {
       setHospital(hospitalRow);
       const h2 = hospitalRow;
       if (h) {
-        const [{ data: hd }, { data: sp }] = await Promise.all([
+        const [{ data: hd }, { data: sp }, { data: manual }] = await Promise.all([
           supabase.from("hospital_doctors").select("id, doctors(id, specialty, qualifications, experience_years, photo_url, user_id, status)").eq("hospital_id", h.id),
           supabase.from("hospital_social_posts").select("*").eq("hospital_id", h.id).order("created_at", { ascending: false }),
+          supabase
+            .from("hospital_doctor_submissions")
+            .select("id, full_name, specialty, qualifications, experience_years, photo_url, bio")
+            .eq("hospital_id", h.id)
+            .eq("status", "approved")
+            .order("created_at", { ascending: false }),
         ]);
         const rows = (hd ?? []).filter((r: any) => r.doctors?.status === "approved");
         const userIds = rows.map((r: any) => r.doctors?.user_id).filter(Boolean);
@@ -55,7 +61,10 @@ const HospitalPublic = () => {
           const { data: profs } = await supabase.from("profiles").select("user_id, full_name").in("user_id", userIds);
           (profs ?? []).forEach((p) => { names[p.user_id] = p.full_name ?? "Doctor"; });
         }
-        setDoctors(rows.map((r: any) => ({ ...r.doctors, name: names[r.doctors.user_id] ?? "Doctor" })));
+        setDoctors([
+          ...rows.map((r: any) => ({ ...r.doctors, name: names[r.doctors.user_id] ?? "Doctor", manual: false })),
+          ...(manual ?? []).map((m: any) => ({ ...m, name: m.full_name, manual: true })),
+        ]);
         setPosts(sp ?? []);
 
         const origin = "https://www.instantclinic.online";
@@ -130,9 +139,9 @@ const HospitalPublic = () => {
                   </div>
                   <div className="min-w-0 flex-1">
                     <h3 className="font-medium truncate">Dr. {d.name}</h3>
-                    <p className="text-xs text-muted-foreground truncate">{d.specialty}{d.experience_years ? ` · ${d.experience_years} yrs` : ""}</p>
+                    <p className="text-xs text-muted-foreground truncate">{[d.specialty, d.manual ? d.qualifications : null, d.experience_years ? `${d.experience_years} yrs` : null].filter(Boolean).join(" · ")}</p>
                   </div>
-                  <Link to={`/d/${d.id}`}><Button size="sm" variant="soft">View</Button></Link>
+                  {!d.manual && <Link to={`/d/${d.id}`}><Button size="sm" variant="soft">View</Button></Link>}
                 </Card>
               ))}
             </div>

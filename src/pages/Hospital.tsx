@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Building2, Loader2, Plus, Trash2, Search, ExternalLink, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { applySeo } from "@/lib/seo";
+import ManualDoctorsCard from "@/components/hospital/ManualDoctorsCard";
 
 type Hospital = {
   id: string;
@@ -59,6 +60,7 @@ const Hospital = () => {
   const [form, setForm] = useState(emptyForm);
 
   const [members, setMembers] = useState<any[]>([]);
+  const [manualCount, setManualCount] = useState(0);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<any[]>([]);
   const [searching, setSearching] = useState(false);
@@ -349,7 +351,7 @@ const Hospital = () => {
         <Tabs defaultValue="profile">
           <TabsList>
             <TabsTrigger value="profile">Profile</TabsTrigger>
-            <TabsTrigger value="doctors">Doctors ({members.length})</TabsTrigger>
+            <TabsTrigger value="doctors">Doctors ({members.length + manualCount})</TabsTrigger>
             <TabsTrigger value="social">Social posts ({posts.length})</TabsTrigger>
           </TabsList>
 
@@ -395,6 +397,8 @@ const Hospital = () => {
               ))}
               {!members.length && <p className="text-sm text-muted-foreground">No doctors added yet.</p>}
             </Card>
+
+            <ManualDoctorsCard hospitalId={hospital.id} onCountChange={setManualCount} />
           </TabsContent>
 
           <TabsContent value="social" className="mt-6 space-y-6">
