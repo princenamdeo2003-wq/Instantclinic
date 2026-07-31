@@ -105,7 +105,6 @@ const ProfileTab = () => {
     e.preventDefault();
     if (!user) return;
     const fd = new FormData(e.currentTarget);
-    const upiId = String(fd.get("upi_id") || "").trim() || null;
     const payload = {
       registration_no: String(fd.get("registration_no") || "").trim(),
       qualifications: String(fd.get("qualifications") || "").trim(),
@@ -133,9 +132,6 @@ const ProfileTab = () => {
         return toast.error(`${label} link must start with http(s)://`);
       }
     }
-    if (upiId && !/^[\w.\-]{2,256}@[a-zA-Z]{2,64}$/.test(upiId)) {
-      return toast.error("Enter a valid UPI ID like name@bank");
-    }
     if (!payload.registration_no || !payload.qualifications) {
       return toast.error("Registration number and qualifications are required");
     }
@@ -146,7 +142,6 @@ const ProfileTab = () => {
     };
     await supabase.from("profiles").update(profilePayload).eq("user_id", user.id);
 
-    let docId = doctor?.id ?? null;
     if (doctor) {
       const { error } = await supabase.from("doctors").update(payload).eq("user_id", user.id);
       if (error) toast.error(error.message);
@@ -155,19 +150,11 @@ const ProfileTab = () => {
       const { data, error } = await supabase.from("doctors").insert({ user_id: user.id, ...payload }).select().maybeSingle();
       if (error) toast.error(error.message);
       else if (data) {
-        docId = (data as any).id;
-        setDoctor({ ...(data as any), upi_id: upiId, payment_qr_url: null } as DoctorRow);
+        setDoctor({ ...(data as any), upi_id: null, payment_qr_url: null } as DoctorRow);
         toast.success("Profile created — pending admin approval");
       }
     }
 
-    if (docId) {
-      const { error: payErr } = await supabase
-        .from("doctor_payment_methods")
-        .upsert({ doctor_id: docId, upi_id: upiId }, { onConflict: "doctor_id" });
-      if (payErr) toast.error(payErr.message);
-      else setDoctor((d) => (d ? { ...d, upi_id: upiId } : d));
-    }
     setSaving(false);
   };
 
@@ -262,17 +249,13 @@ const ProfileTab = () => {
                 <Label htmlFor="consultation_fee">Consultation fee (₹)</Label>
                 <Input id="consultation_fee" name="consultation_fee" type="number" min="0" step="0.01" defaultValue={doctor?.consultation_fee ?? 0} />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="upi_id">UPI ID</Label>
-                <Input id="upi_id" name="upi_id" defaultValue={doctor?.upi_id ?? ""} placeholder="yourname@okhdfcbank" maxLength={120} />
-              </div>
             </div>
 
             <div className="rounded-2xl border bg-muted/30 p-4 space-y-3">
               <div>
                 <h3 className="font-semibold text-sm">Payment QR code</h3>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Patients will see your UPI ID and QR code to pay your consultation fee.
+                  Patients will scan your QR code to pay your consultation fee.
                 </p>
               </div>
               <PaymentQRUpload
