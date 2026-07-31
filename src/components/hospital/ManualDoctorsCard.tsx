@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Plus, Trash2, UserPlus } from "lucide-react";
 import { toast } from "sonner";
+import ManualDoctorHoursDialog from "@/components/hospital/ManualDoctorHoursDialog";
 
 type Props = { hospitalId: string; onCountChange?: (n: number) => void };
 
@@ -142,7 +143,7 @@ const ManualDoctorsCard = ({ hospitalId, onCountChange }: Props) => {
           <Loader2 className="w-5 h-5 animate-spin text-primary" />
         ) : rows.length ? (
           rows.map((r) => (
-            <div key={r.id} className="flex items-center justify-between gap-3 rounded-xl border border-border/60 p-3">
+            <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/60 p-3">
               <div className="min-w-0">
                 <div className="font-medium truncate flex items-center gap-2">
                   Dr. {r.full_name}
@@ -151,11 +152,25 @@ const ManualDoctorsCard = ({ hospitalId, onCountChange }: Props) => {
                 <div className="text-xs text-muted-foreground truncate">
                   {[r.specialty, r.qualifications, r.experience_years ? `${r.experience_years} yrs` : null].filter(Boolean).join(" · ")}
                 </div>
+                {r.status === "approved" && (
+                  <div className="text-xs text-muted-foreground">Slot length: {r.slot_minutes ?? 15} min</div>
+                )}
                 {r.admin_note && <div className="text-xs text-destructive mt-1">Admin note: {r.admin_note}</div>}
               </div>
-              <Button size="sm" variant="ghost" onClick={() => remove(r.id)}>
-                <Trash2 className="w-4 h-4" /> Remove
-              </Button>
+              <div className="flex items-center gap-2">
+                {r.status === "approved" && (
+                  <ManualDoctorHoursDialog
+                    submissionId={r.id}
+                    hospitalId={hospitalId}
+                    doctorName={r.full_name}
+                    slotMinutes={r.slot_minutes ?? 15}
+                    onSaved={load}
+                  />
+                )}
+                <Button size="sm" variant="ghost" onClick={() => remove(r.id)}>
+                  <Trash2 className="w-4 h-4" /> Remove
+                </Button>
+              </div>
             </div>
           ))
         ) : (

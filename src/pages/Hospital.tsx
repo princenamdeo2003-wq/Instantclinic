@@ -14,6 +14,7 @@ import { Building2, Loader2, Plus, Trash2, Search, ExternalLink, ShieldCheck } f
 import { toast } from "sonner";
 import { applySeo } from "@/lib/seo";
 import ManualDoctorsCard from "@/components/hospital/ManualDoctorsCard";
+import HospitalAppointmentsCard from "@/components/hospital/HospitalAppointmentsCard";
 
 type Hospital = {
   id: string;
@@ -61,6 +62,7 @@ const Hospital = () => {
 
   const [members, setMembers] = useState<any[]>([]);
   const [manualCount, setManualCount] = useState(0);
+  const [pendingAppts, setPendingAppts] = useState(0);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<any[]>([]);
   const [searching, setSearching] = useState(false);
@@ -352,8 +354,14 @@ const Hospital = () => {
           <TabsList>
             <TabsTrigger value="profile">Profile</TabsTrigger>
             <TabsTrigger value="doctors">Doctors ({members.length + manualCount})</TabsTrigger>
+            <TabsTrigger value="appointments">Appointments{pendingAppts ? ` (${pendingAppts})` : ""}</TabsTrigger>
             <TabsTrigger value="social">Social posts ({posts.length})</TabsTrigger>
           </TabsList>
+
+          <TabsContent value="appointments" className="mt-6">
+            <HospitalAppointmentsCard hospitalId={hospital.id} onCountChange={setPendingAppts} />
+          </TabsContent>
+
 
           <TabsContent value="profile" className="mt-6">{profileForm}</TabsContent>
 

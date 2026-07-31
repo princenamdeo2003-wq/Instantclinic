@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Building2, MapPin, Phone, Globe, Loader2, ExternalLink, Stethoscope } from "lucide-react";
 import { applySeo } from "@/lib/seo";
+import ManualDoctorBookDialog from "@/components/hospital/ManualDoctorBookDialog";
 
 const HospitalPublic = () => {
   const { id } = useParams<{ id: string }>();
@@ -49,7 +50,7 @@ const HospitalPublic = () => {
           supabase.from("hospital_social_posts").select("*").eq("hospital_id", h.id).order("created_at", { ascending: false }),
           supabase
             .from("hospital_doctor_submissions")
-            .select("id, full_name, specialty, qualifications, experience_years, photo_url, bio")
+            .select("id, full_name, specialty, qualifications, experience_years, photo_url, bio, slot_minutes")
             .eq("hospital_id", h.id)
             .eq("status", "approved")
             .order("created_at", { ascending: false }),
@@ -141,7 +142,16 @@ const HospitalPublic = () => {
                     <h3 className="font-medium truncate">Dr. {d.name}</h3>
                     <p className="text-xs text-muted-foreground truncate">{[d.specialty, d.manual ? d.qualifications : null, d.experience_years ? `${d.experience_years} yrs` : null].filter(Boolean).join(" · ")}</p>
                   </div>
-                  {!d.manual && <Link to={`/d/${d.id}`}><Button size="sm" variant="soft">View</Button></Link>}
+                  {d.manual ? (
+                    <ManualDoctorBookDialog
+                      submissionId={d.id}
+                      hospitalId={hospital.id}
+                      doctorName={d.name}
+                      slotMinutes={d.slot_minutes ?? 15}
+                    />
+                  ) : (
+                    <Link to={`/d/${d.id}`}><Button size="sm" variant="soft">View</Button></Link>
+                  )}
                 </Card>
               ))}
             </div>
