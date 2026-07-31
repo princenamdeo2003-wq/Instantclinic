@@ -132,9 +132,6 @@ const ProfileTab = () => {
         return toast.error(`${label} link must start with http(s)://`);
       }
     }
-    if (upiId && !/^[\w.\-]{2,256}@[a-zA-Z]{2,64}$/.test(upiId)) {
-      return toast.error("Enter a valid UPI ID like name@bank");
-    }
     if (!payload.registration_no || !payload.qualifications) {
       return toast.error("Registration number and qualifications are required");
     }
@@ -145,7 +142,6 @@ const ProfileTab = () => {
     };
     await supabase.from("profiles").update(profilePayload).eq("user_id", user.id);
 
-    let docId = doctor?.id ?? null;
     if (doctor) {
       const { error } = await supabase.from("doctors").update(payload).eq("user_id", user.id);
       if (error) toast.error(error.message);
@@ -154,19 +150,11 @@ const ProfileTab = () => {
       const { data, error } = await supabase.from("doctors").insert({ user_id: user.id, ...payload }).select().maybeSingle();
       if (error) toast.error(error.message);
       else if (data) {
-        docId = (data as any).id;
-        setDoctor({ ...(data as any), upi_id: upiId, payment_qr_url: null } as DoctorRow);
+        setDoctor({ ...(data as any), upi_id: null, payment_qr_url: null } as DoctorRow);
         toast.success("Profile created — pending admin approval");
       }
     }
 
-    if (docId) {
-      const { error: payErr } = await supabase
-        .from("doctor_payment_methods")
-        .upsert({ doctor_id: docId, upi_id: upiId }, { onConflict: "doctor_id" });
-      if (payErr) toast.error(payErr.message);
-      else setDoctor((d) => (d ? { ...d, upi_id: upiId } : d));
-    }
     setSaving(false);
   };
 
