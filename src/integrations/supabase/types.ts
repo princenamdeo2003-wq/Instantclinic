@@ -489,6 +489,68 @@ export type Database = {
         }
         Relationships: []
       }
+      hospital_doctor_submissions: {
+        Row: {
+          admin_note: string | null
+          bio: string | null
+          consultation_fee: number | null
+          created_at: string
+          experience_years: number | null
+          full_name: string
+          hospital_id: string
+          id: string
+          phone: string | null
+          photo_url: string | null
+          qualifications: string
+          registration_no: string | null
+          specialty: string | null
+          status: Database["public"]["Enums"]["doctor_status"]
+          updated_at: string
+        }
+        Insert: {
+          admin_note?: string | null
+          bio?: string | null
+          consultation_fee?: number | null
+          created_at?: string
+          experience_years?: number | null
+          full_name: string
+          hospital_id: string
+          id?: string
+          phone?: string | null
+          photo_url?: string | null
+          qualifications: string
+          registration_no?: string | null
+          specialty?: string | null
+          status?: Database["public"]["Enums"]["doctor_status"]
+          updated_at?: string
+        }
+        Update: {
+          admin_note?: string | null
+          bio?: string | null
+          consultation_fee?: number | null
+          created_at?: string
+          experience_years?: number | null
+          full_name?: string
+          hospital_id?: string
+          id?: string
+          phone?: string | null
+          photo_url?: string | null
+          qualifications?: string
+          registration_no?: string | null
+          specialty?: string | null
+          status?: Database["public"]["Enums"]["doctor_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hospital_doctor_submissions_hospital_id_fkey"
+            columns: ["hospital_id"]
+            isOneToOne: false
+            referencedRelation: "hospitals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hospital_doctors: {
         Row: {
           created_at: string
