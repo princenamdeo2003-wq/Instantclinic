@@ -141,7 +141,16 @@ const HospitalPublic = () => {
                     <h3 className="font-medium truncate">Dr. {d.name}</h3>
                     <p className="text-xs text-muted-foreground truncate">{[d.specialty, d.manual ? d.qualifications : null, d.experience_years ? `${d.experience_years} yrs` : null].filter(Boolean).join(" · ")}</p>
                   </div>
-                  {!d.manual && <Link to={`/d/${d.id}`}><Button size="sm" variant="soft">View</Button></Link>}
+                  {d.manual ? (
+                    <ManualDoctorBookDialog
+                      submissionId={d.id}
+                      hospitalId={hospital.id}
+                      doctorName={d.name}
+                      slotMinutes={d.slot_minutes ?? 15}
+                    />
+                  ) : (
+                    <Link to={`/d/${d.id}`}><Button size="sm" variant="soft">View</Button></Link>
+                  )}
                 </Card>
               ))}
             </div>
