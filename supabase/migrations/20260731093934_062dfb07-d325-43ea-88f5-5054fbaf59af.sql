@@ -1,0 +1,1 @@
+REVOKE ALL ON FUNCTION public.guard_hospital_doctor_submission_status() FROM PUBLIC, anon, authenticated;
