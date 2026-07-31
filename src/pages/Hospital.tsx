@@ -352,8 +352,14 @@ const Hospital = () => {
           <TabsList>
             <TabsTrigger value="profile">Profile</TabsTrigger>
             <TabsTrigger value="doctors">Doctors ({members.length + manualCount})</TabsTrigger>
+            <TabsTrigger value="appointments">Appointments{pendingAppts ? ` (${pendingAppts})` : ""}</TabsTrigger>
             <TabsTrigger value="social">Social posts ({posts.length})</TabsTrigger>
           </TabsList>
+
+          <TabsContent value="appointments" className="mt-6">
+            <HospitalAppointmentsCard hospitalId={hospital.id} onCountChange={setPendingAppts} />
+          </TabsContent>
+
 
           <TabsContent value="profile" className="mt-6">{profileForm}</TabsContent>
 
