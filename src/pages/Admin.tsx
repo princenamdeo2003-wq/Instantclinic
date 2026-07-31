@@ -362,6 +362,7 @@ const Admin = () => {
             <TabsContent value="suspended" className="mt-6">{renderList("suspended")}</TabsContent>
             <TabsContent value="admins" className="mt-6">{renderAdmins()}</TabsContent>
             <TabsContent value="hospitals" className="mt-6"><HospitalsCard /></TabsContent>
+            <TabsContent value="hospital-doctors" className="mt-6"><HospitalDoctorSubmissionsCard /></TabsContent>
             <TabsContent value="site" className="mt-6"><SiteSettingsCard /></TabsContent>
             <TabsContent value="blog" className="mt-6"><BlogManagerCard /></TabsContent>
             <TabsContent value="seo" className="mt-6"><SeoChecksCard /></TabsContent>
