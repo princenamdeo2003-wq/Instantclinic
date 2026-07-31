@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Plus, Trash2, UserPlus } from "lucide-react";
 import { toast } from "sonner";
+import ManualDoctorHoursDialog from "@/components/hospital/ManualDoctorHoursDialog";
 
 type Props = { hospitalId: string; onCountChange?: (n: number) => void };
 
