@@ -60,6 +60,7 @@ const Hospital = () => {
   const [form, setForm] = useState(emptyForm);
 
   const [members, setMembers] = useState<any[]>([]);
+  const [manualCount, setManualCount] = useState(0);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<any[]>([]);
   const [searching, setSearching] = useState(false);
