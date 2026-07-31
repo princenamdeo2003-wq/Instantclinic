@@ -1100,7 +1100,7 @@ const Patient = () => {
   return (
     <DashboardShell nav={nav} title="My health">
       <Routes>
-        <Route index element={<AppointmentsTab />} />
+        <Route index element={<><AppointmentsTab /><PatientHospitalAppointments /></>} />
         <Route path="doctors" element={<DoctorsTab />} />
         <Route path="prescriptions" element={<PrescriptionsTab />} />
         <Route path="records" element={<RecordsTab />} />
