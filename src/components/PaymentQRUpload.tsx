@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Loader2, Upload, Trash2, QrCode } from "lucide-react";
@@ -17,9 +17,35 @@ const ACCEPTED = ["image/jpeg", "image/png", "image/webp"];
 const ACCEPTED_EXT = ["jpg", "jpeg", "png", "webp"];
 const BUCKET = "doctor-payment-qr";
 
+const toPath = (value: string) => {
+  const marker = `/${BUCKET}/`;
+  const idx = value.indexOf(marker);
+  const raw = idx >= 0 ? value.slice(idx + marker.length) : value;
+  return raw.split("?")[0];
+};
+
 export const PaymentQRUpload = ({ userId, doctorId, qrUrl, onChange }: Props) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+
+  // The bucket is private: render the QR through a short-lived signed URL.
+  useEffect(() => {
+    let active = true;
+    if (!qrUrl) {
+      setPreviewUrl(null);
+      return;
+    }
+    supabase.storage
+      .from(BUCKET)
+      .createSignedUrl(toPath(qrUrl), 60 * 10)
+      .then(({ data }) => {
+        if (active) setPreviewUrl(data?.signedUrl ?? null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [qrUrl]);
 
   const handleFile = async (file: File) => {
     if (!isAllowed(file, ACCEPTED, ACCEPTED_EXT)) {
@@ -42,8 +68,7 @@ export const PaymentQRUpload = ({ userId, doctorId, qrUrl, onChange }: Props) =>
         .upload(path, file, { cacheControl: "3600", upsert: true, contentType: mime });
       if (upErr) throw upErr;
 
-      const { data: pub } = supabase.storage.from(BUCKET).getPublicUrl(path);
-      const url = pub.publicUrl;
+      const url = path;
 
       if (doctorId) {
         const { error: dbErr } = await supabase
@@ -66,12 +91,7 @@ export const PaymentQRUpload = ({ userId, doctorId, qrUrl, onChange }: Props) =>
     if (!qrUrl) return;
     setBusy(true);
     try {
-      const marker = `/${BUCKET}/`;
-      const idx = qrUrl.indexOf(marker);
-      if (idx >= 0) {
-        const path = qrUrl.slice(idx + marker.length);
-        await supabase.storage.from(BUCKET).remove([path]);
-      }
+      await supabase.storage.from(BUCKET).remove([toPath(qrUrl)]);
       if (doctorId) {
         await supabase
           .from("doctor_payment_methods")
@@ -89,8 +109,8 @@ export const PaymentQRUpload = ({ userId, doctorId, qrUrl, onChange }: Props) =>
   return (
     <div className="flex items-center gap-5">
       <div className="w-24 h-24 rounded-2xl border-2 border-border bg-muted/40 grid place-items-center overflow-hidden shrink-0">
-        {qrUrl ? (
-          <img src={qrUrl} alt="Payment QR code" className="w-full h-full object-contain" />
+        {previewUrl ? (
+          <img src={previewUrl} alt="Payment QR code" className="w-full h-full object-contain" />
         ) : (
           <QrCode className="w-8 h-8 text-muted-foreground" />
         )}
