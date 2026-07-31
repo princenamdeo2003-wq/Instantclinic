@@ -489,6 +489,108 @@ export type Database = {
         }
         Relationships: []
       }
+      hospital_appointments: {
+        Row: {
+          created_at: string
+          hospital_id: string
+          hospital_note: string | null
+          id: string
+          patient_user_id: string
+          reason: string | null
+          scheduled_at: string
+          status: Database["public"]["Enums"]["appointment_status"]
+          submission_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          hospital_id: string
+          hospital_note?: string | null
+          id?: string
+          patient_user_id: string
+          reason?: string | null
+          scheduled_at: string
+          status?: Database["public"]["Enums"]["appointment_status"]
+          submission_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          hospital_id?: string
+          hospital_note?: string | null
+          id?: string
+          patient_user_id?: string
+          reason?: string | null
+          scheduled_at?: string
+          status?: Database["public"]["Enums"]["appointment_status"]
+          submission_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hospital_appointments_hospital_id_fkey"
+            columns: ["hospital_id"]
+            isOneToOne: false
+            referencedRelation: "hospitals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hospital_appointments_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "hospital_doctor_submissions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hospital_doctor_hours: {
+        Row: {
+          created_at: string
+          day_of_week: number
+          end_time: string
+          hospital_id: string
+          id: string
+          start_time: string
+          submission_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          day_of_week: number
+          end_time: string
+          hospital_id: string
+          id?: string
+          start_time: string
+          submission_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          day_of_week?: number
+          end_time?: string
+          hospital_id?: string
+          id?: string
+          start_time?: string
+          submission_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hospital_doctor_hours_hospital_id_fkey"
+            columns: ["hospital_id"]
+            isOneToOne: false
+            referencedRelation: "hospitals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hospital_doctor_hours_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "hospital_doctor_submissions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hospital_doctor_submissions: {
         Row: {
           admin_note: string | null
@@ -503,6 +605,7 @@ export type Database = {
           photo_url: string | null
           qualifications: string
           registration_no: string | null
+          slot_minutes: number
           specialty: string | null
           status: Database["public"]["Enums"]["doctor_status"]
           updated_at: string
@@ -520,6 +623,7 @@ export type Database = {
           photo_url?: string | null
           qualifications: string
           registration_no?: string | null
+          slot_minutes?: number
           specialty?: string | null
           status?: Database["public"]["Enums"]["doctor_status"]
           updated_at?: string
@@ -537,6 +641,7 @@ export type Database = {
           photo_url?: string | null
           qualifications?: string
           registration_no?: string | null
+          slot_minutes?: number
           specialty?: string | null
           status?: Database["public"]["Enums"]["doctor_status"]
           updated_at?: string
