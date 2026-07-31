@@ -4,6 +4,7 @@ import SiteSettingsCard from "@/components/admin/SiteSettingsCard";
 import BlogManagerCard from "@/components/admin/BlogManagerCard";
 import SeoChecksCard from "@/components/admin/SeoChecksCard";
 import HospitalsCard from "@/components/admin/HospitalsCard";
+import HospitalDoctorSubmissionsCard from "@/components/admin/HospitalDoctorSubmissionsCard";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
