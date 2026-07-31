@@ -395,6 +395,8 @@ const Hospital = () => {
               ))}
               {!members.length && <p className="text-sm text-muted-foreground">No doctors added yet.</p>}
             </Card>
+
+            <ManualDoctorsCard hospitalId={hospital.id} onCountChange={setManualCount} />
           </TabsContent>
 
           <TabsContent value="social" className="mt-6 space-y-6">
