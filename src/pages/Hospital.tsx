@@ -62,6 +62,7 @@ const Hospital = () => {
 
   const [members, setMembers] = useState<any[]>([]);
   const [manualCount, setManualCount] = useState(0);
+  const [pendingAppts, setPendingAppts] = useState(0);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<any[]>([]);
   const [searching, setSearching] = useState(false);
