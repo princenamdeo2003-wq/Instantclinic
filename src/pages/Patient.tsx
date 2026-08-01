@@ -774,31 +774,6 @@ const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm, initialVisitType
 
         {step === 2 && (
           <div className="flex-1 overflow-y-auto px-6 pb-4 space-y-4">
-            <div className="rounded-xl border p-4 space-y-2 text-sm">
-              <div className="flex justify-between gap-3">
-                <span className="text-muted-foreground">Doctor</span>
-                <span className="font-medium text-right">Dr. {doctor.profile?.full_name}</span>
-              </div>
-              <div className="flex justify-between gap-3">
-                <span className="text-muted-foreground">Visit type</span>
-                <span className="font-medium">{visitType === "online" ? "Online video" : "Clinic visit"}</span>
-              </div>
-              <div className="flex justify-between gap-3">
-                <span className="text-muted-foreground">When</span>
-                <span className="font-medium text-right">{selectedSlotLabel}</span>
-              </div>
-              {reason.trim() && (
-                <div className="flex justify-between gap-3">
-                  <span className="text-muted-foreground">Reason</span>
-                  <span className="font-medium text-right truncate max-w-[60%]">{reason}</span>
-                </div>
-              )}
-              <div className="flex justify-between gap-3 border-t pt-2 text-base">
-                <span className="font-medium">Consultation fee</span>
-                <span className="font-semibold">₹{fee.toLocaleString("en-IN")}</span>
-              </div>
-            </div>
-
             <div className="space-y-2">
               <Label>Payment</Label>
               <button
@@ -823,12 +798,76 @@ const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm, initialVisitType
                   <div className="text-xs text-muted-foreground">The doctor shares payment details in chat once your slot is confirmed</div>
                 </div>
               </button>
+              <div className="flex justify-between gap-3 rounded-lg border bg-muted/40 p-3 text-sm">
+                <span className="font-medium">Consultation fee</span>
+                <span className="font-semibold">₹{fee.toLocaleString("en-IN")}</span>
+              </div>
               <p className="text-xs text-muted-foreground">
                 No money is charged now. Your appointment is only requested — the doctor confirms it first.
               </p>
             </div>
           </div>
         )}
+
+        {step === 3 && (
+          <div className="flex-1 overflow-y-auto px-6 pb-4 space-y-4">
+            <div>
+              <h3 className="text-sm font-semibold">Review your booking</h3>
+              <p className="text-xs text-muted-foreground">Please check the details below before you confirm.</p>
+            </div>
+
+            <div className="rounded-xl border divide-y text-sm">
+              <div className="flex justify-between gap-3 p-3">
+                <span className="text-muted-foreground">Doctor</span>
+                <span className="font-medium text-right">Dr. {doctor.profile?.full_name}</span>
+              </div>
+              <div className="flex justify-between gap-3 p-3">
+                <span className="text-muted-foreground">Date</span>
+                <span className="font-medium text-right">{selectedSlot ? format(new Date(selectedSlot), "EEEE, d MMMM yyyy") : "—"}</span>
+              </div>
+              <div className="flex justify-between gap-3 p-3">
+                <span className="text-muted-foreground">Time</span>
+                <span className="font-medium text-right">{selectedSlot ? format(new Date(selectedSlot), "h:mm a") : "—"}</span>
+              </div>
+              <div className="flex justify-between gap-3 p-3">
+                <span className="text-muted-foreground">Visit type</span>
+                <span className="font-medium text-right">{visitType === "online" ? "Online video consultation" : "Clinic visit"}</span>
+              </div>
+              {visitType === "clinic" && doctor.address && (
+                <div className="flex justify-between gap-3 p-3">
+                  <span className="text-muted-foreground">Clinic</span>
+                  <span className="font-medium text-right max-w-[60%]">{doctor.address}</span>
+                </div>
+              )}
+              <div className="flex justify-between gap-3 p-3">
+                <span className="text-muted-foreground">Reason for visit</span>
+                <span className={`text-right max-w-[60%] ${reason.trim() ? "font-medium" : "text-muted-foreground"}`}>{reason.trim() || "Not specified"}</span>
+              </div>
+              <div className="flex justify-between gap-3 p-3">
+                <span className="text-muted-foreground">Payment</span>
+                <span className="font-medium text-right">{payMethod === "clinic" ? "Pay at consultation" : "Pay online after confirmation"}</span>
+              </div>
+              <div className="flex justify-between gap-3 p-3 text-base">
+                <span className="font-medium">Consultation fee</span>
+                <span className="font-semibold">₹{fee.toLocaleString("en-IN")}</span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant="soft" size="sm" className="rounded-full" onClick={() => setStep(1)} disabled={busy}>
+                Change date, time or reason
+              </Button>
+              <Button type="button" variant="soft" size="sm" className="rounded-full" onClick={() => setStep(2)} disabled={busy}>
+                Change payment
+              </Button>
+            </div>
+
+            <p className="text-xs text-muted-foreground">
+              No money is charged now. Your appointment is only requested — the doctor confirms it first.
+            </p>
+          </div>
+        )}
+
 
         {errorInfo && (
           <div className="mx-6 mb-3 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-xs text-destructive space-y-1">
