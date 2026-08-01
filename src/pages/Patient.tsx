@@ -570,10 +570,23 @@ const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm, initialVisitType
     }
   };
 
+  // Booking may ONLY happen from the final review step, via an explicit click on "Confirm booking".
+  // Implicit form submits (Enter key in the date field / reason box, mobile keyboard "Go") are ignored.
   const submit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (step !== 3) return;
+    const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLElement | null;
+    if (!submitter || submitter.getAttribute("data-confirm-booking") !== "true") return;
     void confirmBooking(selectedSlot);
   };
+
+  const blockImplicitSubmit = (e: React.KeyboardEvent<HTMLFormElement>) => {
+    const target = e.target as HTMLElement;
+    if (e.key === "Enter" && target.tagName !== "TEXTAREA" && target.tagName !== "BUTTON") {
+      e.preventDefault();
+    }
+  };
+
 
   // Preset slots only pre-select the time — the patient must always review and confirm.
 
