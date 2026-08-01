@@ -574,18 +574,8 @@ const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm, initialVisitType
     void confirmBooking(selectedSlot);
   };
 
-  // One-click "Book now": auto-confirm as soon as the preset slot is verified available.
-  const autoFiredRef = useRef(false);
-  useEffect(() => {
-    if (!autoConfirm || autoFiredRef.current) return;
-    if (!initialSlot || slotsLoading || busy) return;
-    if (selectedSlot !== initialSlot) return;
-    const match = slots.find((s) => s.time === initialSlot);
-    if (match && match.available) {
-      autoFiredRef.current = true;
-      void confirmBooking(initialSlot);
-    }
-  }, [autoConfirm, initialSlot, selectedSlot, slots, slotsLoading, busy]);
+  // Preset slots only pre-select the time — the patient must always review and confirm.
+
 
   const availableSlots = slots.filter((s) => s.available);
 
