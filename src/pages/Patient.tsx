@@ -345,10 +345,9 @@ const DoctorsTab = () => {
     const params = new URLSearchParams(window.location.search);
     const doc = params.get("doctor");
     const slot = params.get("slot");
-      const visit = params.get("visit");
-      if (doc) {
-        if (slot) setPresetSlot(slot);
-
+    const visit = params.get("visit");
+    if (doc) {
+      if (slot) setPresetSlot(slot);
       if (visit === "clinic") setPresetVisitType("clinic");
       setBookOpen(doc);
       const url = new URL(window.location.href);
