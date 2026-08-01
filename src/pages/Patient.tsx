@@ -440,7 +440,7 @@ const DoctorsTab = () => {
 const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm, initialVisitType }: { doctor: any; onDone: () => void; initialSlot?: string; autoConfirm?: boolean; initialVisitType?: "online" | "clinic" }) => {
   const { user } = useAuth();
   const [busy, setBusy] = useState(false);
-  const [step, setStep] = useState<1 | 2>(1);
+  const [step, setStep] = useState<1 | 2 | 3>(1);
   const [payMethod, setPayMethod] = useState<"clinic" | "upi">("clinic");
   const [visitType, setVisitType] = useState<"online" | "clinic">(initialVisitType ?? "online");
 
