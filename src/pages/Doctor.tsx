@@ -802,13 +802,38 @@ const PrescriptionDialog = ({ appointment, doctorId, onDone }: { appointment: an
                     {format(new Date(h.issued_at), "MMM d, yyyy")} —{" "}
                     {h.diagnosis ?? `${(h.medications as any[])?.length ?? 0} medication(s)`}
                   </span>
-                  {h.attachment_url && (
-                    <Badge variant="outline" className="shrink-0">
-                      <Paperclip className="w-3 h-3 mr-1" /> file
-                    </Badge>
-                  )}
+                  <span className="flex items-center gap-1 shrink-0">
+                    {h.attachment_url && (
+                      <Badge variant="outline" className="shrink-0">
+                        <Paperclip className="w-3 h-3 mr-1" /> file
+                      </Badge>
+                    )}
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      className="h-7 px-2 text-xs"
+                      onClick={async () => {
+                        try {
+                          const res = await sharePrescriptionPdf({
+                            id: h.id,
+                            issued_at: h.issued_at,
+                            diagnosis: h.diagnosis,
+                            notes: h.notes,
+                            medications: h.medications,
+                            doctorName: appointment?.doctor?.profile?.full_name ?? appointment?.doctorName ?? null,
+                            patientName: appointment?.patient?.profile?.full_name ?? appointment?.patientName ?? null,
+                          });
+                          if (res === "downloaded") toast.success("PDF downloaded — send it to your patient");
+                        } catch { /* user dismissed share sheet */ }
+                      }}
+                    >
+                      <Share2 className="w-3.5 h-3.5 mr-1" /> PDF
+                    </Button>
+                  </span>
                 </li>
               ))}
+
             </ul>
           </div>
         )}
