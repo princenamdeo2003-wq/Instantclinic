@@ -17,7 +17,9 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
-import { Loader2, Video, Calendar, FileText, Stethoscope, MapPin, FolderHeart, User, MessageCircle, Building2, Clock } from "lucide-react";
+import { Loader2, Video, Calendar, FileText, Stethoscope, MapPin, FolderHeart, User, MessageCircle, Building2, Clock, Download, Share2 } from "lucide-react";
+import { downloadPrescriptionPdf, sharePrescriptionPdf } from "@/lib/prescriptionPdf";
+
 import { AppointmentChat } from "@/components/AppointmentChat";
 import { toast } from "sonner";
 import { format } from "date-fns";
@@ -1067,12 +1069,16 @@ const PrescriptionsTab = () => {
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [items, setItems] = useState<any[]>([]);
+  const [patientName, setPatientName] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
       if (!user) return;
+      const { data: myProfile } = await supabase.from("profiles").select("full_name").eq("user_id", user.id).maybeSingle();
+      setPatientName(myProfile?.full_name ?? null);
       const { data: pat } = await supabase.from("patients").select("id").eq("user_id", user.id).maybeSingle();
       if (!pat) { setLoading(false); return; }
+
       const { data: rxs } = await supabase
         .from("prescriptions")
         .select("*")
@@ -1118,7 +1124,51 @@ const PrescriptionsTab = () => {
                 Issued {format(new Date(rx.issued_at), "MMM d, yyyy")}
               </div>
             </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() =>
+                  downloadPrescriptionPdf({
+                    id: rx.id,
+                    issued_at: rx.issued_at,
+                    diagnosis: rx.diagnosis,
+                    notes: rx.notes,
+                    medications: rx.medications,
+                    doctorName: rx.doctor?.profile?.full_name ?? null,
+                    doctorSpecialty: rx.doctor?.specialty ?? null,
+                    patientName,
+                  })
+                }
+              >
+                <Download className="w-4 h-4" /> PDF
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="hero"
+                onClick={async () => {
+                  try {
+                    const res = await sharePrescriptionPdf({
+                      id: rx.id,
+                      issued_at: rx.issued_at,
+                      diagnosis: rx.diagnosis,
+                      notes: rx.notes,
+                      medications: rx.medications,
+                      doctorName: rx.doctor?.profile?.full_name ?? null,
+                      doctorSpecialty: rx.doctor?.specialty ?? null,
+                      patientName,
+                    });
+                    if (res === "downloaded") toast.success("PDF downloaded — you can share it from your files");
+                  } catch { /* share sheet dismissed */ }
+                }}
+              >
+                <Share2 className="w-4 h-4" /> Share
+              </Button>
+            </div>
           </div>
+
           {rx.diagnosis && (
             <div className="mb-3">
               <div className="text-xs uppercase tracking-wide text-muted-foreground mb-1">Diagnosis</div>
