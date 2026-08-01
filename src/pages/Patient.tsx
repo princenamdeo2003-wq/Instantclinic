@@ -440,7 +440,10 @@ const DoctorsTab = () => {
 const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm, initialVisitType }: { doctor: any; onDone: () => void; initialSlot?: string; autoConfirm?: boolean; initialVisitType?: "online" | "clinic" }) => {
   const { user } = useAuth();
   const [busy, setBusy] = useState(false);
+  const [step, setStep] = useState<1 | 2>(1);
+  const [payMethod, setPayMethod] = useState<"clinic" | "upi">("clinic");
   const [visitType, setVisitType] = useState<"online" | "clinic">(initialVisitType ?? "online");
+
   const [date, setDate] = useState<string>(() => {
     if (initialSlot) {
       const d = new Date(initialSlot);
@@ -606,13 +609,27 @@ const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm, initialVisitType
 
   const selectedSlotLabel = selectedSlot ? format(new Date(selectedSlot), "EEE, MMM d · h:mm a") : null;
 
+  const fee = Number(doctor.consultation_fee || 0);
+
   return (
     <DialogContent className="max-w-2xl max-h-[92vh] p-0 overflow-hidden flex flex-col">
-      <DialogHeader className="px-6 pt-6 pb-2">
+      <DialogHeader className="px-6 pt-6 pb-2 space-y-2">
         <DialogTitle>Book with Dr. {doctor.profile?.full_name}</DialogTitle>
+        <div className="flex items-center gap-2 text-xs">
+          {[{ n: 1, label: "Appointment" }, { n: 2, label: "Payment" }].map((s, i) => (
+            <div key={s.n} className="flex items-center gap-2">
+              {i > 0 && <div className="w-6 h-px bg-border" />}
+              <div className={`flex items-center gap-1.5 ${step === s.n ? "text-primary font-medium" : "text-muted-foreground"}`}>
+                <span className={`w-5 h-5 grid place-items-center rounded-full border text-[11px] ${step === s.n ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>{s.n}</span>
+                {s.label}
+              </div>
+            </div>
+          ))}
+        </div>
       </DialogHeader>
       <form onSubmit={submit} className="flex flex-col flex-1 min-h-0">
-        <div className="flex-1 overflow-y-auto px-6 pb-4 space-y-5">
+        <div className={step === 1 ? "flex-1 overflow-y-auto px-6 pb-4 space-y-5" : "hidden"}>
+
           <div className="space-y-2">
             <Label>Visit type</Label>
             <div className="grid grid-cols-2 gap-2">
@@ -763,32 +780,112 @@ const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm, initialVisitType
             />
           </div>
 
-          {errorInfo && (
-            <div className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-xs text-destructive space-y-1">
-              <div className="font-semibold">Booking failed at: {errorInfo.stage}</div>
-              <div><span className="font-medium">Message:</span> {errorInfo.message}</div>
-              {errorInfo.code && <div><span className="font-medium">Code:</span> {errorInfo.code}</div>}
-              {errorInfo.details && <div><span className="font-medium">Details:</span> {errorInfo.details}</div>}
-              {errorInfo.hint && <div><span className="font-medium">Hint:</span> {errorInfo.hint}</div>}
-            </div>
-          )}
         </div>
+
+        {step === 2 && (
+          <div className="flex-1 overflow-y-auto px-6 pb-4 space-y-4">
+            <div className="rounded-xl border p-4 space-y-2 text-sm">
+              <div className="flex justify-between gap-3">
+                <span className="text-muted-foreground">Doctor</span>
+                <span className="font-medium text-right">Dr. {doctor.profile?.full_name}</span>
+              </div>
+              <div className="flex justify-between gap-3">
+                <span className="text-muted-foreground">Visit type</span>
+                <span className="font-medium">{visitType === "online" ? "Online video" : "Clinic visit"}</span>
+              </div>
+              <div className="flex justify-between gap-3">
+                <span className="text-muted-foreground">When</span>
+                <span className="font-medium text-right">{selectedSlotLabel}</span>
+              </div>
+              {reason.trim() && (
+                <div className="flex justify-between gap-3">
+                  <span className="text-muted-foreground">Reason</span>
+                  <span className="font-medium text-right truncate max-w-[60%]">{reason}</span>
+                </div>
+              )}
+              <div className="flex justify-between gap-3 border-t pt-2 text-base">
+                <span className="font-medium">Consultation fee</span>
+                <span className="font-semibold">₹{fee.toLocaleString("en-IN")}</span>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Payment</Label>
+              <button
+                type="button"
+                onClick={() => setPayMethod("clinic")}
+                className={`w-full flex items-start gap-3 rounded-lg border p-3 text-left text-sm transition-colors ${payMethod === "clinic" ? "border-primary bg-primary/5" : "border-border hover:bg-secondary"}`}
+              >
+                <Building2 className="w-4 h-4 text-primary mt-0.5" />
+                <div>
+                  <div className="font-medium">Pay at the time of consultation</div>
+                  <div className="text-xs text-muted-foreground">Cash, UPI or card — directly to the doctor</div>
+                </div>
+              </button>
+              <button
+                type="button"
+                onClick={() => setPayMethod("upi")}
+                className={`w-full flex items-start gap-3 rounded-lg border p-3 text-left text-sm transition-colors ${payMethod === "upi" ? "border-primary bg-primary/5" : "border-border hover:bg-secondary"}`}
+              >
+                <FileText className="w-4 h-4 text-primary mt-0.5" />
+                <div>
+                  <div className="font-medium">Pay online after confirmation</div>
+                  <div className="text-xs text-muted-foreground">The doctor shares payment details in chat once your slot is confirmed</div>
+                </div>
+              </button>
+              <p className="text-xs text-muted-foreground">
+                No money is charged now. Your appointment is only requested — the doctor confirms it first.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {errorInfo && (
+          <div className="mx-6 mb-3 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-xs text-destructive space-y-1">
+            <div className="font-semibold">Booking failed at: {errorInfo.stage}</div>
+            <div><span className="font-medium">Message:</span> {errorInfo.message}</div>
+            {errorInfo.code && <div><span className="font-medium">Code:</span> {errorInfo.code}</div>}
+            {errorInfo.details && <div><span className="font-medium">Details:</span> {errorInfo.details}</div>}
+            {errorInfo.hint && <div><span className="font-medium">Hint:</span> {errorInfo.hint}</div>}
+          </div>
+        )}
 
         <div className="border-t bg-background/95 backdrop-blur px-6 py-3 flex items-center justify-between gap-3">
           <div className="text-xs min-w-0">
             {selectedSlotLabel ? (
               <>
-                <div className="text-muted-foreground">Selected</div>
+                <div className="text-muted-foreground">{step === 1 ? "Selected" : "Fee ₹" + fee.toLocaleString("en-IN")}</div>
                 <div className="font-medium truncate">{selectedSlotLabel}</div>
               </>
             ) : (
               <span className="text-muted-foreground">Pick a time slot to continue</span>
             )}
           </div>
-          <Button type="submit" variant="hero" size="lg" className="rounded-full" disabled={busy || !selectedSlot}>
-            {busy ? <><Loader2 className="w-4 h-4 animate-spin" /> Booking…</> : "Request appointment"}
-          </Button>
+          <div className="flex items-center gap-2">
+            {step === 2 && (
+              <Button type="button" variant="soft" size="lg" className="rounded-full" onClick={() => setStep(1)} disabled={busy}>
+                Back
+              </Button>
+            )}
+            {step === 1 ? (
+              <Button
+                type="button"
+                variant="hero"
+                size="lg"
+                className="rounded-full"
+                disabled={!selectedSlot}
+                onClick={() => { setErrorInfo(null); setStep(2); }}
+              >
+                Continue
+              </Button>
+            ) : (
+              <Button type="submit" variant="hero" size="lg" className="rounded-full" disabled={busy || !selectedSlot}>
+                {busy ? <><Loader2 className="w-4 h-4 animate-spin" /> Booking…</> : "Confirm booking"}
+              </Button>
+            )}
+          </div>
         </div>
+
       </form>
     </DialogContent>
   );
