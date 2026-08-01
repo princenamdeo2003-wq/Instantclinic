@@ -345,11 +345,9 @@ const DoctorsTab = () => {
     const params = new URLSearchParams(window.location.search);
     const doc = params.get("doctor");
     const slot = params.get("slot");
-    const confirm = params.get("confirm") === "1";
     const visit = params.get("visit");
     if (doc) {
       if (slot) setPresetSlot(slot);
-      if (confirm) setAutoConfirm(true);
       if (visit === "clinic") setPresetVisitType("clinic");
       setBookOpen(doc);
       const url = new URL(window.location.href);
@@ -404,8 +402,8 @@ const DoctorsTab = () => {
                     <button
                       key={s.time}
                       type="button"
-                      title="Book this slot in one click"
-                      onClick={() => { setPresetSlot(s.time); setAutoConfirm(true); setBookOpen(d.id); }}
+                      title="Review and book this slot"
+                      onClick={() => { setPresetSlot(s.time); setAutoConfirm(false); setBookOpen(d.id); }}
                       className="text-xs px-2.5 py-1 rounded-md border border-border bg-secondary/40 hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors"
                     >
                       {label}
@@ -574,18 +572,8 @@ const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm, initialVisitType
     void confirmBooking(selectedSlot);
   };
 
-  // One-click "Book now": auto-confirm as soon as the preset slot is verified available.
-  const autoFiredRef = useRef(false);
-  useEffect(() => {
-    if (!autoConfirm || autoFiredRef.current) return;
-    if (!initialSlot || slotsLoading || busy) return;
-    if (selectedSlot !== initialSlot) return;
-    const match = slots.find((s) => s.time === initialSlot);
-    if (match && match.available) {
-      autoFiredRef.current = true;
-      void confirmBooking(initialSlot);
-    }
-  }, [autoConfirm, initialSlot, selectedSlot, slots, slotsLoading, busy]);
+  // Preset slots only pre-select the time — the patient must always review and confirm.
+
 
   const availableSlots = slots.filter((s) => s.available);
 
