@@ -852,12 +852,12 @@ const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm, initialVisitType
             )}
           </div>
           <div className="flex items-center gap-2">
-            {step === 2 && (
-              <Button type="button" variant="soft" size="lg" className="rounded-full" onClick={() => setStep(1)} disabled={busy}>
+            {step > 1 && (
+              <Button type="button" variant="soft" size="lg" className="rounded-full" onClick={() => setStep((s) => (s === 3 ? 2 : 1))} disabled={busy}>
                 Back
               </Button>
             )}
-            {step === 1 ? (
+            {step === 1 && (
               <Button
                 type="button"
                 variant="hero"
@@ -868,13 +868,27 @@ const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm, initialVisitType
               >
                 Continue
               </Button>
-            ) : (
+            )}
+            {step === 2 && (
+              <Button
+                type="button"
+                variant="hero"
+                size="lg"
+                className="rounded-full"
+                disabled={!selectedSlot}
+                onClick={() => { setErrorInfo(null); setStep(3); }}
+              >
+                Review booking
+              </Button>
+            )}
+            {step === 3 && (
               <Button type="submit" variant="hero" size="lg" className="rounded-full" disabled={busy || !selectedSlot}>
                 {busy ? <><Loader2 className="w-4 h-4 animate-spin" /> Booking…</> : "Confirm booking"}
               </Button>
             )}
           </div>
         </div>
+
 
       </form>
     </DialogContent>
