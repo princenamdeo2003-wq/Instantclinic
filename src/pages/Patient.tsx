@@ -937,7 +937,7 @@ const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm, initialVisitType
               </Button>
             )}
             {step === 3 && (
-              <Button type="submit" variant="hero" size="lg" className="rounded-full" disabled={busy || !selectedSlot}>
+              <Button type="submit" data-confirm-booking="true" variant="hero" size="lg" className="rounded-full" disabled={busy || !selectedSlot}>
                 {busy ? <><Loader2 className="w-4 h-4 animate-spin" /> Booking…</> : "Confirm booking"}
               </Button>
             )}
