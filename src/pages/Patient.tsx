@@ -955,6 +955,8 @@ const AppointmentsTab = () => {
   const [loading, setLoading] = useState(true);
   const [items, setItems] = useState<any[]>([]);
   const [patientId, setPatientId] = useState<string | null>(null);
+  const [view, setView] = useState<"upcoming" | "past">("upcoming");
+
 
   const load = async (pid?: string) => {
     const id = pid ?? patientId;
