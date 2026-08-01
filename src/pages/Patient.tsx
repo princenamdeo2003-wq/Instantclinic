@@ -547,6 +547,8 @@ const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm, initialVisitType
       toast.success("Appointment requested — awaiting doctor confirmation");
       window.dispatchEvent(new CustomEvent("ic:appointment-booked", { detail: { slotIso, autoConfirm: !!autoConfirm } }));
       onDone();
+      const newId = (result as any)?.appointmentId ?? (result as any)?.appointment?.id;
+      if (newId) navigate(`/booking-confirmed/${newId}`);
     } catch (err: any) {
       stage = err?.stage || stage;
       setErrorInfo({
