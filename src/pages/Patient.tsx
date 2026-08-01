@@ -1067,12 +1067,16 @@ const PrescriptionsTab = () => {
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [items, setItems] = useState<any[]>([]);
+  const [patientName, setPatientName] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
       if (!user) return;
+      const { data: myProfile } = await supabase.from("profiles").select("full_name").eq("user_id", user.id).maybeSingle();
+      setPatientName(myProfile?.full_name ?? null);
       const { data: pat } = await supabase.from("patients").select("id").eq("user_id", user.id).maybeSingle();
       if (!pat) { setLoading(false); return; }
+
       const { data: rxs } = await supabase
         .from("prescriptions")
         .select("*")
