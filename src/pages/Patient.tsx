@@ -439,6 +439,7 @@ const DoctorsTab = () => {
 
 const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm, initialVisitType }: { doctor: any; onDone: () => void; initialSlot?: string; autoConfirm?: boolean; initialVisitType?: "online" | "clinic" }) => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [payMethod, setPayMethod] = useState<"clinic" | "upi">("clinic");
@@ -547,6 +548,8 @@ const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm, initialVisitType
       toast.success("Appointment requested — awaiting doctor confirmation");
       window.dispatchEvent(new CustomEvent("ic:appointment-booked", { detail: { slotIso, autoConfirm: !!autoConfirm } }));
       onDone();
+      const newId = (result as any)?.appointmentId ?? (result as any)?.appointment?.id;
+      if (newId) navigate(`/booking-confirmed/${newId}`);
     } catch (err: any) {
       stage = err?.stage || stage;
       setErrorInfo({
