@@ -15,8 +15,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import {
   Loader2, Video, FileText, CheckCircle2, Clock, Copy, X, Upload,
-  Trash2, Plus, Paperclip, Download, FolderOpen, MessageCircle,
+  Trash2, Plus, Paperclip, Download, FolderOpen, MessageCircle, Share2,
 } from "lucide-react";
+import { sharePrescriptionPdf } from "@/lib/prescriptionPdf";
+
 import { AppointmentChat } from "@/components/AppointmentChat";
 import { toast } from "sonner";
 import { format, isAfter, isBefore } from "date-fns";
