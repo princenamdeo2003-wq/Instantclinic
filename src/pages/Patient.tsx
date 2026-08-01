@@ -1031,14 +1031,48 @@ const AppointmentsTab = () => {
 
   if (loading) return <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />;
 
+  const now = Date.now();
+  const isUpcoming = (a: any) =>
+    a.status !== "cancelled" && a.status !== "completed" && new Date(a.scheduled_at).getTime() >= now;
+  const upcoming = items.filter(isUpcoming).sort(
+    (a, b) => new Date(a.scheduled_at).getTime() - new Date(b.scheduled_at).getTime(),
+  );
+  const past = items.filter((a) => !isUpcoming(a));
+  const list = view === "upcoming" ? upcoming : past;
+
   return (
     <div className="space-y-3">
       <PatientTokenTracker patientId={patientId} />
-      {items.length === 0 && <Card className="p-8 text-center text-muted-foreground">No appointments yet. <Link to="/patient/doctors" className="text-primary hover:underline">Find a doctor</Link>.</Card>}
-      {items.map((a) => <PatientApptCard key={a.id} a={a} />)}
+
+      <div className="inline-flex rounded-full bg-muted p-1">
+        {(["upcoming", "past"] as const).map((v) => (
+          <button
+            key={v}
+            type="button"
+            onClick={() => setView(v)}
+            className={`px-4 py-1.5 rounded-full text-sm font-medium transition-smooth ${
+              view === v ? "bg-background shadow-soft text-foreground" : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {v === "upcoming" ? "Upcoming" : "Past"} ({v === "upcoming" ? upcoming.length : past.length})
+          </button>
+        ))}
+      </div>
+
+      {list.length === 0 && (
+        <Card className="p-8 text-center text-muted-foreground">
+          {view === "upcoming" ? (
+            <>No upcoming appointments. <Link to="/patient/doctors" className="text-primary hover:underline">Find a doctor</Link>.</>
+          ) : (
+            <>No past appointments yet.</>
+          )}
+        </Card>
+      )}
+      {list.map((a) => <PatientApptCard key={a.id} a={a} />)}
     </div>
   );
 };
+
 
 const PatientApptCard = ({ a }: { a: any }) => {
   const [chatOpen, setChatOpen] = useState(false);
