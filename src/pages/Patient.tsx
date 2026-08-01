@@ -606,7 +606,7 @@ const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm, initialVisitType
       <DialogHeader className="px-6 pt-6 pb-2 space-y-2">
         <DialogTitle>Book with Dr. {doctor.profile?.full_name}</DialogTitle>
         <div className="flex items-center gap-2 text-xs">
-          {[{ n: 1, label: "Appointment" }, { n: 2, label: "Payment" }].map((s, i) => (
+          {[{ n: 1, label: "Appointment" }, { n: 2, label: "Payment" }, { n: 3, label: "Review" }].map((s, i) => (
             <div key={s.n} className="flex items-center gap-2">
               {i > 0 && <div className="w-6 h-px bg-border" />}
               <div className={`flex items-center gap-1.5 ${step === s.n ? "text-primary font-medium" : "text-muted-foreground"}`}>
