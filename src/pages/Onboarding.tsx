@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -9,9 +9,11 @@ import { toast } from "sonner";
 import { applySeo } from "@/lib/seo";
 
 const Onboarding = () => {
-  const { user, refreshRoles } = useAuth();
+  const { user, roles, refreshRoles } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [busy, setBusy] = useState<"doctor" | "patient" | null>(null);
+  const autoRan = useRef(false);
 
   useEffect(() => {
     applySeo({
@@ -26,8 +28,12 @@ const Onboarding = () => {
   const choose = async (role: "doctor" | "patient") => {
     if (!user) return;
     setBusy(role);
+    if (roles.includes(role)) {
+      navigate(role === "doctor" ? "/doctor" : "/patient", { replace: true });
+      return;
+    }
     const { error } = await supabase.from("user_roles").insert({ user_id: user.id, role });
-    if (error) {
+    if (error && !/duplicate|unique/i.test(error.message)) {
       setBusy(null);
       return toast.error(error.message);
     }
@@ -38,6 +44,16 @@ const Onboarding = () => {
     toast.success(`You're set up as a ${role}`);
     navigate(role === "doctor" ? "/doctor" : "/patient", { replace: true });
   };
+
+  // "Register as doctor" entry point: finish role selection automatically.
+  useEffect(() => {
+    if (autoRan.current || !user) return;
+    if (searchParams.get("role") !== "doctor") return;
+    autoRan.current = true;
+    choose("doctor");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, searchParams]);
+
 
   return (
     <div className="min-h-screen grid place-items-center bg-gradient-soft p-6">
