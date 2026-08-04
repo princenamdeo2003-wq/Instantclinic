@@ -52,7 +52,7 @@ const Hero = () => {
               </Button>
             </Link>
 
-            <Link to="/auth?role=doctor&redirect=/onboarding">
+            <Link to="/auth?role=doctor&redirect=%2Fonboarding%3Frole%3Ddoctor">
               <Button variant="outline" size="xl" aria-label="Register as a doctor">
                 <Stethoscope className="w-5 h-5" /> Register as doctor
               </Button>
