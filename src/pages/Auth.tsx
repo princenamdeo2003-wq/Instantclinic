@@ -49,11 +49,19 @@ const Auth = () => {
   const { user, roles, loading } = useAuth();
   const [busy, setBusy] = useState(false);
 
-  // Same-origin relative return path (used by the OAuth consent flow).
-  const rawNext = searchParams.get("next") ?? "";
-  const nextPath = useMemo(() => safeNextPath(rawNext), [rawNext]);
+  // Same-origin relative return path (used by the OAuth consent flow and by
+  // "Register as doctor" style entry points that pass ?redirect=).
+  const rawNext = searchParams.get("next") ?? searchParams.get("redirect") ?? "";
+  const roleHint = searchParams.get("role") ?? "";
+  const nextPath = useMemo(() => {
+    const p = safeNextPath(rawNext);
+    if (p) return p;
+    if (roleHint === "doctor") return "/onboarding?role=doctor";
+    return "";
+  }, [rawNext, roleHint]);
 
   const returnUrl = nextPath ? `${window.location.origin}${nextPath}` : window.location.origin;
+
 
   // Inline error state
   type Scope = "signin" | "signup" | "otp" | "oauth" | "forgot";
