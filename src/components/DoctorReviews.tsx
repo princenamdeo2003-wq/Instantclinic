@@ -67,14 +67,10 @@ const DoctorReviews = ({ doctorId, doctorName }: { doctorId: string; doctorName?
       .order("created_at", { ascending: false });
     setReviews((data as Review[]) ?? []);
     if (uid) {
-      const { data: mine } = await supabase
-        .from("doctor_reviews")
-        .select("id")
-        .eq("doctor_id", doctorId)
-        .eq("patient_user_id", uid)
-        .maybeSingle();
-      setMyReviewId(mine?.id ?? null);
+      const { data: mine } = await supabase.rpc("my_doctor_review", { _doctor: doctorId });
+      setMyReviewId(mine?.[0]?.id ?? null);
     }
+
     setLoading(false);
   }, [doctorId]);
 

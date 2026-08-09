@@ -1202,6 +1202,14 @@ export type Database = {
         }
         Returns: number
       }
+      my_doctor_review: {
+        Args: { _doctor: string }
+        Returns: {
+          comment: string
+          id: string
+          rating: number
+        }[]
+      }
       patient_had_appointment_with_doctor: {
         Args: { _doctor: string; _user: string }
         Returns: boolean
