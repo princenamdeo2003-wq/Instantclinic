@@ -208,6 +208,7 @@ export const SITE_NAVIGATION: { name: string; path: string }[] = [
   { name: "All doctors", path: "/doctors" },
   { name: "Book offline appointment", path: "/book-offline" },
   { name: "Health blog", path: "/blog" },
+  { name: "For doctors", path: "/for-doctors" },
   { name: "About us", path: "/about" },
   { name: "FAQ", path: "/#faq" },
   { name: "Connect AI assistant", path: "/connect" },
