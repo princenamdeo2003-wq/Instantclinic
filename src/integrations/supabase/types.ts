@@ -1148,6 +1148,45 @@ export type Database = {
       }
     }
     Views: {
+      my_doctor_reviews: {
+        Row: {
+          comment: string | null
+          created_at: string | null
+          doctor_id: string | null
+          id: string | null
+          rating: number | null
+        }
+        Insert: {
+          comment?: string | null
+          created_at?: string | null
+          doctor_id?: string | null
+          id?: string | null
+          rating?: number | null
+        }
+        Update: {
+          comment?: string | null
+          created_at?: string | null
+          doctor_id?: string | null
+          id?: string | null
+          rating?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "doctor_reviews_doctor_id_fkey"
+            columns: ["doctor_id"]
+            isOneToOne: false
+            referencedRelation: "doctors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "doctor_reviews_doctor_id_fkey"
+            columns: ["doctor_id"]
+            isOneToOne: false
+            referencedRelation: "public_doctor_directory"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       public_doctor_directory: {
         Row: {
           address: string | null
@@ -1201,14 +1240,6 @@ export type Database = {
           source_queue: string
         }
         Returns: number
-      }
-      my_doctor_review: {
-        Args: { _doctor: string }
-        Returns: {
-          comment: string
-          id: string
-          rating: number
-        }[]
       }
       patient_had_appointment_with_doctor: {
         Args: { _doctor: string; _user: string }
