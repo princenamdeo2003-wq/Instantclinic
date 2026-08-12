@@ -15,6 +15,7 @@ import Doctor from "./pages/Doctor.tsx";
 import Patient from "./pages/Patient.tsx";
 import Admin from "./pages/Admin.tsx";
 import DoctorPublic from "./pages/DoctorPublic.tsx";
+import LegacyDoctorRedirect from "./pages/LegacyDoctorRedirect.tsx";
 import BrowseDoctors from "./pages/BrowseDoctors.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import Blog from "./pages/Blog.tsx";
