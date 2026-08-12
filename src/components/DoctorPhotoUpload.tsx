@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Loader2, Upload, Trash2, Stethoscope } from "lucide-react";
 import { toast } from "sonner";
-import { resolveMime, getExt, isAllowed, friendlyUploadError } from "@/lib/uploads";
+import { resolveMime, getExt, isAllowed, friendlyUploadError, compressImage } from "@/lib/uploads";
 
 type Props = {
   userId: string;
