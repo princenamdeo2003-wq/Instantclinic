@@ -76,7 +76,13 @@ const DoctorPublic = () => {
           },
         };
         setDoctor(merged);
+        // Old/short URLs settle on the canonical name-bearing path.
+        const wanted = doctorPath(doc.id, doc.full_name);
+        if (doc.full_name && location.pathname !== wanted) {
+          navigate(`${wanted}${location.search}`, { replace: true });
+        }
         if (doc.full_name) {
+
           const name = `Dr. ${doc.full_name}`;
           const specialty = doc.specialty ? `${doc.specialty} · ` : "";
           const city = (doc.address || "").split(",").map((s: string) => s.trim()).filter(Boolean).slice(-2, -1)[0] || (doc.address || "").split(",").map((s: string) => s.trim()).filter(Boolean).slice(-1)[0] || "";
