@@ -21,20 +21,27 @@ export const DoctorPhotoUpload = ({ userId, doctorId, photoUrl, onChange }: Prop
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
 
-  const handleFile = async (file: File) => {
-    if (!isAllowed(file, ACCEPTED, ACCEPTED_EXT)) {
-      return toast.error("Please upload a JPG, PNG, or WebP image");
+  const handleFile = async (original: File) => {
+    if (!isAllowed(original, ACCEPTED, ACCEPTED_EXT)) {
+      return toast.error("Please upload a JPG, PNG, HEIC or WebP image");
     }
-    if (file.size === 0) {
+    if (original.size === 0) {
       return toast.error("This file appears to be empty. Please choose another.");
     }
-    if (file.size > MAX_BYTES) {
-      return toast.error("Image must be under 5 MB");
+    if (original.size > MAX_BYTES) {
+      return toast.error("Image must be under 25 MB");
     }
     setBusy(true);
     try {
-      const ext = getExt(file) || "jpg";
-      const mime = resolveMime(file);
+      // Phone photos are large (and often HEIC) — normalise to a small JPEG.
+      const compressed = await compressImage(original);
+      const file = compressed ?? original;
+      if (!compressed && original.size > 5 * 1024 * 1024) {
+        throw new Error("This image couldn't be processed. Please try a JPG or PNG under 5 MB.");
+      }
+
+      const ext = compressed ? "jpg" : getExt(file) || "jpg";
+      const mime = compressed ? "image/jpeg" : resolveMime(file);
       const path = `${userId}/profile-${Date.now()}.${ext}`;
 
       const { error: upErr } = await supabase.storage
