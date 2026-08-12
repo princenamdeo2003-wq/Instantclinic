@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Building2, MapPin, Phone, Globe, Loader2, ExternalLink, Stethoscope } from "lucide-react";
 import { applySeo } from "@/lib/seo";
 import ManualDoctorBookDialog from "@/components/hospital/ManualDoctorBookDialog";
+import { doctorPath } from "@/lib/doctorSlug";
 
 const HospitalPublic = () => {
   const { id } = useParams<{ id: string }>();
@@ -150,7 +151,7 @@ const HospitalPublic = () => {
                       slotMinutes={d.slot_minutes ?? 15}
                     />
                   ) : (
-                    <Link to={`/d/${d.id}`}><Button size="sm" variant="soft">View</Button></Link>
+                    <Link to={doctorPath(d.id, d.name)}><Button size="sm" variant="soft">View</Button></Link>
                   )}
                 </Card>
               ))}
