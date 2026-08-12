@@ -20,8 +20,17 @@ type TocItem = { id: string; text: string; level: 2 | 3 };
 const slugifyHeading = (s: string) =>
   s.toLowerCase().replace(/[^a-z0-9\s-]/g, "").trim().replace(/\s+/g, "-").slice(0, 60);
 
-// Lightweight markdown-ish renderer: supports ## H2, ### H3, paragraphs, and bullet lists.
+// Lightweight markdown-ish renderer: supports ## H2, ### H3, paragraphs, bullet lists,
+// pipe tables, inline **bold** and [links](/path).
 // Adds `id` to headings for TOC anchoring.
+const inline = (s: string) =>
+  s
+    .replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-foreground">$1</strong>')
+    .replace(
+      /\[([^\]]+)\]\(([^)\s]+)\)/g,
+      '<a href="$2" class="text-primary underline underline-offset-2 hover:no-underline">$1</a>',
+    );
+
 const renderArticle = (content: string): { html: string; toc: TocItem[] } => {
   const toc: TocItem[] = [];
   const blocks = content.replace(/\r\n/g, "\n").split(/\n{2,}/);
@@ -33,26 +42,52 @@ const renderArticle = (content: string): { html: string; toc: TocItem[] } => {
         const text = block.slice(4).trim();
         const id = slugifyHeading(text);
         toc.push({ id, text, level: 3 });
-        return `<h3 id="${id}" class="font-display text-xl font-semibold mt-8 mb-3 scroll-mt-28">${text}</h3>`;
+        return `<h3 id="${id}" class="font-display text-xl font-semibold mt-8 mb-3 scroll-mt-28">${inline(text)}</h3>`;
       }
       if (block.startsWith("## ")) {
         const text = block.slice(3).trim();
         const id = slugifyHeading(text);
         toc.push({ id, text, level: 2 });
-        return `<h2 id="${id}" class="font-display text-2xl md:text-3xl font-semibold mt-10 mb-4 scroll-mt-28">${text}</h2>`;
+        return `<h2 id="${id}" class="font-display text-2xl md:text-3xl font-semibold mt-10 mb-4 scroll-mt-28">${inline(text)}</h2>`;
       }
-      if (block.split("\n").every((l) => /^[-*]\s+/.test(l))) {
-        const items = block
-          .split("\n")
-          .map((l) => `<li class="ml-5 list-disc marker:text-primary">${l.replace(/^[-*]\s+/, "")}</li>`)
+      const lines = block.split("\n");
+      if (lines.length >= 2 && lines.every((l) => l.trim().startsWith("|"))) {
+        const cells = (l: string) =>
+          l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+        const isDivider = (l: string) => /^\|[\s:|-]+\|?$/.test(l.trim());
+        const head = cells(lines[0]);
+        const bodyLines = lines.slice(isDivider(lines[1] ?? "") ? 2 : 1);
+        const thead = `<thead><tr>${head
+          .map(
+            (c) =>
+              `<th class="border border-border bg-muted px-3 py-2 text-left text-sm font-semibold">${inline(c)}</th>`,
+          )
+          .join("")}</tr></thead>`;
+        const tbody = `<tbody>${bodyLines
+          .map(
+            (l) =>
+              `<tr>${cells(l)
+                .map(
+                  (c) =>
+                    `<td class="border border-border px-3 py-2 align-top text-sm text-foreground/90">${inline(c)}</td>`,
+                )
+                .join("")}</tr>`,
+          )
+          .join("")}</tbody>`;
+        return `<div class="my-6 overflow-x-auto"><table class="w-full border-collapse">${thead}${tbody}</table></div>`;
+      }
+      if (lines.every((l) => /^[-*]\s+/.test(l))) {
+        const items = lines
+          .map((l) => `<li class="ml-5 list-disc marker:text-primary">${inline(l.replace(/^[-*]\s+/, ""))}</li>`)
           .join("");
         return `<ul class="space-y-2 my-4">${items}</ul>`;
       }
-      return `<p class="leading-relaxed text-foreground/90 my-4">${block.replace(/\n/g, "<br/>")}</p>`;
+      return `<p class="leading-relaxed text-foreground/90 my-4">${inline(block).replace(/\n/g, "<br/>")}</p>`;
     })
     .join("\n");
   return { html, toc };
 };
+
 
 const BlogPostPage = () => {
   const { slug } = useParams<{ slug: string }>();
