@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, useLocation, useNavigate, Link } from "react-router-dom";
 import { waDigits, waLink } from "@/lib/whatsapp";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
@@ -53,8 +53,11 @@ const buildFaqs = (doc: any) => {
 
 const DoctorPublic = () => {
   const { id } = useParams();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [doctor, setDoctor] = useState<any>(null);
+
 
   useEffect(() => {
     if (!id) return;
@@ -73,7 +76,13 @@ const DoctorPublic = () => {
           },
         };
         setDoctor(merged);
+        // Old/short URLs settle on the canonical name-bearing path.
+        const wanted = doctorPath(doc.id, doc.full_name);
+        if (doc.full_name && location.pathname !== wanted) {
+          navigate(`${wanted}${location.search}`, { replace: true });
+        }
         if (doc.full_name) {
+
           const name = `Dr. ${doc.full_name}`;
           const specialty = doc.specialty ? `${doc.specialty} · ` : "";
           const city = (doc.address || "").split(",").map((s: string) => s.trim()).filter(Boolean).slice(-2, -1)[0] || (doc.address || "").split(",").map((s: string) => s.trim()).filter(Boolean).slice(-1)[0] || "";
