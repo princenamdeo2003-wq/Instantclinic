@@ -21,8 +21,20 @@ Deno.serve(async () => {
 
   const { data: doctors } = await admin
     .from("doctors")
-    .select("id, updated_at, specialty, address")
+    .select("id, user_id, updated_at, specialty, address")
     .eq("status", "approved");
+
+  const { data: profiles } = await admin
+    .from("profiles")
+    .select("user_id, full_name")
+    .in("user_id", (doctors ?? []).map((d: { user_id: string }) => d.user_id));
+  const nameByUser = new Map<string, string | null>(
+    (profiles ?? []).map((p: { user_id: string; full_name: string | null }) => [p.user_id, p.full_name]),
+  );
+  const doctorPath = (id: string, name?: string | null) => {
+    const slug = name ? slugify(name.replace(/^dr\.?\s+/i, "")) : "";
+    return slug ? `/d/${id}/dr-${slug}` : `/d/${id}`;
+  };
 
   const today = new Date().toISOString().slice(0, 10);
   const PAGE_SIZE = 12;
@@ -61,7 +73,7 @@ Deno.serve(async () => {
   for (const d of doctors ?? []) {
     const lastmod = (d.updated_at ?? today).slice(0, 10);
     urls.push(
-      `<url><loc>${SITE}/d/${d.id}</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>`,
+      `<url><loc>${SITE}${doctorPath(d.id, nameByUser.get(d.user_id))}</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>`,
     );
     if (d.specialty) {
       const s = slugify(d.specialty);

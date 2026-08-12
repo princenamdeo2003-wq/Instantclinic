@@ -55,6 +55,7 @@ const App = () => (
             <Route path="/hospital" element={<ProtectedRoute><Hospital /></ProtectedRoute>} />
             <Route path="/h/:id" element={<HospitalPublic />} />
             <Route path="/d/:id" element={<DoctorPublic />} />
+            <Route path="/d/:id/:slug" element={<DoctorPublic />} />
 
             <Route path="/book-offline" element={<BookOffline />} />
             <Route path="/doctors" element={<BrowseDoctors mode="all" />} />
