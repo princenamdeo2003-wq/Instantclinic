@@ -26,10 +26,12 @@ const slugifyHeading = (s: string) =>
 const inline = (s: string) =>
   s
     .replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-foreground">$1</strong>')
+    .replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>')
     .replace(
       /\[([^\]]+)\]\(([^)\s]+)\)/g,
       '<a href="$2" class="text-primary underline underline-offset-2 hover:no-underline">$1</a>',
     );
+
 
 const renderArticle = (content: string): { html: string; toc: TocItem[] } => {
   const toc: TocItem[] = [];
