@@ -13,9 +13,9 @@ type Props = {
   onChange: (url: string | null) => void;
 };
 
-const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
-const ACCEPTED = ["image/jpeg", "image/png", "image/webp"];
-const ACCEPTED_EXT = ["jpg", "jpeg", "png", "webp"];
+const MAX_BYTES = 25 * 1024 * 1024; // 25 MB before compression
+const ACCEPTED = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
+const ACCEPTED_EXT = ["jpg", "jpeg", "png", "webp", "heic", "heif"];
 
 export const DoctorPhotoUpload = ({ userId, doctorId, photoUrl, onChange }: Props) => {
   const inputRef = useRef<HTMLInputElement>(null);
