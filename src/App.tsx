@@ -56,6 +56,12 @@ const App = () => (
             <Route path="/h/:id" element={<HospitalPublic />} />
             <Route path="/d/:id" element={<DoctorPublic />} />
             <Route path="/d/:id/:slug" element={<DoctorPublic />} />
+            {/* Legacy doctor URLs → canonical /d/{id}/{slug} */}
+            <Route path="/doctors/:id" element={<LegacyDoctorRedirect />} />
+            <Route path="/doctor-profile/:id" element={<LegacyDoctorRedirect />} />
+            <Route path="/profile/:id" element={<LegacyDoctorRedirect />} />
+            <Route path="/dr/:id" element={<LegacyDoctorRedirect />} />
+
 
             <Route path="/book-offline" element={<BookOffline />} />
             <Route path="/doctors" element={<BrowseDoctors mode="all" />} />
