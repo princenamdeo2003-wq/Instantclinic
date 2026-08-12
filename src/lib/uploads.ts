@@ -90,3 +90,37 @@ export const friendlyUploadError = (err: unknown): string => {
     return "A file with this name already exists. Please rename and try again.";
   return (err as { message?: string })?.message || "Upload failed. Please try again.";
 };
+
+/**
+ * Downscale + re-encode an image to JPEG in the browser.
+ * Phone cameras produce 5–15 MB HEIC/JPEG files that fail size checks or
+ * time out on mobile data; this normalises anything the browser can decode.
+ * Returns null when the browser cannot decode the file (e.g. HEIC on Android).
+ */
+export const compressImage = async (
+  file: File,
+  maxDim = 1200,
+  quality = 0.85,
+): Promise<File | null> => {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+    const w = Math.max(1, Math.round(bitmap.width * scale));
+    const h = Math.max(1, Math.round(bitmap.height * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.drawImage(bitmap, 0, 0, w, h);
+    bitmap.close?.();
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg", quality),
+    );
+    if (!blob || blob.size === 0) return null;
+    const base = file.name.replace(/\.[^.]+$/, "") || "photo";
+    return new File([blob], `${base}.jpg`, { type: "image/jpeg" });
+  } catch {
+    return null;
+  }
+};
