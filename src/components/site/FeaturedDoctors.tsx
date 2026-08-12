@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { MapPin, Stethoscope, ArrowRight, Search, X, BadgeCheck, Info } from "lucide-react";
+import { doctorPath } from "@/lib/doctorSlug";
 
 type DoctorRow = {
   id: string;
@@ -337,7 +338,7 @@ const FeaturedDoctors = () => {
                         )}
                       </div>
                       <Button asChild size="sm" variant="outline">
-                        <Link to={`/d/${d.id}`}>View <ArrowRight className="w-4 h-4" /></Link>
+                        <Link to={doctorPath(d.id, d.full_name)}>View <ArrowRight className="w-4 h-4" /></Link>
                       </Button>
                     </div>
                   </>

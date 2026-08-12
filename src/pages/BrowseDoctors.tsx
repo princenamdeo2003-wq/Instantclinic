@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Loader2, MapPin, Stethoscope, IndianRupee, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
+import { doctorPath } from "@/lib/doctorSlug";
 
 const PAGE_SIZE = 12;
 
@@ -417,7 +418,7 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
             <>
               <section className="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {paginated.map((d) => (
-                  <Link key={d.id} to={`/d/${d.id}`} className="block">
+                  <Link key={d.id} to={doctorPath(d.id, d.full_name)} className="block">
                     <Card className="p-5 h-full hover:shadow-elegant transition-shadow">
                       <div className="flex gap-3">
                         <Avatar className="w-14 h-14 ring-2 ring-border">
