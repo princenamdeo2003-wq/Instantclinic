@@ -53,8 +53,11 @@ const buildFaqs = (doc: any) => {
 
 const DoctorPublic = () => {
   const { id } = useParams();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [doctor, setDoctor] = useState<any>(null);
+
 
   useEffect(() => {
     if (!id) return;
