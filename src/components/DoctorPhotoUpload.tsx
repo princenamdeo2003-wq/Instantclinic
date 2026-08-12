@@ -107,7 +107,7 @@ export const DoctorPhotoUpload = ({ userId, doctorId, photoUrl, onChange }: Prop
           <input
             ref={inputRef}
             type="file"
-            accept="image/*,.jpg,.jpeg,.png,.webp"
+            accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif"
             className="hidden"
             onChange={(e) => {
               const f = e.target.files?.[0];
@@ -136,7 +136,7 @@ export const DoctorPhotoUpload = ({ userId, doctorId, photoUrl, onChange }: Prop
             </Button>
           )}
         </div>
-        <p className="text-xs text-muted-foreground">JPG, PNG or WebP · max 5 MB</p>
+        <p className="text-xs text-muted-foreground">JPG, PNG, HEIC or WebP · resized automatically</p>
         {!doctorId && (
           <p className="text-xs text-muted-foreground italic">
             Save your profile first, then upload a photo.
