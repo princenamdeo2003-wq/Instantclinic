@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, useLocation, useNavigate, Link } from "react-router-dom";
 import { waDigits, waLink } from "@/lib/whatsapp";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
