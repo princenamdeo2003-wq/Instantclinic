@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
+import DoctorRecruitCta from "@/components/site/DoctorRecruitCta";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -183,6 +184,7 @@ const HospitalPublic = () => {
 
       <section className="pb-20">
         <div className="container max-w-4xl">
+          <DoctorRecruitCta className="mb-4" />
           <Card className="p-6 flex flex-wrap items-center justify-between gap-4">
             <div className="inline-flex items-center gap-3">
               <Building2 className="w-5 h-5 text-primary" />

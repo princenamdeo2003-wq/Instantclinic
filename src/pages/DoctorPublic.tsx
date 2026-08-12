@@ -12,6 +12,7 @@ import { applySeo } from "@/lib/seo";
 import { doctorPath } from "@/lib/doctorSlug";
 import { SITE_URL, medicalClinicSchema, organizationSchema } from "@/lib/seoHelpers";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import DoctorRecruitCta from "@/components/site/DoctorRecruitCta";
 import DoctorReviews from "@/components/DoctorReviews";
 
 const buildFaqs = (doc: any) => {
@@ -446,6 +447,8 @@ const DoctorPublic = () => {
             </Accordion>
           </section>
         </Card>
+
+        <DoctorRecruitCta className="mt-8" />
 
         <p className="text-center text-xs text-muted-foreground mt-6">
           Sign in or sign up as a patient to book a video consultation.
