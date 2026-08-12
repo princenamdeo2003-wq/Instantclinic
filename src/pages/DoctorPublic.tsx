@@ -78,13 +78,13 @@ const DoctorPublic = () => {
           const city = (doc.address || "").split(",").map((s: string) => s.trim()).filter(Boolean).slice(-2, -1)[0] || (doc.address || "").split(",").map((s: string) => s.trim()).filter(Boolean).slice(-1)[0] || "";
           const titleCity = city ? ` in ${city}` : "";
           const specForTitle = doc.specialty || "General Physician";
-          // keep title under 60 chars; conditionally drop city if it would exceed
-          const baseTitle = `${name} | Online Doctor | Instant Clinic`;
-          const titleWithCity = `${name} | Online Doctor${titleCity} | Instant Clinic`;
-          const title = titleWithCity.length <= 60 ? titleWithCity : baseTitle;
-          const rawDesc = `Consult ${name}, experienced ${specForTitle} doctor${city ? ` in ${city}` : ""} via Instant Clinic. Book online consultation, digital prescription, and follow-up care instantly.`;
+          // Name first, brand always present — matches "<doctor name> Instant Clinic" queries.
+          const baseTitle = `${name} — ${specForTitle} | Instant Clinic`;
+          const titleWithCity = `${name} — ${specForTitle}${titleCity} | Instant Clinic`;
+          const title = titleWithCity.length <= 65 ? titleWithCity : baseTitle;
+          const rawDesc = `${name} is a verified ${specForTitle}${city ? ` in ${city}` : ""} on Instant Clinic. Book an online video or in-clinic appointment with ${name} today.`;
           const desc = rawDesc.length > 157 ? `${rawDesc.slice(0, 157).trimEnd()}…` : rawDesc;
-          const canonical = `${SITE_URL}/d/${doc.id}`;
+          const canonical = `${SITE_URL}${doctorPath(doc.id, doc.full_name)}`;
           const physician: Record<string, any> = {
             "@context": "https://schema.org",
             "@type": "Physician",
