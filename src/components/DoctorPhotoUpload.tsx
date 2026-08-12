@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Loader2, Upload, Trash2, Stethoscope } from "lucide-react";
 import { toast } from "sonner";
-import { resolveMime, getExt, isAllowed, friendlyUploadError } from "@/lib/uploads";
+import { resolveMime, getExt, isAllowed, friendlyUploadError, compressImage } from "@/lib/uploads";
 
 type Props = {
   userId: string;
@@ -13,28 +13,35 @@ type Props = {
   onChange: (url: string | null) => void;
 };
 
-const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
-const ACCEPTED = ["image/jpeg", "image/png", "image/webp"];
-const ACCEPTED_EXT = ["jpg", "jpeg", "png", "webp"];
+const MAX_BYTES = 25 * 1024 * 1024; // 25 MB before compression
+const ACCEPTED = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
+const ACCEPTED_EXT = ["jpg", "jpeg", "png", "webp", "heic", "heif"];
 
 export const DoctorPhotoUpload = ({ userId, doctorId, photoUrl, onChange }: Props) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
 
-  const handleFile = async (file: File) => {
-    if (!isAllowed(file, ACCEPTED, ACCEPTED_EXT)) {
-      return toast.error("Please upload a JPG, PNG, or WebP image");
+  const handleFile = async (original: File) => {
+    if (!isAllowed(original, ACCEPTED, ACCEPTED_EXT)) {
+      return toast.error("Please upload a JPG, PNG, HEIC or WebP image");
     }
-    if (file.size === 0) {
+    if (original.size === 0) {
       return toast.error("This file appears to be empty. Please choose another.");
     }
-    if (file.size > MAX_BYTES) {
-      return toast.error("Image must be under 5 MB");
+    if (original.size > MAX_BYTES) {
+      return toast.error("Image must be under 25 MB");
     }
     setBusy(true);
     try {
-      const ext = getExt(file) || "jpg";
-      const mime = resolveMime(file);
+      // Phone photos are large (and often HEIC) — normalise to a small JPEG.
+      const compressed = await compressImage(original);
+      const file = compressed ?? original;
+      if (!compressed && original.size > 5 * 1024 * 1024) {
+        throw new Error("This image couldn't be processed. Please try a JPG or PNG under 5 MB.");
+      }
+
+      const ext = compressed ? "jpg" : getExt(file) || "jpg";
+      const mime = compressed ? "image/jpeg" : resolveMime(file);
       const path = `${userId}/profile-${Date.now()}.${ext}`;
 
       const { error: upErr } = await supabase.storage
@@ -100,7 +107,7 @@ export const DoctorPhotoUpload = ({ userId, doctorId, photoUrl, onChange }: Prop
           <input
             ref={inputRef}
             type="file"
-            accept="image/*,.jpg,.jpeg,.png,.webp"
+            accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif"
             className="hidden"
             onChange={(e) => {
               const f = e.target.files?.[0];
@@ -129,7 +136,7 @@ export const DoctorPhotoUpload = ({ userId, doctorId, photoUrl, onChange }: Prop
             </Button>
           )}
         </div>
-        <p className="text-xs text-muted-foreground">JPG, PNG or WebP · max 5 MB</p>
+        <p className="text-xs text-muted-foreground">JPG, PNG, HEIC or WebP · resized automatically</p>
         {!doctorId && (
           <p className="text-xs text-muted-foreground italic">
             Save your profile first, then upload a photo.
