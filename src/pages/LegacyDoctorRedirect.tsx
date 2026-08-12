@@ -7,12 +7,16 @@ import { Navigate, useParams, useSearchParams } from "react-router-dom";
  * equivalent: an immediate history-replacing redirect plus a canonical link that
  * points at the new /d/{id}/{slug} page, which is what Google consolidates on.
  */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const LegacyDoctorRedirect = () => {
   const { id } = useParams();
   const [params] = useSearchParams();
-  const target = id ? `/d/${id}` : "/doctors";
+  const isDoctor = !!id && UUID.test(id);
+  const target = isDoctor ? `/d/${id}` : "/doctors";
   const qs = params.toString();
   const to = qs ? `${target}?${qs}` : target;
+
 
   useEffect(() => {
     const link = document.createElement("link");
