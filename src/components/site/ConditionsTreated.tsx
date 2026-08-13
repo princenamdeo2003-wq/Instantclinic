@@ -65,7 +65,7 @@ const ConditionsTreated = () => (
               ))}
             </ul>
             <Link
-              to={`/doctors?specialty=${encodeURIComponent(specialty)}`}
+              to={`/doctors/specialty/${specialty.toLowerCase().replace(/\s+/g, "-")}`}
               className="text-sm font-medium text-primary hover:underline"
             >
               Consult a {specialty.toLowerCase()} →
