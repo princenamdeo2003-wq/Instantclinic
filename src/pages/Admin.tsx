@@ -98,8 +98,19 @@ const Admin = () => {
 
   const updateStatus = async (id: string, status: "approved" | "suspended" | "pending") => {
     const { error } = await supabase.from("doctors").update({ status }).eq("id", id);
-    if (error) toast.error(error.message); else { toast.success(`Doctor ${status}`); load(); }
+    if (error) { toast.error(error.message); return; }
+    toast.success(`Doctor ${status}`);
+    load();
+    if (status === "approved") {
+      // Tell search engines about the new profile straight away.
+      const { data, error: pingErr } = await supabase.functions.invoke("indexnow-ping", {
+        body: { doctorIds: [id] },
+      });
+      if (pingErr) console.error("indexnow-ping failed:", pingErr);
+      else toast.success(`Submitted ${(data as any)?.count ?? 0} URLs to search engines`);
+    }
   };
+
 
   const toggleMci = async (id: string, next: boolean) => {
     const { error } = await supabase.from("doctors").update({ mci_verified: next }).eq("id", id);
