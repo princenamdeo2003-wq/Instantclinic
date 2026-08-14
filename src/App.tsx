@@ -17,6 +17,7 @@ import Admin from "./pages/Admin.tsx";
 import DoctorPublic from "./pages/DoctorPublic.tsx";
 import LegacyDoctorRedirect from "./pages/LegacyDoctorRedirect.tsx";
 import BrowseDoctors from "./pages/BrowseDoctors.tsx";
+import DoctorsNearMe from "./pages/DoctorsNearMe.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import Blog from "./pages/Blog.tsx";
 import BlogPost from "./pages/BlogPost.tsx";
@@ -67,6 +68,7 @@ const App = () => (
 
             <Route path="/book-offline" element={<BookOffline />} />
             <Route path="/doctors" element={<BrowseDoctors mode="all" />} />
+            <Route path="/doctors/near-me" element={<DoctorsNearMe />} />
             <Route path="/doctors/page/:page" element={<BrowseDoctors mode="all" />} />
             <Route path="/doctors/specialty/:specialty" element={<BrowseDoctors mode="specialty" />} />
             <Route path="/doctors/specialty/:specialty/page/:page" element={<BrowseDoctors mode="specialty" />} />
