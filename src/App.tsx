@@ -27,6 +27,8 @@ import Terms from "./pages/Terms.tsx";
 import Privacy from "./pages/Privacy.tsx";
 import Unsubscribe from "./pages/Unsubscribe.tsx";
 import Connect from "./pages/Connect.tsx";
+import Alternatives from "./pages/Alternatives.tsx";
+import CompetitorAlternative from "./pages/CompetitorAlternative.tsx";
 import Hospital from "./pages/Hospital.tsx";
 import HospitalPublic from "./pages/HospitalPublic.tsx";
 import BookOffline from "./pages/BookOffline.tsx";
@@ -81,6 +83,8 @@ const App = () => (
             <Route path="/terms" element={<Terms />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/unsubscribe" element={<Unsubscribe />} />
+            <Route path="/alternatives" element={<Alternatives />} />
+            <Route path="/alternatives/:slug" element={<CompetitorAlternative />} />
             <Route path="/connect" element={<Connect />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

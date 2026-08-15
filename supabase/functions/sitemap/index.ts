@@ -45,6 +45,10 @@ Deno.serve(async () => {
     `<url><loc>${SITE}/privacy</loc><lastmod>2026-06-30</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>`,
     `<url><loc>${SITE}/doctors</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>`,
     `<url><loc>${SITE}/doctors/near-me</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>`,
+    `<url><loc>${SITE}/alternatives</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>`,
+    ...["practo", "apollo-247", "tata-1mg", "justdial-doctors"].map(
+      (s) => `<url><loc>${SITE}/alternatives/${s}</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>`,
+    ),
     `<url><loc>${SITE}/blog</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>`,
   ];
 
