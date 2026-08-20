@@ -1163,45 +1163,6 @@ export type Database = {
         }
         Relationships: []
       }
-      public_doctor_reviews: {
-        Row: {
-          comment: string | null
-          created_at: string | null
-          doctor_id: string | null
-          id: string | null
-          rating: number | null
-        }
-        Insert: {
-          comment?: string | null
-          created_at?: string | null
-          doctor_id?: string | null
-          id?: string | null
-          rating?: number | null
-        }
-        Update: {
-          comment?: string | null
-          created_at?: string | null
-          doctor_id?: string | null
-          id?: string | null
-          rating?: number | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "doctor_reviews_doctor_id_fkey"
-            columns: ["doctor_id"]
-            isOneToOne: false
-            referencedRelation: "doctors"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "doctor_reviews_doctor_id_fkey"
-            columns: ["doctor_id"]
-            isOneToOne: false
-            referencedRelation: "public_doctor_directory"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
     }
     Functions: {
       call_next_token: {
@@ -1214,6 +1175,16 @@ export type Database = {
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
+      }
+      doctor_public_reviews: {
+        Args: { _doctor: string }
+        Returns: {
+          comment: string
+          created_at: string
+          doctor_id: string
+          id: string
+          rating: number
+        }[]
       }
       doctor_review_stats: {
         Args: { _doctor_ids: string[] }
