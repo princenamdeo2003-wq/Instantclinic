@@ -1,0 +1,1 @@
+REVOKE SELECT (patient_user_id) ON public.doctor_reviews FROM authenticated, anon;
