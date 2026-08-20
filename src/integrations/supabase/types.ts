@@ -1176,6 +1176,16 @@ export type Database = {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
       }
+      doctor_public_reviews: {
+        Args: { _doctor: string }
+        Returns: {
+          comment: string
+          created_at: string
+          doctor_id: string
+          id: string
+          rating: number
+        }[]
+      }
       doctor_review_stats: {
         Args: { _doctor_ids: string[] }
         Returns: {
