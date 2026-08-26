@@ -367,6 +367,7 @@ const Admin = () => {
               <TabsTrigger value="hospital-doctors">Hospital doctors</TabsTrigger>
               <TabsTrigger value="site">Site</TabsTrigger>
               <TabsTrigger value="blog">Blog</TabsTrigger>
+              <TabsTrigger value="jobs">Jobs</TabsTrigger>
               <TabsTrigger value="seo">SEO</TabsTrigger>
             </TabsList>
             <TabsContent value="pending" className="mt-6">{renderList("pending")}</TabsContent>
