@@ -3,6 +3,7 @@ import { DashboardShell } from "@/components/DashboardShell";
 import SiteSettingsCard from "@/components/admin/SiteSettingsCard";
 import BlogManagerCard from "@/components/admin/BlogManagerCard";
 import SeoChecksCard from "@/components/admin/SeoChecksCard";
+import JobsManagerCard from "@/components/admin/JobsManagerCard";
 import HospitalsCard from "@/components/admin/HospitalsCard";
 import HospitalDoctorSubmissionsCard from "@/components/admin/HospitalDoctorSubmissionsCard";
 import { supabase } from "@/integrations/supabase/client";
