@@ -7,7 +7,7 @@ import { SITE_URL, breadcrumbSchema } from "@/lib/seoHelpers";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Building2, CalendarDays, IndianRupee, MapPin, Loader2, BriefcaseMedical } from "lucide-react";
+import { Building2, Loader2, BriefcaseMedical } from "lucide-react";
 
 export type JobPost = {
   id: string;
