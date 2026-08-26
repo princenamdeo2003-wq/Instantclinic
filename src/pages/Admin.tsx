@@ -378,6 +378,7 @@ const Admin = () => {
             <TabsContent value="hospital-doctors" className="mt-6"><HospitalDoctorSubmissionsCard /></TabsContent>
             <TabsContent value="site" className="mt-6"><SiteSettingsCard /></TabsContent>
             <TabsContent value="blog" className="mt-6"><BlogManagerCard /></TabsContent>
+            <TabsContent value="jobs" className="mt-6"><JobsManagerCard /></TabsContent>
             <TabsContent value="seo" className="mt-6"><SeoChecksCard /></TabsContent>
           </Tabs>
         </>
