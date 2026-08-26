@@ -35,6 +35,12 @@ import BookOffline from "./pages/BookOffline.tsx";
 import OAuthConsent from "./pages/OAuthConsent.tsx";
 import BookingConfirmed from "./pages/BookingConfirmed.tsx";
 import Jobs from "./pages/Jobs.tsx";
+import MedicalVacancy from "./pages/MedicalVacancy.tsx";
+import MBBSJobs from "./pages/MBBSJobs.tsx";
+import JuniorResidentJobs from "./pages/JuniorResidentJobs.tsx";
+import SeniorResidentJobs from "./pages/SeniorResidentJobs.tsx";
+import MedicalOfficerJobs from "./pages/MedicalOfficerJobs.tsx";
+
 
 
 const queryClient = new QueryClient();
