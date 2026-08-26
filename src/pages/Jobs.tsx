@@ -119,38 +119,12 @@ const Jobs = () => {
                       <h3 className="font-display text-lg font-semibold leading-snug">{j.title}</h3>
                       <Badge className="shrink-0">{j.post_type}</Badge>
                     </div>
-                    <div className="mt-3 space-y-1.5 text-sm text-muted-foreground">
-                      <div className="flex items-center gap-2">
-                        <Building2 className="w-4 h-4 shrink-0" /> {j.college}
-                      </div>
-                      {j.location && (
-                        <div className="flex items-center gap-2">
-                          <MapPin className="w-4 h-4 shrink-0" /> {j.location}
-                        </div>
-                      )}
-                      {j.stipend && (
-                        <div className="flex items-center gap-2">
-                          <IndianRupee className="w-4 h-4 shrink-0" /> {j.stipend}
-                        </div>
-                      )}
-                      {j.last_date && (
-                        <div className="flex items-center gap-2">
-                          <CalendarDays className="w-4 h-4 shrink-0" /> Last date:{" "}
-                          {new Date(j.last_date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
-                        </div>
-                      )}
+                    <div className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
+                      <Building2 className="w-4 h-4 shrink-0" /> {j.college}
                     </div>
-                    {j.specialty && (
-                      <div className="mt-3">
-                        <Badge variant="secondary">{j.specialty}</Badge>
-                      </div>
-                    )}
-                    {j.details && <p className="mt-3 text-sm whitespace-pre-line">{j.details}</p>}
                     {j.apply_link && (
                       <Button asChild variant="hero" className="rounded-full mt-4 self-start">
-                        <a href={j.apply_link} target="_blank" rel="noopener noreferrer">
-                          View notification
-                        </a>
+                        <a href={j.apply_link}>View notification</a>
                       </Button>
                     )}
                   </Card>
