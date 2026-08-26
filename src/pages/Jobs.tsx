@@ -23,36 +23,55 @@ export type JobPost = {
   created_at: string;
 };
 
+export type JobsProps = {
+  pageTitle?: string;
+  pageSubtitle?: string;
+  pageDescription?: string;
+  canonicalPath?: string;
+  keywords?: string[];
+  initialFilter?: "All" | "JR" | "SR" | "MO";
+  heading?: string;
+  intro?: string;
+};
+
 const FILTERS = ["All", "JR", "SR", "MO"] as const;
 
-const Jobs = () => {
+const Jobs = ({
+  pageTitle = "Medical Vacancy (JR/SR/MO) | Instant Clinic",
+  pageSubtitle = "(JR/SR/MO)",
+  pageDescription = "Latest medical college vacancies in India for Junior Resident, Senior Resident and Medical Officer posts, updated regularly by Instant Clinic.",
+  canonicalPath = "/jobs",
+  keywords = [
+    "medical vacancy",
+    "JR vacancy",
+    "SR vacancy",
+    "medical officer vacancy",
+    "junior resident jobs India",
+    "senior resident jobs",
+    "medical college recruitment",
+  ],
+  initialFilter = "All",
+  heading = "Medical Vacancy",
+  intro = "Notifications from medical colleges and hospitals, posted and verified by the Instant Clinic team.",
+}: JobsProps) => {
   const [jobs, setJobs] = useState<JobPost[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]>(initialFilter);
 
   useEffect(() => {
     applySeo({
-      title: "Medical Vacancy (JR/SR/MO) | Instant Clinic",
-      description:
-        "Latest medical college vacancies in India for Junior Resident, Senior Resident and Medical Officer posts, updated regularly by Instant Clinic.",
-      canonical: `${SITE_URL}/jobs`,
-      keywords: [
-        "medical vacancy",
-        "JR vacancy",
-        "SR vacancy",
-        "medical officer vacancy",
-        "junior resident jobs India",
-        "senior resident jobs",
-        "medical college recruitment",
-      ],
+      title: pageTitle,
+      description: pageDescription,
+      canonical: `${SITE_URL}${canonicalPath}`,
+      keywords,
       jsonLd: [
         breadcrumbSchema([
           { name: "Home", url: "/" },
-          { name: "Medical Vacancy", url: "/jobs" },
+          { name: heading, url: canonicalPath },
         ]),
       ],
     });
-  }, []);
+  }, [pageTitle, pageDescription, canonicalPath, keywords, heading]);
 
   useEffect(() => {
     const load = async () => {
@@ -77,11 +96,9 @@ const Jobs = () => {
           <Badge variant="secondary" className="rounded-full mb-3">
             <BriefcaseMedical className="w-3.5 h-3.5 mr-1" /> Career board
           </Badge>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight">Medical Vacancy</h1>
-          <p className="mt-2 text-lg text-muted-foreground">(JR/SR/MO)</p>
-          <p className="mt-3 text-sm text-muted-foreground">
-            Notifications from medical colleges and hospitals, posted and verified by the Instant Clinic team.
-          </p>
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight">{heading}</h1>
+          <p className="mt-2 text-lg text-muted-foreground">{pageSubtitle}</p>
+          <p className="mt-3 text-sm text-muted-foreground">{intro}</p>
         </header>
 
         <div className="mt-6 flex flex-wrap gap-2">

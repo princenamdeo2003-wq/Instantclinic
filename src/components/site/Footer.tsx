@@ -68,11 +68,13 @@ const Footer = () => (
             <li><Link to="/alternatives" className="text-background/80 hover:text-background transition-smooth text-sm">Compare with other apps</Link></li>
             <li><Link to="/blog" className="text-background/80 hover:text-background transition-smooth text-sm">Health blog</Link></li>
             <li><Link to="/#awareness" className="text-background/80 hover:text-background transition-smooth text-sm">Health awareness</Link></li>
+            <li><Link to="/jobs" className="text-background/80 hover:text-background transition-smooth text-sm">Medical vacancy</Link></li>
             <li><Link to="/privacy" className="text-background/80 hover:text-background transition-smooth text-sm">Privacy</Link></li>
             <li><Link to="/#faq" className="text-background/80 hover:text-background transition-smooth text-sm">FAQ</Link></li>
             <li><Link to="/connect" className="text-background/80 hover:text-background transition-smooth text-sm">Connect AI assistant</Link></li>
             <li><Link to="/auth" className="text-background/80 hover:text-background transition-smooth text-sm">Sign in</Link></li>
           </ul>
+
         </div>
       </div>
 
