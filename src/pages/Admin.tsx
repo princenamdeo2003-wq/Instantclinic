@@ -3,6 +3,7 @@ import { DashboardShell } from "@/components/DashboardShell";
 import SiteSettingsCard from "@/components/admin/SiteSettingsCard";
 import BlogManagerCard from "@/components/admin/BlogManagerCard";
 import SeoChecksCard from "@/components/admin/SeoChecksCard";
+import JobsManagerCard from "@/components/admin/JobsManagerCard";
 import HospitalsCard from "@/components/admin/HospitalsCard";
 import HospitalDoctorSubmissionsCard from "@/components/admin/HospitalDoctorSubmissionsCard";
 import { supabase } from "@/integrations/supabase/client";
@@ -366,6 +367,7 @@ const Admin = () => {
               <TabsTrigger value="hospital-doctors">Hospital doctors</TabsTrigger>
               <TabsTrigger value="site">Site</TabsTrigger>
               <TabsTrigger value="blog">Blog</TabsTrigger>
+              <TabsTrigger value="jobs">Jobs</TabsTrigger>
               <TabsTrigger value="seo">SEO</TabsTrigger>
             </TabsList>
             <TabsContent value="pending" className="mt-6">{renderList("pending")}</TabsContent>
@@ -376,6 +378,7 @@ const Admin = () => {
             <TabsContent value="hospital-doctors" className="mt-6"><HospitalDoctorSubmissionsCard /></TabsContent>
             <TabsContent value="site" className="mt-6"><SiteSettingsCard /></TabsContent>
             <TabsContent value="blog" className="mt-6"><BlogManagerCard /></TabsContent>
+            <TabsContent value="jobs" className="mt-6"><JobsManagerCard /></TabsContent>
             <TabsContent value="seo" className="mt-6"><SeoChecksCard /></TabsContent>
           </Tabs>
         </>

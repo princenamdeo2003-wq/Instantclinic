@@ -34,6 +34,7 @@ import HospitalPublic from "./pages/HospitalPublic.tsx";
 import BookOffline from "./pages/BookOffline.tsx";
 import OAuthConsent from "./pages/OAuthConsent.tsx";
 import BookingConfirmed from "./pages/BookingConfirmed.tsx";
+import Jobs from "./pages/Jobs.tsx";
 
 
 const queryClient = new QueryClient();
@@ -78,6 +79,7 @@ const App = () => (
             <Route path="/doctors/in/:city/page/:page" element={<BrowseDoctors mode="city" />} />
             <Route path="/blog" element={<Blog />} />
             <Route path="/blog/:slug" element={<BlogPost />} />
+            <Route path="/jobs" element={<Jobs />} />
             <Route path="/for-doctors" element={<ForDoctors />} />
             <Route path="/about" element={<About />} />
             <Route path="/terms" element={<Terms />} />

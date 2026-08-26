@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.17"
   }
   public: {
     Tables: {
@@ -794,6 +794,54 @@ export type Database = {
           updated_at?: string
           website?: string | null
           youtube_url?: string | null
+        }
+        Relationships: []
+      }
+      job_posts: {
+        Row: {
+          apply_link: string | null
+          college: string
+          created_at: string
+          details: string | null
+          id: string
+          last_date: string | null
+          location: string | null
+          post_type: string
+          published: boolean
+          specialty: string | null
+          stipend: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          apply_link?: string | null
+          college: string
+          created_at?: string
+          details?: string | null
+          id?: string
+          last_date?: string | null
+          location?: string | null
+          post_type?: string
+          published?: boolean
+          specialty?: string | null
+          stipend?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          apply_link?: string | null
+          college?: string
+          created_at?: string
+          details?: string | null
+          id?: string
+          last_date?: string | null
+          location?: string | null
+          post_type?: string
+          published?: boolean
+          specialty?: string | null
+          stipend?: string | null
+          title?: string
+          updated_at?: string
         }
         Relationships: []
       }

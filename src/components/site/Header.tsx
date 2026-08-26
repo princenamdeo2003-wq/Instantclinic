@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 
 const nav = [
   { label: "Services", href: "/#services" },
+  { label: "Jobs", href: "/jobs" },
   { label: "About", href: "/about" },
 ];
 
