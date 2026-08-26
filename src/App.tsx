@@ -86,6 +86,12 @@ const App = () => (
             <Route path="/blog" element={<Blog />} />
             <Route path="/blog/:slug" element={<BlogPost />} />
             <Route path="/jobs" element={<Jobs />} />
+            <Route path="/medical-vacancy" element={<MedicalVacancy />} />
+            <Route path="/mbbs-jobs" element={<MBBSJobs />} />
+            <Route path="/junior-resident-jobs" element={<JuniorResidentJobs />} />
+            <Route path="/senior-resident-jobs" element={<SeniorResidentJobs />} />
+            <Route path="/medical-officer-jobs" element={<MedicalOfficerJobs />} />
+
             <Route path="/for-doctors" element={<ForDoctors />} />
             <Route path="/about" element={<About />} />
             <Route path="/terms" element={<Terms />} />
