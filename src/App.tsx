@@ -34,6 +34,7 @@ import HospitalPublic from "./pages/HospitalPublic.tsx";
 import BookOffline from "./pages/BookOffline.tsx";
 import OAuthConsent from "./pages/OAuthConsent.tsx";
 import BookingConfirmed from "./pages/BookingConfirmed.tsx";
+import Jobs from "./pages/Jobs.tsx";
 
 
 const queryClient = new QueryClient();
