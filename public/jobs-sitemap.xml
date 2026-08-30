@@ -30,4 +30,46 @@
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
+
+  <!-- Medical college vacancy pages (/jobs/college/:slug) -->
+  <url>
+    <loc>https://www.instantclinic.online/jobs/college/aiims-bhopal</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.instantclinic.online/jobs/college/chhindwara-institute-of-medical-sciences</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.instantclinic.online/jobs/college/gandhi-medical-college-bhopal</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.instantclinic.online/jobs/college/gmc-shahdol</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.instantclinic.online/jobs/college/grmc</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.instantclinic.online/jobs/college/nscb</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.instantclinic.online/jobs/college/satna-medical-college</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.instantclinic.online/jobs/college/shrimant-rajmata-vijayaraje-scindia</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
 </urlset>
