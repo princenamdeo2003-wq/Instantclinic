@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { collegeSlug } from "@/lib/collegeSlug";
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
 import { supabase } from "@/integrations/supabase/client";
@@ -137,7 +139,13 @@ const Jobs = ({
                       <Badge className="shrink-0">{j.post_type}</Badge>
                     </div>
                     <div className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
-                      <Building2 className="w-4 h-4 shrink-0" /> {j.college}
+                      <Building2 className="w-4 h-4 shrink-0" />
+                      <Link
+                        to={`/jobs/college/${collegeSlug(j.college)}`}
+                        className="hover:text-primary hover:underline"
+                      >
+                        {j.college}
+                      </Link>
                     </div>
                     {j.apply_link && (
                       <Button asChild variant="hero" className="rounded-full mt-4 self-start">
