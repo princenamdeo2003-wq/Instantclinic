@@ -50,7 +50,7 @@ const CollegeJobs = () => {
         "medical college recruitment",
         "medical officer vacancy",
       ],
-      noindex: !collegeName,
+      robots: collegeName ? "index, follow" : "noindex, follow",
       jsonLd: [
         breadcrumbSchema([
           { name: "Home", url: "/" },
