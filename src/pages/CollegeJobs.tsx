@@ -7,6 +7,7 @@ import { applySeo } from "@/lib/seo";
 import { SITE_URL, breadcrumbSchema } from "@/lib/seoHelpers";
 import { collegeSlug } from "@/lib/collegeSlug";
 import type { JobPost } from "@/pages/Jobs";
+import { jobPostingSchema } from "@/pages/Jobs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -57,9 +58,10 @@ const CollegeJobs = () => {
           { name: "Medical Vacancy", url: "/jobs" },
           { name, url: `/jobs/college/${slug}` },
         ]),
+        ...collegeJobs.map(jobPostingSchema),
       ],
     });
-  }, [loading, collegeName, slug]);
+  }, [loading, collegeName, slug, collegeJobs]);
 
   return (
     <div className="min-h-screen bg-background">
