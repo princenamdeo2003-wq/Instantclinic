@@ -58,9 +58,10 @@ const CollegeJobs = () => {
           { name: "Medical Vacancy", url: "/jobs" },
           { name, url: `/jobs/college/${slug}` },
         ]),
+        ...collegeJobs.map(jobPostingSchema),
       ],
     });
-  }, [loading, collegeName, slug]);
+  }, [loading, collegeName, slug, collegeJobs]);
 
   return (
     <div className="min-h-screen bg-background">

@@ -116,9 +116,10 @@ const Jobs = ({
           { name: "Home", url: "/" },
           { name: heading, url: canonicalPath },
         ]),
+        ...jobs.map(jobPostingSchema),
       ],
     });
-  }, [pageTitle, pageDescription, canonicalPath, keywords, heading]);
+  }, [pageTitle, pageDescription, canonicalPath, keywords, heading, jobs]);
 
   useEffect(() => {
     const load = async () => {
