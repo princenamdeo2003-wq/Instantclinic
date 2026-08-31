@@ -38,6 +38,51 @@ export type JobsProps = {
 
 const FILTERS = ["All", "JR", "SR", "MO"] as const;
 
+const EMPLOYMENT_TYPES: Record<string, string> = {
+  JR: "FULL_TIME",
+  SR: "FULL_TIME",
+  MO: "FULL_TIME",
+};
+
+export const jobPostingSchema = (j: JobPost) => {
+  const posted = j.created_at.slice(0, 10);
+  return {
+    "@context": "https://schema.org",
+    "@type": "JobPosting",
+    title: j.title,
+    description:
+      j.details ||
+      `${j.title} vacancy at ${j.college}${j.location ? `, ${j.location}` : ""}. ${j.post_type} post recruitment notification.`,
+    datePosted: posted,
+    ...(j.last_date ? { validThrough: j.last_date } : {}),
+    employmentType: EMPLOYMENT_TYPES[j.post_type] ?? "FULL_TIME",
+    hiringOrganization: {
+      "@type": "Organization",
+      name: j.college,
+      ...(j.apply_link ? { sameAs: j.apply_link } : {}),
+    },
+    jobLocation: {
+      "@type": "Place",
+      address: {
+        "@type": "PostalAddress",
+        ...(j.location ? { addressLocality: j.location } : {}),
+        addressCountry: "IN",
+      },
+    },
+    ...(j.stipend
+      ? {
+          baseSalary: {
+            "@type": "MonetaryAmount",
+            currency: "INR",
+            value: { "@type": "QuantitativeValue", description: j.stipend, unitText: "MONTH" },
+          },
+        }
+      : {}),
+    ...(j.apply_link ? { directApply: true, url: j.apply_link } : {}),
+    occupationalCategory: "29-1060.00",
+  };
+};
+
 const Jobs = ({
   pageTitle = "Medical Vacancy (JR/SR/MO) | Instant Clinic",
   pageSubtitle = "(JR/SR/MO)",

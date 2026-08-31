@@ -7,6 +7,7 @@ import { applySeo } from "@/lib/seo";
 import { SITE_URL, breadcrumbSchema } from "@/lib/seoHelpers";
 import { collegeSlug } from "@/lib/collegeSlug";
 import type { JobPost } from "@/pages/Jobs";
+import { jobPostingSchema } from "@/pages/Jobs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
