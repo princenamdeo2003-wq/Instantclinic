@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useParams, Navigate } from "react-router-dom";
+import { Link, useParams, Navigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { applySeo } from "@/lib/seo";
 import { getSpecialtyMeta } from "@/lib/specialtySeo";
@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Loader2, MapPin, Stethoscope, IndianRupee, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
@@ -45,6 +46,17 @@ const extractCity = (address?: string | null) => {
 
 type Mode = "all" | "specialty" | "city";
 
+/** Free-text search across doctor name, specialty and address. */
+const searchFilter = (list: any[], q: string) => {
+  const term = q.trim().toLowerCase();
+  if (!term) return list;
+  return list.filter((d) =>
+    [d.full_name, d.specialty, d.address, d.qualifications]
+      .filter(Boolean)
+      .some((v: string) => v.toLowerCase().includes(term)),
+  );
+};
+
 const setRobots = (content: string) => {
   let el = document.head.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
   if (!el) {
@@ -72,6 +84,9 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
   const baseCanonical = `${SITE}${basePath}`;
   const pageUrl = (n: number) => (n <= 1 ? baseCanonical : `${baseCanonical}/page/${n}`);
 
+  const [searchParams, setSearchParams] = useSearchParams();
+  const query = searchParams.get("q") ?? "";
+
   const [loading, setLoading] = useState(true);
   const [doctors, setDoctors] = useState<any[]>([]);
 
@@ -86,12 +101,15 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
   }, []);
 
   const filtered = useMemo(() => {
-    if (mode === "all" || !label) return doctors;
-    if (mode === "specialty") {
-      return doctors.filter((d) => slugify(d.specialty || "") === slug);
+    let list = doctors;
+    if (mode === "specialty" && label) {
+      list = doctors.filter((d) => slugify(d.specialty || "") === slug);
+    } else if (mode === "city" && label) {
+      list = doctors.filter((d) => slugify(extractCity(d.address) || "") === slug);
     }
-    return doctors.filter((d) => slugify(extractCity(d.address) || "") === slug);
-  }, [doctors, mode, label, slug]);
+    return searchFilter(list, query);
+  }, [doctors, mode, label, slug, query]);
+
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const pageOutOfRange = !loading && (page > totalPages || !pageIsValid);
@@ -180,11 +198,10 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
     const canonical = pageUrl(page);
 
     // noindex when: out-of-range/invalid page, or empty filter results.
-    if (!loading && (pageOutOfRange || ((mode === "specialty" || mode === "city") && filtered.length === 0))) {
-      setRobots("noindex, follow");
-    } else {
-      setRobots("index, follow");
-    }
+    const noindex =
+      !!query ||
+      (!loading && (pageOutOfRange || ((mode === "specialty" || mode === "city") && filtered.length === 0)));
+    setRobots(noindex ? "noindex, follow" : "index, follow");
 
     // rel=prev / rel=next for paginated series
     setPrevNextLinks(
@@ -301,6 +318,9 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
       title,
       description,
       canonical,
+      robots: noindex
+        ? "noindex, follow"
+        : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
       image: ogImage,
       type: specMeta ? "profile" : "website",
       keywords,
@@ -347,7 +367,7 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
       },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, label, slug, filtered.length, loading, page, totalPages, pageOutOfRange]);
+  }, [mode, label, slug, filtered.length, loading, page, totalPages, pageOutOfRange, query]);
 
 
   const faqs = useMemo(() => {
@@ -411,6 +431,38 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
               ? `Consult verified doctors practicing in ${label}. Online video consultations and in-clinic appointments — book in seconds on Instant Clinic.`
               : `Browse verified doctors across specialties and cities. Book a consultation 24/7 on Instant Clinic.`}
           </p>
+
+          <form
+            role="search"
+            className="mt-6 flex gap-2 max-w-xl"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const v = (new FormData(e.currentTarget).get("q") as string) ?? "";
+              setSearchParams(v.trim() ? { q: v.trim() } : {});
+            }}
+          >
+            <Input
+              name="q"
+              defaultValue={query}
+              key={query}
+              placeholder="Search by doctor name, specialty or city"
+              aria-label="Search doctors"
+              className="h-11"
+            />
+            <Button type="submit" className="h-11">Search</Button>
+            {query && (
+              <Button type="button" variant="ghost" className="h-11" onClick={() => setSearchParams({})}>
+                Clear
+              </Button>
+            )}
+          </form>
+          {query && !loading && (
+            <p className="mt-3 text-sm text-muted-foreground">
+              {filtered.length} result{filtered.length === 1 ? "" : "s"} for “{query}”
+            </p>
+          )}
+
+
 
           {loading ? (
             <div className="mt-12 grid place-items-center"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>

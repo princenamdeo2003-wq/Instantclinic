@@ -14,6 +14,7 @@ Disallow: /call/
 Disallow: /.lovable/
 
 Sitemap: https://www.instantclinic.online/sitemap.xml
+Sitemap: https://www.instantclinic.online/doctors-sitemap.xml
 Sitemap: https://www.instantclinic.online/jobs-sitemap.xml
 Sitemap: https://vrvcngcuxocxtsrckmth.supabase.co/functions/v1/sitemap-index
 Sitemap: https://vrvcngcuxocxtsrckmth.supabase.co/functions/v1/sitemap

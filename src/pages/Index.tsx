@@ -8,6 +8,7 @@ import HealthAwareness from "@/components/site/HealthAwareness";
 import ConditionsTreated from "@/components/site/ConditionsTreated";
 import TrustSignals from "@/components/site/TrustSignals";
 import FeaturedDoctors from "@/components/site/FeaturedDoctors";
+import DoctorSearch from "@/components/site/DoctorSearch";
 import FeaturedHospitals from "@/components/site/FeaturedHospitals";
 import InstagramFeed from "@/components/site/InstagramFeed";
 import CTA from "@/components/site/CTA";
@@ -189,6 +190,7 @@ const Index = () => {
     <main className="min-h-screen bg-background">
       <Header />
       <Hero />
+      <DoctorSearch />
       <FeaturedDoctors />
       <FeaturedHospitals />
       <HowItWorks />
