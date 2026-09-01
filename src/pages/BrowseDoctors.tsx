@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useParams, Navigate } from "react-router-dom";
+import { Link, useParams, Navigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { applySeo } from "@/lib/seo";
 import { getSpecialtyMeta } from "@/lib/specialtySeo";
@@ -86,7 +86,12 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
   }, []);
 
   const filtered = useMemo(() => {
-    if (mode === "all" || !label) return doctors;
+    const base = (() => {
+      if (mode === "all" || !label) return doctors;
+      return null;
+    })();
+    if (base) return searchFilter(base, query);
+    if (mode === "all" || !label) return searchFilter(doctors, query);
     if (mode === "specialty") {
       return doctors.filter((d) => slugify(d.specialty || "") === slug);
     }
