@@ -142,7 +142,9 @@ const ProfileTab = () => {
       full_name: String(fd.get("full_name") || "").trim(),
       phone: String(fd.get("phone") || "").trim() || null,
     };
-    await supabase.from("profiles").update(profilePayload).eq("user_id", user.id);
+    await supabase
+      .from("profiles")
+      .upsert({ user_id: user.id, ...profilePayload }, { onConflict: "user_id" });
 
     if (doctor) {
       const { error } = await supabase.from("doctors").update(payload).eq("user_id", user.id);
