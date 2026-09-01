@@ -86,17 +86,15 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
   }, []);
 
   const filtered = useMemo(() => {
-    const base = (() => {
-      if (mode === "all" || !label) return doctors;
-      return null;
-    })();
-    if (base) return searchFilter(base, query);
-    if (mode === "all" || !label) return searchFilter(doctors, query);
-    if (mode === "specialty") {
-      return doctors.filter((d) => slugify(d.specialty || "") === slug);
+    let list = doctors;
+    if (mode === "specialty" && label) {
+      list = doctors.filter((d) => slugify(d.specialty || "") === slug);
+    } else if (mode === "city" && label) {
+      list = doctors.filter((d) => slugify(extractCity(d.address) || "") === slug);
     }
-    return doctors.filter((d) => slugify(extractCity(d.address) || "") === slug);
-  }, [doctors, mode, label, slug]);
+    return searchFilter(list, query);
+  }, [doctors, mode, label, slug, query]);
+
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const pageOutOfRange = !loading && (page > totalPages || !pageIsValid);
