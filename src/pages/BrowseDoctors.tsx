@@ -198,11 +198,10 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
     const canonical = pageUrl(page);
 
     // noindex when: out-of-range/invalid page, or empty filter results.
-    if (query || (!loading && (pageOutOfRange || ((mode === "specialty" || mode === "city") && filtered.length === 0)))) {
-      setRobots("noindex, follow");
-    } else {
-      setRobots("index, follow");
-    }
+    const noindex =
+      !!query ||
+      (!loading && (pageOutOfRange || ((mode === "specialty" || mode === "city") && filtered.length === 0)));
+    setRobots(noindex ? "noindex, follow" : "index, follow");
 
     // rel=prev / rel=next for paginated series
     setPrevNextLinks(
@@ -319,6 +318,9 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
       title,
       description,
       canonical,
+      robots: noindex
+        ? "noindex, follow"
+        : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
       image: ogImage,
       type: specMeta ? "profile" : "website",
       keywords,
