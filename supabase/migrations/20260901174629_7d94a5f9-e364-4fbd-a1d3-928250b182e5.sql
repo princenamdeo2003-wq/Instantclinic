@@ -1,0 +1,1 @@
+revoke select (patient_user_id, updated_at) on public.doctor_reviews from anon, authenticated;
