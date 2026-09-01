@@ -45,6 +45,17 @@ const extractCity = (address?: string | null) => {
 
 type Mode = "all" | "specialty" | "city";
 
+/** Free-text search across doctor name, specialty and address. */
+const searchFilter = (list: any[], q: string) => {
+  const term = q.trim().toLowerCase();
+  if (!term) return list;
+  return list.filter((d) =>
+    [d.full_name, d.specialty, d.address, d.qualifications]
+      .filter(Boolean)
+      .some((v: string) => v.toLowerCase().includes(term)),
+  );
+};
+
 const setRobots = (content: string) => {
   let el = document.head.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
   if (!el) {
@@ -71,6 +82,9 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
     : `/doctors`;
   const baseCanonical = `${SITE}${basePath}`;
   const pageUrl = (n: number) => (n <= 1 ? baseCanonical : `${baseCanonical}/page/${n}`);
+
+  const [searchParams, setSearchParams] = useSearchParams();
+  const query = searchParams.get("q") ?? "";
 
   const [loading, setLoading] = useState(true);
   const [doctors, setDoctors] = useState<any[]>([]);
@@ -183,7 +197,7 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
     const canonical = pageUrl(page);
 
     // noindex when: out-of-range/invalid page, or empty filter results.
-    if (!loading && (pageOutOfRange || ((mode === "specialty" || mode === "city") && filtered.length === 0))) {
+    if (query || (!loading && (pageOutOfRange || ((mode === "specialty" || mode === "city") && filtered.length === 0)))) {
       setRobots("noindex, follow");
     } else {
       setRobots("index, follow");
@@ -350,7 +364,7 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
       },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, label, slug, filtered.length, loading, page, totalPages, pageOutOfRange]);
+  }, [mode, label, slug, filtered.length, loading, page, totalPages, pageOutOfRange, query]);
 
 
   const faqs = useMemo(() => {
