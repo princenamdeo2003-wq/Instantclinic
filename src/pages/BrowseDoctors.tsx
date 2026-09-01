@@ -429,6 +429,38 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
               : `Browse verified doctors across specialties and cities. Book a consultation 24/7 on Instant Clinic.`}
           </p>
 
+          <form
+            role="search"
+            className="mt-6 flex gap-2 max-w-xl"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const v = (new FormData(e.currentTarget).get("q") as string) ?? "";
+              setSearchParams(v.trim() ? { q: v.trim() } : {});
+            }}
+          >
+            <Input
+              name="q"
+              defaultValue={query}
+              key={query}
+              placeholder="Search by doctor name, specialty or city"
+              aria-label="Search doctors"
+              className="h-11"
+            />
+            <Button type="submit" className="h-11">Search</Button>
+            {query && (
+              <Button type="button" variant="ghost" className="h-11" onClick={() => setSearchParams({})}>
+                Clear
+              </Button>
+            )}
+          </form>
+          {query && !loading && (
+            <p className="mt-3 text-sm text-muted-foreground">
+              {filtered.length} result{filtered.length === 1 ? "" : "s"} for “{query}”
+            </p>
+          )}
+
+
+
           {loading ? (
             <div className="mt-12 grid place-items-center"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
           ) : (
