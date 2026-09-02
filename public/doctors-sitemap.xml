@@ -27,6 +27,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.instantclinic.online/doctors/specialty/internal-medicine</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.instantclinic.online/doctors/in/pune</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
