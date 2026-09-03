@@ -10,7 +10,7 @@ const slugify = (s: string) =>
 const Footer = () => (
   <footer className="bg-foreground text-background pt-20 pb-10">
     <div className="container">
-      <div className="grid lg:grid-cols-5 gap-10 mb-16">
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-10 mb-16">
         <div className="lg:col-span-2">
           <Link to="/" className="flex items-center gap-2.5" aria-label="Instant Clinic home">
             <img src={logo} alt="Instant Clinic logo" width={44} height={44} className="w-11 h-11 rounded-xl object-contain bg-background" />

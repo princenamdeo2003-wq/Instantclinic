@@ -182,7 +182,7 @@ const ForDoctors = () => {
           <h2 id="benefits-heading" className="font-display text-2xl lg:text-4xl font-semibold tracking-tight text-center mb-12">
             Why doctors choose Instant Clinic
           </h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {benefits.map((b) => (
               <article key={b.title} className="p-7 rounded-3xl border border-border bg-card shadow-soft">
                 <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary grid place-items-center mb-5">
@@ -229,7 +229,7 @@ const ForDoctors = () => {
           <h2 id="tools-heading" className="font-display text-2xl lg:text-4xl font-semibold tracking-tight text-center mb-10">
             Everything you need to run consultations
           </h2>
-          <ul className="grid sm:grid-cols-2 gap-4">
+          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
               { icon: CalendarClock, text: "Slot-based online and offline appointment booking" },
               { icon: MessageSquare, text: "In-app chat with patients and unread message alerts" },

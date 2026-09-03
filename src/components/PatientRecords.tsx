@@ -148,7 +148,7 @@ export const PatientRecords = ({ patientId }: { patientId: string | null }) => {
       );
     }
     return (
-      <div className="grid sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {list.map((d) => {
           const meta = KIND_META[d.kind];
           const Icon = meta.icon;

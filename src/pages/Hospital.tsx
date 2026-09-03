@@ -244,7 +244,7 @@ const Hospital = () => {
 
   const profileForm = (
     <Card className="p-6 space-y-5">
-      <div className="grid sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label htmlFor="h-name">Name *</Label>
           <Input id="h-name" value={form.name} maxLength={120} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="City Care Hospital" />
@@ -284,7 +284,7 @@ const Hospital = () => {
         <Label htmlFor="h-desc">About</Label>
         <Textarea id="h-desc" rows={4} maxLength={1500} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Facilities, departments, timings…" />
       </div>
-      <div className="grid sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="space-y-2">
           <Label htmlFor="h-ig">Instagram profile</Label>
           <Input id="h-ig" value={form.instagram_url} maxLength={255} onChange={(e) => setForm({ ...form, instagram_url: e.target.value })} placeholder="https://instagram.com/…" />
@@ -412,7 +412,7 @@ const Hospital = () => {
           <TabsContent value="social" className="mt-6 space-y-6">
             <Card className="p-6 space-y-4">
               <h2 className="font-medium">Add a social media post</h2>
-              <div className="grid sm:grid-cols-[160px_1fr] gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] gap-3">
                 <Select value={postPlatform} onValueChange={setPostPlatform}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>

@@ -63,7 +63,7 @@ const Onboarding = () => {
         </h1>
         <p className="text-center text-muted-foreground mb-12">Choose your role to continue.</p>
 
-        <div className="grid sm:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <Card
             className="p-8 cursor-pointer hover:shadow-elevated hover:-translate-y-1 transition-smooth border-2 hover:border-primary"
             onClick={() => !busy && choose("patient")}

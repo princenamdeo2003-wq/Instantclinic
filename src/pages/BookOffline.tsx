@@ -247,7 +247,7 @@ const BookOffline = () => {
             ) : filtered.length === 0 ? (
               <p className="py-12 text-center text-muted-foreground">No doctors match that search.</p>
             ) : (
-              <div className="grid sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {filtered.map((d) => {
                   const active = doctor?.id === d.id;
                   return (

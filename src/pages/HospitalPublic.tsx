@@ -134,7 +134,7 @@ const HospitalPublic = () => {
         <div className="container max-w-4xl">
           <h2 id="hospital-doctors" className="font-display text-2xl font-semibold tracking-tight mb-5">Our doctors</h2>
           {doctors.length ? (
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {doctors.map((d) => (
                 <Card key={d.id} className="p-5 flex items-center gap-4">
                   <div className="w-12 h-12 rounded-xl bg-primary/10 grid place-items-center shrink-0 overflow-hidden">
@@ -167,7 +167,7 @@ const HospitalPublic = () => {
         <section className="pb-20" aria-labelledby="hospital-social">
           <div className="container max-w-4xl">
             <h2 id="hospital-social" className="font-display text-2xl font-semibold tracking-tight mb-5">Latest posts</h2>
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {posts.map((p) => (
                 <a key={p.id} href={p.url} target="_blank" rel="noopener noreferrer" className="block">
                   <Card className="p-5 hover:shadow-elevated transition-smooth h-full">

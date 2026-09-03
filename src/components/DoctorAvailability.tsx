@@ -339,7 +339,7 @@ export const DoctorAvailability = ({ doctorId, slotMinutes, onSlotChanged }: {
                     <Trash2 className="w-4 h-4" />
                   </Button>
                 </div>
-                <div className="grid sm:grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <div className="space-y-1">
                     <Label className="text-xs">Date</Label>
                     <Input type="date" value={r.override_date}

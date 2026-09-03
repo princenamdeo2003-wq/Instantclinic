@@ -10,7 +10,7 @@ const Hero = () => {
       <div className="pointer-events-none absolute inset-0 bg-gradient-soft opacity-60" />
       <div className="pointer-events-none absolute -top-40 -left-24 w-[520px] h-[520px] rounded-full bg-primary-glow/10 blur-3xl" />
 
-      <div className="container relative grid lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+      <div className="container relative grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
         {/* Left: editorial copy */}
         <div className="lg:col-span-7 animate-fade-up">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-card/70 backdrop-blur border border-border/70 mb-8">
