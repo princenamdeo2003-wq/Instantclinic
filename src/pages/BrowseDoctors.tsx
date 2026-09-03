@@ -468,7 +468,7 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
             <div className="mt-12 grid place-items-center"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
           ) : (
             <>
-              <section className="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <section className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {paginated.map((d) => (
                   <Link key={d.id} to={doctorPath(d.id, d.full_name)} className="block">
                     <Card className="p-5 h-full hover:shadow-elegant transition-shadow">
