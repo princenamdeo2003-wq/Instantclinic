@@ -277,7 +277,7 @@ const BlogPostPage = () => {
             </div>
           )}
 
-          <div className="mt-10 grid lg:grid-cols-[1fr_280px] gap-10">
+          <div className="mt-10 grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-10">
             <div>
               {/* Mobile TOC */}
               {rendered.toc.length > 0 && (
@@ -406,7 +406,7 @@ const BlogPostPage = () => {
           {related.length > 0 && (
             <section className="mt-16">
               <h2 className="font-display text-2xl md:text-3xl font-semibold mb-6">Related articles</h2>
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {related.map((r) => (
                   <Link key={r.id} to={`/blog/${r.slug}`} className="group">
                     <Card className="overflow-hidden h-full hover:shadow-elevated hover:-translate-y-1 transition-smooth">

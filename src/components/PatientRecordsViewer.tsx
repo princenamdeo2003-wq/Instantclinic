@@ -162,7 +162,7 @@ export const PatientRecordsViewer = ({
                   {info?.gender && <Badge variant="secondary">{info.gender}</Badge>}
                   {info?.blood_group && <Badge variant="secondary">Blood {info.blood_group}</Badge>}
                 </div>
-                <div className="grid sm:grid-cols-2 gap-3 mt-3 text-sm">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 text-sm">
                   <Field label="Allergies" value={info?.allergies} />
                   <Field label="Chronic conditions" value={info?.chronic_conditions} />
                   <Field label="Current medications" value={info?.current_medications} />
@@ -178,7 +178,7 @@ export const PatientRecordsViewer = ({
                     Patient hasn't uploaded any records.
                   </Card>
                 ) : (
-                  <div className="grid sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {docs.map((d) => {
                       const meta = KIND_META[d.kind];
                       const Icon = meta.icon;

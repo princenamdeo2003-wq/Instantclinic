@@ -109,7 +109,7 @@ const About = () => {
 
       <section className="py-16 lg:py-24 bg-background">
         <div className="container">
-          <div className="grid md:grid-cols-2 gap-10 lg:gap-16">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16">
             <article className="p-8 lg:p-10 rounded-3xl border border-border bg-card shadow-soft">
               <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary grid place-items-center mb-6">
                 <Heart className="w-6 h-6" />
@@ -144,7 +144,7 @@ const About = () => {
               Comprehensive online healthcare services
             </h2>
           </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {offerings.map((o) => (
               <div
                 key={o.title}
@@ -168,7 +168,7 @@ const About = () => {
               Why Choose InstantClinic?
             </h2>
           </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {whyChoose.map((item) => (
               <div key={item} className="flex items-start gap-3 p-5 rounded-xl bg-secondary/50">
                 <CheckCircle2 className="w-5 h-5 text-primary shrink-0 mt-0.5" />

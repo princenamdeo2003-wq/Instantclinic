@@ -227,7 +227,7 @@ const BlogManagerCard = () => {
               <Input value={draft.title ?? ""} onChange={(e) => onTitleChange(e.target.value)} placeholder="Early Symptoms of Diabetes You Shouldn't Ignore" />
             </div>
 
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="grid gap-1.5">
                 <Label>Slug * (URL)</Label>
                 <Input value={draft.slug ?? ""} onChange={(e) => setDraft({ ...draft, slug: slugify(e.target.value) })} placeholder="early-symptoms-of-diabetes" />
@@ -272,7 +272,7 @@ const BlogManagerCard = () => {
               <Textarea rows={14} value={draft.content ?? ""} onChange={(e) => setDraft({ ...draft, content: e.target.value })} placeholder="## What is diabetes?\n\nDiabetes is…" className="font-mono text-sm" />
             </div>
 
-            <div className="grid sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="grid gap-1.5">
                 <Label>Focus keyword</Label>
                 <Input value={draft.focus_keyword ?? ""} onChange={(e) => setDraft({ ...draft, focus_keyword: e.target.value })} placeholder="early symptoms of diabetes" />

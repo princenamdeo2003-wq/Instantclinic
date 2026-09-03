@@ -150,7 +150,7 @@ const ProfileTab = () => {
             <User className="w-4 h-4 text-primary" />
             <h2 className="font-semibold">Personal details</h2>
           </div>
-          <div className="grid sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="full_name">Full name *</Label>
               <Input id="full_name" name="full_name" defaultValue={profile.full_name} required maxLength={100} />
@@ -189,7 +189,7 @@ const ProfileTab = () => {
             <Stethoscope className="w-4 h-4 text-primary" />
             <h2 className="font-semibold">Health profile</h2>
           </div>
-          <div className="grid sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="space-y-2">
               <Label htmlFor="blood_group">Blood group</Label>
               <Select value={patient.blood_group || undefined} onValueChange={(v) => setField("blood_group", v)}>
@@ -243,7 +243,7 @@ const ProfileTab = () => {
             <FolderHeart className="w-4 h-4 text-primary" />
             <h2 className="font-semibold">Emergency contact</h2>
           </div>
-          <div className="grid sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="emergency_contact_name">Name</Label>
               <Input id="emergency_contact_name" maxLength={100}
@@ -362,7 +362,7 @@ const DoctorsTab = () => {
   if (loading) return <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />;
 
   return (
-    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
       {doctors.length === 0 && <Card className="p-8 col-span-full text-center text-muted-foreground">No doctors available yet. Check back soon.</Card>}
       {doctors.map((d) => (
         <Card key={d.id} className="p-6 flex flex-col">

@@ -10,7 +10,7 @@ const HowItWorks = () => {
   return (
     <section id="how" className="py-24 lg:py-32 bg-gradient-soft">
       <div className="container">
-        <div className="grid lg:grid-cols-3 gap-12 items-end mb-14">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 items-end mb-14">
           <div className="lg:col-span-2">
             <p className="text-sm font-semibold text-primary uppercase tracking-widest mb-4">How it works</p>
             <h2 className="font-display text-4xl lg:text-5xl font-semibold tracking-tight">
@@ -22,7 +22,7 @@ const HowItWorks = () => {
           </p>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-6 relative">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
           {steps.map((s, i) => (
             <div key={s.n} className="relative p-8 rounded-2xl bg-card border border-border shadow-soft">
               <div className="flex items-start justify-between mb-8">

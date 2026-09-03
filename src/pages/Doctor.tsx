@@ -165,7 +165,7 @@ const ProfileTab = () => {
   if (loading) return <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />;
 
   return (
-    <div className="grid lg:grid-cols-3 gap-6">
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <div className="lg:col-span-2">
         <Card className="p-6 lg:p-8">
           <form onSubmit={save} className="space-y-5">
@@ -175,7 +175,7 @@ const ProfileTab = () => {
               photoUrl={doctor?.photo_url ?? null}
               onChange={(url) => setDoctor((d) => (d ? { ...d, photo_url: url } : d))}
             />
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="full_name">Full name</Label>
                 <Input id="full_name" name="full_name" defaultValue={profile.full_name} required maxLength={100} />
@@ -185,7 +185,7 @@ const ProfileTab = () => {
                 <Input id="phone" name="phone" defaultValue={profile.phone} maxLength={30} />
               </div>
             </div>
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="registration_no">Medical registration no.</Label>
                 <Input id="registration_no" name="registration_no" defaultValue={doctor?.registration_no} required maxLength={50} />
@@ -199,7 +199,7 @@ const ProfileTab = () => {
               <Label htmlFor="qualifications">Qualifications</Label>
               <Input id="qualifications" name="qualifications" defaultValue={doctor?.qualifications} required placeholder="MBBS, MD" maxLength={200} />
             </div>
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="experience_years">Experience (years)</Label>
                 <Input id="experience_years" name="experience_years" type="number" min="0" max="80" defaultValue={doctor?.experience_years ?? ""} />
@@ -215,7 +215,7 @@ const ProfileTab = () => {
               <Label htmlFor="address">Clinic address</Label>
               <Textarea id="address" name="address" defaultValue={doctor?.address ?? ""} rows={2} maxLength={500} />
             </div>
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="clinic_map_url">Google Maps link</Label>
                 <Input id="clinic_map_url" name="clinic_map_url" type="url" defaultValue={doctor?.clinic_map_url ?? ""} placeholder="https://maps.google.com/?q=…" maxLength={500} />
@@ -230,7 +230,7 @@ const ProfileTab = () => {
               <Input id="whatsapp_phone" name="whatsapp_phone" type="tel" defaultValue={doctor?.whatsapp_phone ?? ""} placeholder="919876543210" maxLength={20} />
               <p className="text-xs text-muted-foreground">Patients are connected to this number for WhatsApp video calls and chat. Leave blank to use your profile phone.</p>
             </div>
-            <div className="grid sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="instagram_url">Instagram link</Label>
                 <Input id="instagram_url" name="instagram_url" type="url" defaultValue={doctor?.instagram_url ?? ""} placeholder="https://instagram.com/…" maxLength={500} />
@@ -248,7 +248,7 @@ const ProfileTab = () => {
               <Label htmlFor="bio">Short bio</Label>
               <Textarea id="bio" name="bio" defaultValue={doctor?.bio ?? ""} rows={3} maxLength={1000} />
             </div>
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="consultation_fee">Consultation fee (₹)</Label>
                 <Input id="consultation_fee" name="consultation_fee" type="number" min="0" step="0.01" defaultValue={doctor?.consultation_fee ?? 0} />
@@ -743,7 +743,7 @@ const PrescriptionDialog = ({ appointment, doctorId, onDone }: { appointment: an
                     </Button>
                   )}
                 </div>
-                <div className="grid sm:grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <Input placeholder="Name (e.g. Amoxicillin 500 mg)" value={m.name}
                     onChange={(e) => updateMed(i, "name", e.target.value)} maxLength={120} />
                   <Input placeholder="Dosage (e.g. 1 tablet)" value={m.dosage}

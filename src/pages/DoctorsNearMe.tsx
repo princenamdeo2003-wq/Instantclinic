@@ -232,7 +232,7 @@ const DoctorsNearMe = () => {
             </div>
           ) : (
             <>
-              <section className="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              <section className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                 {featured.map((d) => (
                   <Link key={d.id} to={doctorPath(d.id, d.full_name)} className="block">
                     <Card className="p-5 h-full hover:shadow-elegant transition-shadow">
@@ -289,7 +289,7 @@ const DoctorsNearMe = () => {
 
               <section className="mt-12">
                 <h2 className="font-display text-2xl font-semibold tracking-tight">Find top doctors by specialty</h2>
-                <div className="mt-4 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   {TOP_SPECIALTIES.map((s) => {
                     const slug = slugify(s);
                     return (

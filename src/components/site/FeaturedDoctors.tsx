@@ -224,7 +224,7 @@ const FeaturedDoctors = () => {
             No doctors match your filters. Try a different specialty or location.
           </div>
         ) : (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {(loading ? Array.from({ length: 3 }) : visible).map((d: any, i) => (
               <Card key={d?.id ?? i} className="p-6 hover:shadow-lg transition-shadow">
                 {loading ? (

@@ -94,7 +94,7 @@ const ManualDoctorsCard = ({ hospitalId, onCountChange }: Props) => {
         <p className="text-sm text-muted-foreground">
           For doctors who are not registered on Instant Clinic. Our admin team reviews each entry before it appears on your public page.
         </p>
-        <div className="grid sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-2">
             <Label htmlFor="md-name">Full name *</Label>
             <Input id="md-name" maxLength={120} value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} placeholder="Anita Sharma" />

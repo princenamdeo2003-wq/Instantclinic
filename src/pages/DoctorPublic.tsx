@@ -311,7 +311,7 @@ const DoctorPublic = () => {
             </section>
           )}
 
-          <div className="mt-8 grid sm:grid-cols-3 gap-4">
+          <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="p-4 rounded-2xl bg-muted/50">
               <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Reg. number</div>
               <div className="font-semibold">{doctor.registration_no}</div>
