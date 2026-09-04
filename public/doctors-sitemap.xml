@@ -94,4 +94,22 @@
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://www.instantclinic.online/d/7bd6f79a-a2a2-407c-8d7d-d80b54db4dd8/dr-dhruv-jain</loc>
+    <lastmod>2026-09-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.instantclinic.online/d/48892b9b-6baf-4c84-ae51-86925422b7cc/dr-avish-jodawat</loc>
+    <lastmod>2026-09-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.instantclinic.online/d/61df52fd-976b-4dc8-9eab-3e26f6ee80fb/dr-vishal-barodiya</loc>
+    <lastmod>2026-09-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>
