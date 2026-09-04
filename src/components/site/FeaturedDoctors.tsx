@@ -347,6 +347,19 @@ const FeaturedDoctors = () => {
             ))}
           </div>
         )}
+
+        {!loading && doctors.length > 0 && (
+          <div className="mt-10 text-center">
+            <Button asChild size="lg" className="gap-2">
+              <Link to="/doctors" aria-label="View all registered doctors">
+                View all {doctors.length} registered doctors <ArrowRight className="w-4 h-4" />
+              </Link>
+            </Button>
+            <p className="text-sm text-muted-foreground mt-3">
+              Browse every verified doctor on Instant Clinic by specialty and city.
+            </p>
+          </div>
+        )}
       </div>
     </section>
   );
