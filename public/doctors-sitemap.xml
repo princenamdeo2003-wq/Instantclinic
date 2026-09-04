@@ -17,6 +17,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.instantclinic.online/doctors/specialty/emergency-physician</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.instantclinic.online/doctors/specialty/general-physician</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -52,6 +57,12 @@
     <priority>0.7</priority>
   </url>
   <!-- Individual verified doctor profiles (/d/:id/dr-:slug) -->
+  <url>
+    <loc>https://www.instantclinic.online/d/7892f10e-4f92-4ead-b489-986aa6125295/dr-sumit-singh</loc>
+    <lastmod>2026-09-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
   <url>
     <loc>https://www.instantclinic.online/d/79749e22-a4c7-45f3-883d-df3af5292d09/dr-ankit-shah</loc>
     <lastmod>2026-08-30</lastmod>
