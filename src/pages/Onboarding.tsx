@@ -29,7 +29,7 @@ const Onboarding = () => {
     if (!user) return;
     setBusy(role);
     if (roles.includes(role)) {
-      navigate(role === "doctor" ? "/doctor" : "/patient", { replace: true });
+      navigate(role === "doctor" ? "/doctor/profile" : "/patient/profile", { replace: true });
       return;
     }
     const { error } = await supabase.from("user_roles").insert({ user_id: user.id, role });
@@ -41,8 +41,8 @@ const Onboarding = () => {
       await supabase.from("patients").insert({ user_id: user.id });
     }
     await refreshRoles();
-    toast.success(`You're set up as a ${role}`);
-    navigate(role === "doctor" ? "/doctor" : "/patient", { replace: true });
+    toast.success(`You're set up as a ${role}. Please complete your profile.`);
+    navigate(role === "doctor" ? "/doctor/profile" : "/patient/profile", { replace: true });
   };
 
   // "Register as doctor" entry point: finish role selection automatically.
