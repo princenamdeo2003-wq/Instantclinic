@@ -123,4 +123,19 @@
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://www.instantclinic.online/d/310aa4eb-debf-406e-b5a8-f38aa9d324f7/dr-lakshya-kumar</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.instantclinic.online/d/a617518f-a666-47a6-a6d2-2c7faa098066/dr-amita-madhavankutty</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.instantclinic.online/d/d29c201c-f54c-425d-bd40-e6663511ebd6/dr-ashutosh-sahu</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>
