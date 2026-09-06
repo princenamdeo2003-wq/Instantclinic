@@ -1,6 +1,11 @@
 User-agent: *
 Allow: /
 
+# Public booking entry points — keep these crawlable
+Allow: /book-offline
+Allow: /doctors
+Allow: /doctors/near-me
+
 # Private / utility routes — intentionally not indexed and not in the sitemap
 Disallow: /auth
 Disallow: /reset-password
@@ -11,11 +16,12 @@ Disallow: /patient
 Disallow: /doctor/
 Disallow: /admin
 Disallow: /call/
+Disallow: /booking-confirmed/
 Disallow: /.lovable/
 
 Sitemap: https://www.instantclinic.online/sitemap.xml
 Sitemap: https://www.instantclinic.online/doctors-sitemap.xml
+Sitemap: https://www.instantclinic.online/booking-sitemap.xml
 Sitemap: https://www.instantclinic.online/jobs-sitemap.xml
 Sitemap: https://vrvcngcuxocxtsrckmth.supabase.co/functions/v1/sitemap-index
 Sitemap: https://vrvcngcuxocxtsrckmth.supabase.co/functions/v1/sitemap
-
