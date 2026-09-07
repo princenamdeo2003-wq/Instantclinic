@@ -105,21 +105,32 @@ const Jobs = ({
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>(initialFilter);
 
+  const visible = filter === "All" ? jobs : jobs.filter((j) => j.post_type === filter);
+
   useEffect(() => {
+    if (loading) return;
+    // Empty landing pages are soft 404s; landing pages whose list is identical
+    // to /jobs are duplicates, so they point their canonical at /jobs.
+    const isEmpty = visible.length === 0;
+    const duplicatesHub =
+      canonicalPath !== "/jobs" && jobs.length > 0 && visible.length === jobs.length;
+    const canonical = duplicatesHub ? "/jobs" : canonicalPath;
     applySeo({
       title: pageTitle,
       description: pageDescription,
-      canonical: `${SITE_URL}${canonicalPath}`,
+      canonical: `${SITE_URL}${canonical}`,
       keywords,
+      robots: isEmpty ? "noindex, follow" : "index, follow",
       jsonLd: [
         breadcrumbSchema([
           { name: "Home", url: "/" },
-          { name: heading, url: canonicalPath },
+          { name: heading, url: canonical },
         ]),
-        ...jobs.map(jobPostingSchema),
+        ...visible.map(jobPostingSchema),
       ],
     });
-  }, [pageTitle, pageDescription, canonicalPath, keywords, heading, jobs]);
+  }, [loading, pageTitle, pageDescription, canonicalPath, keywords, heading, jobs, visible]);
+
 
   useEffect(() => {
     const load = async () => {
@@ -134,7 +145,7 @@ const Jobs = ({
     load();
   }, []);
 
-  const visible = filter === "All" ? jobs : jobs.filter((j) => j.post_type === filter);
+
 
   return (
     <div className="min-h-screen bg-background">
