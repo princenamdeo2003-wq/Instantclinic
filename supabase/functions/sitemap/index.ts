@@ -65,7 +65,7 @@ Deno.serve(async () => {
 
   const totalDoctors = (doctors ?? []).length;
   const totalPages = Math.max(1, Math.ceil(totalDoctors / PAGE_SIZE));
-  for (let p = 1; p <= totalPages; p++) {
+  for (let p = 2; p <= totalPages; p++) {
     urls.push(
       `<url><loc>${SITE}/doctors/page/${p}</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>`,
     );
