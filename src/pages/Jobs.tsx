@@ -145,7 +145,7 @@ const Jobs = ({
     load();
   }, []);
 
-  const visible = filter === "All" ? jobs : jobs.filter((j) => j.post_type === filter);
+
 
   return (
     <div className="min-h-screen bg-background">

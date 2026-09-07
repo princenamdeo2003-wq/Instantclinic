@@ -95,8 +95,9 @@ Deno.serve(async () => {
     urls.push(
       `<url><loc>${SITE}/doctors/specialty/${s}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>`,
     );
+    // /page/1 redirects to the base URL — listing it creates duplicates.
     const pages = Math.max(1, Math.ceil(count / PAGE_SIZE));
-    for (let p = 1; p <= pages; p++) {
+    for (let p = 2; p <= pages; p++) {
       urls.push(
         `<url><loc>${SITE}/doctors/specialty/${s}/page/${p}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>`,
       );
@@ -107,12 +108,13 @@ Deno.serve(async () => {
       `<url><loc>${SITE}/doctors/in/${c}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>`,
     );
     const pages = Math.max(1, Math.ceil(count / PAGE_SIZE));
-    for (let p = 1; p <= pages; p++) {
+    for (let p = 2; p <= pages; p++) {
       urls.push(
         `<url><loc>${SITE}/doctors/in/${c}/page/${p}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>`,
       );
     }
   }
+
 
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>`;
