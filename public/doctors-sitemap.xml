@@ -138,4 +138,16 @@
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://www.instantclinic.online/d/5651e1d6-625a-4600-b12e-8916ce359815/dr-sneha</loc>
+    <lastmod>2026-09-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.instantclinic.online/d/618ee606-6351-4ceb-ade6-1bc14d0aa4c1/dr-farshana</loc>
+    <lastmod>2026-09-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>
