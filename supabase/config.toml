@@ -23,3 +23,7 @@ project_id = "vrvcngcuxocxtsrckmth"
     verify_jwt = false
   [functions.sitemap]
     verify_jwt = false
+  [functions.sitemap-index]
+    verify_jwt = false
+  [functions.doctors-sitemap]
+    verify_jwt = false
