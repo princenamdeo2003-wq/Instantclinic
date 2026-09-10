@@ -46,7 +46,7 @@ async function doctorUrls(ids?: string[]) {
     (profiles ?? []).map((p: { user_id: string; full_name: string | null }) => [p.user_id, p.full_name]),
   );
 
-  const urls = new Set<string>([`${SITE}/`, `${SITE}/doctors`, `${SITE}/sitemap.xml`]);
+  const urls = new Set<string>([`${SITE}/`, `${SITE}/doctors`, `${SITE}/sitemap.xml`, `${SITE}/doctors-sitemap.xml`]);
   for (const d of list) {
     urls.add(`${SITE}${doctorPath(d.id, nameByUser.get(d.user_id))}`);
     if (d.specialty) urls.add(`${SITE}/doctors/specialty/${slugify(d.specialty)}`);
