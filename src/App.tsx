@@ -41,6 +41,7 @@ import MBBSJobs from "./pages/MBBSJobs.tsx";
 import JuniorResidentJobs from "./pages/JuniorResidentJobs.tsx";
 import SeniorResidentJobs from "./pages/SeniorResidentJobs.tsx";
 import MedicalOfficerJobs from "./pages/MedicalOfficerJobs.tsx";
+import Telemedicine from "./pages/Telemedicine.tsx";
 
 
 
@@ -79,6 +80,7 @@ const App = () => (
             <Route path="/book-offline" element={<BookOffline />} />
             <Route path="/doctors" element={<BrowseDoctors mode="all" />} />
             <Route path="/doctors/near-me" element={<DoctorsNearMe />} />
+            <Route path="/telemedicine" element={<Telemedicine />} />
             <Route path="/doctors/page/:page" element={<BrowseDoctors mode="all" />} />
             <Route path="/doctors/specialty/:specialty" element={<BrowseDoctors mode="specialty" />} />
             <Route path="/doctors/specialty/:specialty/page/:page" element={<BrowseDoctors mode="specialty" />} />
