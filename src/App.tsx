@@ -49,6 +49,15 @@ import Telemedicine from "./pages/Telemedicine.tsx";
 
 const queryClient = new QueryClient();
 
+// Sends a page_view to Google Analytics on every client-side route change.
+const RouteAnalytics = () => {
+  const location = useLocation();
+  useEffect(() => {
+    analytics.pageView(location.pathname + location.search);
+  }, [location.pathname, location.search]);
+  return null;
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
