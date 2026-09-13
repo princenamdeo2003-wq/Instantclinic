@@ -441,16 +441,16 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
           </nav>
 
           <h1 className="font-display text-3xl lg:text-5xl font-semibold tracking-tight">
-            {mode === "all" && "Verified doctors on Instant Clinic"}
-            {mode === "specialty" && label && `${label} doctors — online & in-clinic`}
-            {mode === "city" && label && `Doctors in ${label}`}
+            {mode === "all" && "Find a doctor near you — verified doctors across India"}
+            {mode === "specialty" && label && `${label} doctors near you — online & in-clinic`}
+            {mode === "city" && label && `Best doctors in ${label} — book online or in-clinic`}
           </h1>
           <p className="text-muted-foreground mt-3 max-w-2xl">
             {mode === "specialty" && label
               ? `Book a video consultation or in-clinic visit with verified ${label} specialists across India. Instant confirmations, transparent fees, secure UPI payments.`
               : mode === "city" && label
-              ? `Consult verified doctors practicing in ${label}. Online video consultations and in-clinic appointments — book in seconds on Instant Clinic.`
-              : `Browse verified doctors across specialties and cities. Book a consultation 24/7 on Instant Clinic.`}
+              ? `Consult the best verified doctors in ${label}. Compare fees, reviews and availability — book a video or in-clinic appointment in seconds on Instant Clinic.`
+              : `Looking for a doctor near me? Browse verified general physicians and specialists across India and book a consultation 24/7 on Instant Clinic.`}
           </p>
 
           <form
