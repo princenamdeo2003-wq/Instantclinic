@@ -90,9 +90,9 @@ const DoctorsNearMe = () => {
   }, [doctors]);
 
   useEffect(() => {
-    const title = "Best Doctor Near Me | Verified Doctors & Online Consultation | Instant Clinic";
+    const title = "Doctor Near Me — Best Verified Doctors | Instant Clinic";
     const description =
-      "Find the best doctor near you on Instant Clinic. Browse verified physicians, dentists, specialists and clinics. Book video or in-clinic appointments with instant confirmation.";
+      "Searching for a doctor near me? Find the best verified doctors near you on Instant Clinic — compare fees, reviews and availability, and book video or in-clinic appointments instantly.";
 
     const itemList = {
       "@context": "https://schema.org",
@@ -111,12 +111,16 @@ const DoctorsNearMe = () => {
           ...(d.address
             ? { address: { "@type": "PostalAddress", streetAddress: d.address } }
             : {}),
-          aggregateRating: {
-            "@type": "AggregateRating",
-            ratingValue: "4.8",
-            bestRating: "5",
-            reviewCount: String((d.review_count ?? 0) || 12),
-          },
+          ...(d.review_count
+            ? {
+                aggregateRating: {
+                  "@type": "AggregateRating",
+                  ratingValue: String(d.rating_avg ?? d.review_avg ?? ""),
+                  bestRating: "5",
+                  reviewCount: String(d.review_count),
+                },
+              }
+            : {}),
         },
       })),
     };
@@ -220,7 +224,7 @@ const DoctorsNearMe = () => {
           </nav>
 
           <h1 className="font-display text-3xl lg:text-5xl font-semibold tracking-tight">
-            Best doctor near me — verified & bookable in seconds
+            Doctors near me — find the best verified doctor near you
           </h1>
           <p className="text-muted-foreground mt-3 max-w-2xl">
             Find the best doctor near you. Every profile is verified, shows fees, reviews and availability, and lets you book a video or in-clinic appointment instantly.

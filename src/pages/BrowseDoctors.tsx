@@ -157,10 +157,14 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
   }, [filtered, mode]);
 
   useEffect(() => {
-    let title = "Find verified doctors near you | Instant Clinic";
+    let title = "Doctors Near Me — Find Verified Doctors | Instant Clinic";
     let description =
-      "Browse verified doctors on Instant Clinic. Book video consultations or in-clinic visits across India with instant confirmations.";
+      "Searching for a doctor near me? Browse verified doctors across India on Instant Clinic. Book video consultations or in-clinic visits with instant confirmation.";
     let keywords: string[] = [
+      "doctor near me",
+      "doctors near me",
+      "best doctor near me",
+      "general physician near me",
       "online doctor consultation",
       "book doctor appointment",
       "video consultation India",
@@ -190,13 +194,16 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
         "instant clinic",
       ];
     } else if (mode === "city" && label) {
-      title = `Doctors in ${label} — Online Consult | Instant Clinic`;
-      description = `Find verified doctors practicing in ${label}. Book online video consultations or in-clinic visits on Instant Clinic — view fees, specialties and availability.`;
+      title = `Best Doctors in ${label} — Book Online | Instant Clinic`;
+      description = `Find the best doctors in ${label} on Instant Clinic. Verified physicians with fees, reviews and live availability — book a video or in-clinic appointment instantly.`;
       keywords = [
+        `best doctor in ${label}`,
         `doctors in ${label}`,
+        `doctor near me ${label}`,
+        `best doctors ${label}`,
         `online doctor ${label}`,
         `book doctor ${label}`,
-        `best doctors ${label}`,
+        `general physician in ${label}`,
         `${label} clinic online`,
         "video consultation India",
         "verified doctors",
@@ -434,16 +441,16 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
           </nav>
 
           <h1 className="font-display text-3xl lg:text-5xl font-semibold tracking-tight">
-            {mode === "all" && "Verified doctors on Instant Clinic"}
-            {mode === "specialty" && label && `${label} doctors — online & in-clinic`}
-            {mode === "city" && label && `Doctors in ${label}`}
+            {mode === "all" && "Find a doctor near you — verified doctors across India"}
+            {mode === "specialty" && label && `${label} doctors near you — online & in-clinic`}
+            {mode === "city" && label && `Best doctors in ${label} — book online or in-clinic`}
           </h1>
           <p className="text-muted-foreground mt-3 max-w-2xl">
             {mode === "specialty" && label
               ? `Book a video consultation or in-clinic visit with verified ${label} specialists across India. Instant confirmations, transparent fees, secure UPI payments.`
               : mode === "city" && label
-              ? `Consult verified doctors practicing in ${label}. Online video consultations and in-clinic appointments — book in seconds on Instant Clinic.`
-              : `Browse verified doctors across specialties and cities. Book a consultation 24/7 on Instant Clinic.`}
+              ? `Consult the best verified doctors in ${label}. Compare fees, reviews and availability — book a video or in-clinic appointment in seconds on Instant Clinic.`
+              : `Looking for a doctor near me? Browse verified general physicians and specialists across India and book a consultation 24/7 on Instant Clinic.`}
           </p>
 
           <form
