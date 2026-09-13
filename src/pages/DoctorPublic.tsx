@@ -9,6 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Loader2, Stethoscope, MapPin, IndianRupee, ArrowRight, QrCode, Copy, MessageCircle, Clock, Building2, Video, HelpCircle, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { applySeo } from "@/lib/seo";
+import { analytics } from "@/lib/analytics";
 import { doctorPath } from "@/lib/doctorSlug";
 import { SITE_URL, medicalClinicSchema, organizationSchema } from "@/lib/seoHelpers";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";

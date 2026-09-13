@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, Navigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { applySeo } from "@/lib/seo";
+import { analytics } from "@/lib/analytics";
 import { getSpecialtyMeta } from "@/lib/specialtySeo";
 
 import { Card } from "@/components/ui/card";
