@@ -157,10 +157,14 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
   }, [filtered, mode]);
 
   useEffect(() => {
-    let title = "Find verified doctors near you | Instant Clinic";
+    let title = "Doctors Near Me — Find Verified Doctors | Instant Clinic";
     let description =
-      "Browse verified doctors on Instant Clinic. Book video consultations or in-clinic visits across India with instant confirmations.";
+      "Searching for a doctor near me? Browse verified doctors across India on Instant Clinic. Book video consultations or in-clinic visits with instant confirmation.";
     let keywords: string[] = [
+      "doctor near me",
+      "doctors near me",
+      "best doctor near me",
+      "general physician near me",
       "online doctor consultation",
       "book doctor appointment",
       "video consultation India",
@@ -190,13 +194,16 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
         "instant clinic",
       ];
     } else if (mode === "city" && label) {
-      title = `Doctors in ${label} — Online Consult | Instant Clinic`;
-      description = `Find verified doctors practicing in ${label}. Book online video consultations or in-clinic visits on Instant Clinic — view fees, specialties and availability.`;
+      title = `Best Doctors in ${label} — Book Online | Instant Clinic`;
+      description = `Find the best doctors in ${label} on Instant Clinic. Verified physicians with fees, reviews and live availability — book a video or in-clinic appointment instantly.`;
       keywords = [
+        `best doctor in ${label}`,
         `doctors in ${label}`,
+        `doctor near me ${label}`,
+        `best doctors ${label}`,
         `online doctor ${label}`,
         `book doctor ${label}`,
-        `best doctors ${label}`,
+        `general physician in ${label}`,
         `${label} clinic online`,
         "video consultation India",
         "verified doctors",
