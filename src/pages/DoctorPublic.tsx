@@ -77,6 +77,12 @@ const DoctorPublic = () => {
           },
         };
         setDoctor(merged);
+        analytics.doctorViewed({
+          doctor_id: doc.id,
+          doctor_name: doc.full_name,
+          specialty: doc.specialty || undefined,
+          value: doc.consultation_fee ? Number(doc.consultation_fee) : undefined,
+        });
         // Old/short URLs settle on the canonical name-bearing path.
         const wanted = doctorPath(doc.id, doc.full_name);
         if (doc.full_name && location.pathname !== wanted) {

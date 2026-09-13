@@ -65,6 +65,7 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <AuthProvider>
+          <RouteAnalytics />
           <DoctorApprovalWatcher />
           <Routes>
             <Route path="/" element={<Index />} />

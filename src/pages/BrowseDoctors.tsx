@@ -100,6 +100,19 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
     })();
   }, []);
 
+  // Analytics: a visitor reached a Find-a-doctor results page.
+  useEffect(() => {
+    analytics.findDoctorsViewed({
+      mode,
+      specialty: mode === "specialty" ? label || undefined : undefined,
+      city: mode === "city" ? label || undefined : undefined,
+      results_count: filtered.length,
+      query: query || undefined,
+      page,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, label, query, page, loading]);
+
   const filtered = useMemo(() => {
     let list = doctors;
     if (mode === "specialty" && label) {
