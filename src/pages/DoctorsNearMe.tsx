@@ -111,12 +111,16 @@ const DoctorsNearMe = () => {
           ...(d.address
             ? { address: { "@type": "PostalAddress", streetAddress: d.address } }
             : {}),
-          aggregateRating: {
-            "@type": "AggregateRating",
-            ratingValue: "4.8",
-            bestRating: "5",
-            reviewCount: String((d.review_count ?? 0) || 12),
-          },
+          ...(d.review_count
+            ? {
+                aggregateRating: {
+                  "@type": "AggregateRating",
+                  ratingValue: String(d.rating_avg ?? d.review_avg ?? ""),
+                  bestRating: "5",
+                  reviewCount: String(d.review_count),
+                },
+              }
+            : {}),
         },
       })),
     };
