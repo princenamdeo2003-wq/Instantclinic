@@ -38,10 +38,14 @@ export function trackEvent(name: string, params: GAEventParams = {}) {
 
 // Named helpers — keep event names stable so GA reports are consistent.
 export const analytics = {
+  pageView: (path: string, title?: string) =>
+    trackEvent("page_view", { page_path: path, page_title: title || document.title }),
   consultStarted: (params: GAEventParams = {}) =>
     trackEvent("consult_started", { source: "quick_consult", ...params }),
   consultDraftSubmitted: (params: GAEventParams = {}) =>
     trackEvent("consult_draft_submitted", { source: "quick_consult", ...params }),
+  findDoctorsViewed: (params: GAEventParams = {}) =>
+    trackEvent("find_doctors_view", { item_category: "doctor_list", ...params }),
   bookingStarted: (params: GAEventParams = {}) =>
     trackEvent("begin_checkout", { currency: "INR", ...params }),
   bookingCompleted: (params: GAEventParams = {}) =>
