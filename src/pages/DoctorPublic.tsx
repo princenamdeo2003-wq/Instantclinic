@@ -9,6 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Loader2, Stethoscope, MapPin, IndianRupee, ArrowRight, QrCode, Copy, MessageCircle, Clock, Building2, Video, HelpCircle, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { applySeo } from "@/lib/seo";
+import { analytics } from "@/lib/analytics";
 import { doctorPath } from "@/lib/doctorSlug";
 import { SITE_URL, medicalClinicSchema, organizationSchema } from "@/lib/seoHelpers";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -77,6 +78,12 @@ const DoctorPublic = () => {
           },
         };
         setDoctor(merged);
+        analytics.doctorViewed({
+          doctor_id: doc.id,
+          doctor_name: doc.full_name,
+          specialty: doc.specialty || undefined,
+          value: doc.consultation_fee ? Number(doc.consultation_fee) : undefined,
+        });
         // Old/short URLs settle on the canonical name-bearing path.
         const wanted = doctorPath(doc.id, doc.full_name);
         if (doc.full_name && location.pathname !== wanted) {

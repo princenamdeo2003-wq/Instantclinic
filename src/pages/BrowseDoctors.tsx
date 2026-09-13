@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, Navigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { applySeo } from "@/lib/seo";
+import { analytics } from "@/lib/analytics";
 import { getSpecialtyMeta } from "@/lib/specialtySeo";
 
 import { Card } from "@/components/ui/card";
@@ -99,6 +100,19 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
       setLoading(false);
     })();
   }, []);
+
+  // Analytics: a visitor reached a Find-a-doctor results page.
+  useEffect(() => {
+    analytics.findDoctorsViewed({
+      mode,
+      specialty: mode === "specialty" ? label || undefined : undefined,
+      city: mode === "city" ? label || undefined : undefined,
+      results_count: filtered.length,
+      query: query || undefined,
+      page,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, label, query, page, loading]);
 
   const filtered = useMemo(() => {
     let list = doctors;
