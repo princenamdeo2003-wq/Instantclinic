@@ -13,7 +13,10 @@ import { Input } from "@/components/ui/input";
 import { Loader2, MapPin, Stethoscope, IndianRupee, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
+import LocalBusinessCard, { CLINIC_NAP } from "@/components/site/LocalBusinessCard";
+import { medicalClinicSchema } from "@/lib/seoHelpers";
 import { doctorPath } from "@/lib/doctorSlug";
+
 
 const PAGE_SIZE = 12;
 
@@ -655,6 +658,11 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
               )}
 
               <section className="mt-14">
+                <LocalBusinessCard />
+              </section>
+
+              <section className="mt-14">
+
                 <h2 className="font-display text-2xl font-semibold mb-4">Frequently asked questions</h2>
                 <div className="space-y-3">
                   {faqs.map((f) => (
