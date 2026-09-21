@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import { Loader2, MapPin, Stethoscope, Star, ArrowRight } from "lucide-react";
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
+import LocalBusinessCard, { CLINIC_NAP } from "@/components/site/LocalBusinessCard";
+
 
 const SITE = "https://www.instantclinic.online";
 const PAGE_URL = `${SITE}/doctors/near-me`;
@@ -129,13 +131,18 @@ const DoctorsNearMe = () => {
       name: "Instant Clinic - Find a doctor near me",
       url: PAGE_URL,
       image: `${SITE}/logo.jpeg`,
-      telephone: "+91-8770536533",
-      address: "Satna, Madhya Pradesh, India",
-      city: "Satna",
+      telephone: CLINIC_NAP.phone,
+      email: CLINIC_NAP.email,
+      address: CLINIC_NAP.street,
+      city: CLINIC_NAP.city,
+      region: CLINIC_NAP.region,
+      postalCode: CLINIC_NAP.postalCode,
+      hasMap: CLINIC_NAP.mapUrl,
       geo: { lat: 24.6, lng: 80.83 },
-      openingHours: "24/7 online consultations",
+      alwaysOpen: true,
       priceRange: "₹₹",
     });
+
 
     const faqSchema = {
       "@context": "https://schema.org",
