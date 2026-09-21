@@ -354,10 +354,26 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
       jsonLd: [
         itemList,
         breadcrumb,
+        medicalClinicSchema({
+          name: mode === "city" && label ? `Instant Clinic — doctors in ${label}` : "Instant Clinic",
+          url: baseCanonical,
+          image: `${SITE}/logo.jpeg`,
+          telephone: CLINIC_NAP.phone,
+          email: CLINIC_NAP.email,
+          address: CLINIC_NAP.street,
+          city: mode === "city" && label ? label : CLINIC_NAP.city,
+          region: CLINIC_NAP.region,
+          postalCode: CLINIC_NAP.postalCode,
+          hasMap: CLINIC_NAP.mapUrl,
+          geo: { lat: 24.6, lng: 80.83 },
+          alwaysOpen: true,
+          priceRange: "₹₹",
+        }),
         ...(medicalWebPage ? [medicalWebPage] : []),
         ...(serviceSchema ? [serviceSchema] : []),
         ...(faqPage ? [faqPage] : []),
       ],
+
       extraMeta: {
         "geo.region": "IN",
         "geo.placename": mode === "city" && label ? label : "India",
