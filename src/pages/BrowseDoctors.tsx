@@ -13,7 +13,10 @@ import { Input } from "@/components/ui/input";
 import { Loader2, MapPin, Stethoscope, IndianRupee, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
+import LocalBusinessCard, { CLINIC_NAP } from "@/components/site/LocalBusinessCard";
+import { medicalClinicSchema } from "@/lib/seoHelpers";
 import { doctorPath } from "@/lib/doctorSlug";
+
 
 const PAGE_SIZE = 12;
 
@@ -351,10 +354,26 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
       jsonLd: [
         itemList,
         breadcrumb,
+        medicalClinicSchema({
+          name: mode === "city" && label ? `Instant Clinic — doctors in ${label}` : "Instant Clinic",
+          url: baseCanonical,
+          image: `${SITE}/logo.jpeg`,
+          telephone: CLINIC_NAP.phone,
+          email: CLINIC_NAP.email,
+          address: CLINIC_NAP.street,
+          city: mode === "city" && label ? label : CLINIC_NAP.city,
+          region: CLINIC_NAP.region,
+          postalCode: CLINIC_NAP.postalCode,
+          hasMap: CLINIC_NAP.mapUrl,
+          geo: { lat: 24.6, lng: 80.83 },
+          alwaysOpen: true,
+          priceRange: "₹₹",
+        }),
         ...(medicalWebPage ? [medicalWebPage] : []),
         ...(serviceSchema ? [serviceSchema] : []),
         ...(faqPage ? [faqPage] : []),
       ],
+
       extraMeta: {
         "geo.region": "IN",
         "geo.placename": mode === "city" && label ? label : "India",
@@ -655,6 +674,11 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
               )}
 
               <section className="mt-14">
+                <LocalBusinessCard />
+              </section>
+
+              <section className="mt-14">
+
                 <h2 className="font-display text-2xl font-semibold mb-4">Frequently asked questions</h2>
                 <div className="space-y-3">
                   {faqs.map((f) => (

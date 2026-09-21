@@ -145,27 +145,45 @@ export const medicalWebPageSchema = ({
   audience: { "@type": "MedicalAudience", audienceType: "Patient" },
 });
 
+export const ALL_WEEK = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+];
+
 export const medicalClinicSchema = ({
   name,
   url,
   image,
   telephone,
+  email,
   address,
   city,
+  region,
+  postalCode,
   geo,
   hasMap,
   openingHours,
+  alwaysOpen,
   priceRange,
 }: {
   name: string;
   url: string;
   image?: string;
   telephone?: string;
+  email?: string;
   address?: string;
   city?: string;
+  region?: string;
+  postalCode?: string;
   geo?: { lat: number; lng: number };
   hasMap?: string;
   openingHours?: string;
+  alwaysOpen?: boolean;
   priceRange?: string;
 }) => ({
   "@context": "https://schema.org",
@@ -175,15 +193,31 @@ export const medicalClinicSchema = ({
   url,
   ...(image ? { image } : {}),
   ...(telephone ? { telephone } : {}),
+  ...(email ? { email } : {}),
   ...(priceRange ? { priceRange } : {}),
   ...(hasMap ? { hasMap } : {}),
-  ...(openingHours ? { openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", description: openingHours }] } : {}),
+  ...(alwaysOpen
+    ? {
+        openingHoursSpecification: [
+          {
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: ALL_WEEK.map((d) => `https://schema.org/${d}`),
+            opens: "00:00",
+            closes: "23:59",
+          },
+        ],
+      }
+    : openingHours
+    ? { openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", description: openingHours }] }
+    : {}),
   ...(address || city
     ? {
         address: {
           "@type": "PostalAddress",
           ...(address ? { streetAddress: address } : {}),
           ...(city ? { addressLocality: city } : {}),
+          ...(region ? { addressRegion: region } : {}),
+          ...(postalCode ? { postalCode } : {}),
           addressCountry: "IN",
         },
       }
@@ -191,6 +225,7 @@ export const medicalClinicSchema = ({
   ...(geo ? { geo: { "@type": "GeoCoordinates", latitude: geo.lat, longitude: geo.lng } } : {}),
   parentOrganization: { "@id": `${SITE_URL}/#organization` },
 });
+
 
 export const websiteSchema = {
   "@context": "https://schema.org",
