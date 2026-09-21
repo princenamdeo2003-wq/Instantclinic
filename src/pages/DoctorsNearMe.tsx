@@ -316,6 +316,12 @@ const DoctorsNearMe = () => {
               </section>
 
               <section className="mt-12">
+                <LocalBusinessCard />
+              </section>
+
+
+
+              <section className="mt-12">
                 <h2 className="font-display text-2xl font-semibold tracking-tight">Frequently asked questions</h2>
                 <div className="mt-4 space-y-4">
                   {faqs.map((f, i) => (
