@@ -6,6 +6,7 @@ import SeoChecksCard from "@/components/admin/SeoChecksCard";
 import JobsManagerCard from "@/components/admin/JobsManagerCard";
 import HospitalsCard from "@/components/admin/HospitalsCard";
 import HospitalDoctorSubmissionsCard from "@/components/admin/HospitalDoctorSubmissionsCard";
+import AppointmentsOverviewCard from "@/components/admin/AppointmentsOverviewCard";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
