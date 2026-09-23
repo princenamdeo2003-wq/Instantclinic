@@ -364,6 +364,7 @@ const Admin = () => {
               <TabsTrigger value="admins">
                 Admins <Badge variant="secondary" className="ml-2">{stats.admins}</Badge>
               </TabsTrigger>
+              <TabsTrigger value="appointments">Appointments</TabsTrigger>
               <TabsTrigger value="hospitals">Hospitals</TabsTrigger>
               <TabsTrigger value="hospital-doctors">Hospital doctors</TabsTrigger>
               <TabsTrigger value="site">Site</TabsTrigger>
