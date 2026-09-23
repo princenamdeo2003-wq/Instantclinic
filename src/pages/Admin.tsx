@@ -6,6 +6,7 @@ import SeoChecksCard from "@/components/admin/SeoChecksCard";
 import JobsManagerCard from "@/components/admin/JobsManagerCard";
 import HospitalsCard from "@/components/admin/HospitalsCard";
 import HospitalDoctorSubmissionsCard from "@/components/admin/HospitalDoctorSubmissionsCard";
+import AppointmentsOverviewCard from "@/components/admin/AppointmentsOverviewCard";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -363,6 +364,7 @@ const Admin = () => {
               <TabsTrigger value="admins">
                 Admins <Badge variant="secondary" className="ml-2">{stats.admins}</Badge>
               </TabsTrigger>
+              <TabsTrigger value="appointments">Appointments</TabsTrigger>
               <TabsTrigger value="hospitals">Hospitals</TabsTrigger>
               <TabsTrigger value="hospital-doctors">Hospital doctors</TabsTrigger>
               <TabsTrigger value="site">Site</TabsTrigger>
@@ -374,6 +376,7 @@ const Admin = () => {
             <TabsContent value="approved" className="mt-6">{renderList("approved")}</TabsContent>
             <TabsContent value="suspended" className="mt-6">{renderList("suspended")}</TabsContent>
             <TabsContent value="admins" className="mt-6">{renderAdmins()}</TabsContent>
+            <TabsContent value="appointments" className="mt-6"><AppointmentsOverviewCard /></TabsContent>
             <TabsContent value="hospitals" className="mt-6"><HospitalsCard /></TabsContent>
             <TabsContent value="hospital-doctors" className="mt-6"><HospitalDoctorSubmissionsCard /></TabsContent>
             <TabsContent value="site" className="mt-6"><SiteSettingsCard /></TabsContent>
