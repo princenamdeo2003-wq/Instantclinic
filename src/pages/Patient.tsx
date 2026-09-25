@@ -26,6 +26,7 @@ import { format } from "date-fns";
 import { PatientRecords } from "@/components/PatientRecords";
 import { analytics } from "@/lib/analytics";
 import PatientHospitalAppointments from "@/components/patient/PatientHospitalAppointments";
+import SymptomAssistant from "@/components/patient/SymptomAssistant";
 
 type PatientForm = {
   date_of_birth: string;
@@ -1322,6 +1323,7 @@ const PrescriptionAttachment = ({ path }: { path: string }) => {
 const Patient = () => {
   const nav = [
     { to: "/patient", label: "Appointments" },
+    { to: "/patient/symptoms", label: "Symptom helper" },
     { to: "/patient/doctors", label: "Find a doctor" },
     { to: "/patient/prescriptions", label: "Prescriptions" },
     { to: "/patient/records", label: "My records" },
@@ -1342,6 +1344,7 @@ const Patient = () => {
     <DashboardShell nav={nav} title="My health">
       <Routes>
         <Route index element={<><AppointmentsTab /><PatientHospitalAppointments /></>} />
+        <Route path="symptoms" element={<SymptomAssistant />} />
         <Route path="doctors" element={<DoctorsTab />} />
         <Route path="prescriptions" element={<PrescriptionsTab />} />
         <Route path="records" element={<RecordsTab />} />
