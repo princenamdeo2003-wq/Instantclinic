@@ -27,3 +27,5 @@ project_id = "vrvcngcuxocxtsrckmth"
     verify_jwt = false
   [functions.doctors-sitemap]
     verify_jwt = false
+  [functions.symptom-assistant]
+    verify_jwt = true
