@@ -31,10 +31,10 @@ const Hero = () => {
 
 
           <p className="mt-7 text-lg lg:text-xl text-muted-foreground max-w-xl leading-[1.55]">
-            Consult verified doctors across India via video, chat or clinic
-            visit — 24/7, with digital prescriptions and follow-ups included.
-            You can also book an offline appointment at the clinic with live
-            token tracking.
+            Consult verified doctors online across India — a virtual doctor
+            visit by video or chat, available 24/7, with digital prescriptions
+            and follow-ups included. Prefer the clinic? Book an offline
+            appointment with live token tracking.
           </p>
 
           <div className="mt-10 flex flex-wrap gap-3 items-center">
