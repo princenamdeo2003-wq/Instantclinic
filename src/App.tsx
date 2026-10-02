@@ -45,6 +45,7 @@ import SeniorResidentJobs from "./pages/SeniorResidentJobs.tsx";
 import MedicalOfficerJobs from "./pages/MedicalOfficerJobs.tsx";
 import Telemedicine from "./pages/Telemedicine.tsx";
 import OnlineConsultation from "./pages/OnlineConsultation.tsx";
+import DoctorDirectory from "./pages/DoctorDirectory.tsx";
 
 
 
@@ -95,6 +96,7 @@ const App = () => (
             <Route path="/doctors/near-me" element={<DoctorsNearMe />} />
             <Route path="/telemedicine" element={<Telemedicine />} />
             <Route path="/online-consultation" element={<OnlineConsultation />} />
+            <Route path="/doctor-directory" element={<DoctorDirectory />} />
             <Route path="/doctors/page/:page" element={<BrowseDoctors mode="all" />} />
             <Route path="/doctors/specialty/:specialty" element={<BrowseDoctors mode="specialty" />} />
             <Route path="/doctors/specialty/:specialty/page/:page" element={<BrowseDoctors mode="specialty" />} />
