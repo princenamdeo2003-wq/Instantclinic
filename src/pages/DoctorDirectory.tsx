@@ -7,7 +7,6 @@ import { doctorPath } from "@/lib/doctorSlug";
 
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
-import Breadcrumbs from "@/components/Breadcrumbs";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -97,12 +96,15 @@ const DoctorDirectory = () => {
     <div className="min-h-screen bg-background">
       <Header />
       <main className="container mx-auto max-w-6xl px-4 py-8">
-        <Breadcrumbs
-          items={[
-            { name: "Home", url: "/" },
-            { name: "Doctor Directory", url: "/doctor-directory" },
-          ]}
-        />
+        <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
+          <ol className="flex items-center gap-1.5">
+            <li>
+              <Link to="/" className="hover:underline">Home</Link>
+            </li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page" className="text-foreground">Doctor Directory</li>
+          </ol>
+        </nav>
 
         <header className="mt-4 mb-8">
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
