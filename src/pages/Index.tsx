@@ -11,6 +11,7 @@ import FeaturedDoctors from "@/components/site/FeaturedDoctors";
 import DoctorSearch from "@/components/site/DoctorSearch";
 import FeaturedHospitals from "@/components/site/FeaturedHospitals";
 import InstagramFeed from "@/components/site/InstagramFeed";
+import LocalCities, { localSeoKeywords } from "@/components/site/LocalCities";
 import CTA from "@/components/site/CTA";
 import Footer from "@/components/site/Footer";
 import { useEffect } from "react";
@@ -63,6 +64,7 @@ const Index = () => {
         "general physician online","online pediatrician","online dermatologist",
         "online gynecologist","online psychiatrist","online cardiologist","skin doctor online",
         "child specialist online","women health doctor online","mental health online India",
+        ...localSeoKeywords,
         "doctor near me","doctor in Mumbai","doctor in Delhi","doctor in Bangalore",
         "doctor in Chennai","doctor in Hyderabad","doctor in Pune","verified doctors India",
         "MBBS doctor online","second opinion doctor online","fever cold cough doctor",
@@ -248,6 +250,7 @@ const Index = () => {
         </div>
       </section>
 
+      <LocalCities id="home-cities" />
       <CTA />
       <Footer />
     </main>
