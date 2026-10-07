@@ -112,15 +112,17 @@ const Jobs = ({
     // Empty landing pages are soft 404s; landing pages whose list is identical
     // to /jobs are duplicates, so they point their canonical at /jobs.
     const isEmpty = visible.length === 0;
+    // Empty or duplicate landing pages point their canonical at /jobs instead of
+    // using noindex, so Google never reports sitemap pages as "Excluded by noindex".
     const duplicatesHub =
-      canonicalPath !== "/jobs" && jobs.length > 0 && visible.length === jobs.length;
+      canonicalPath !== "/jobs" && (isEmpty || visible.length === jobs.length);
     const canonical = duplicatesHub ? "/jobs" : canonicalPath;
     applySeo({
       title: pageTitle,
       description: pageDescription,
       canonical: `${SITE_URL}${canonical}`,
       keywords,
-      robots: isEmpty ? "noindex, follow" : "index, follow",
+      robots: "index, follow",
       jsonLd: [
         breadcrumbSchema([
           { name: "Home", url: "/" },

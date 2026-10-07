@@ -219,12 +219,14 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
       description = `Page ${page}. ${description}`;
     }
 
-    const canonical = pageUrl(page);
+    // Empty specialty/city pages canonicalise to /doctors rather than noindex.
+    const emptyFilter = !loading && (mode === "specialty" || mode === "city") && filtered.length === 0;
+    const canonical = emptyFilter ? `${SITE}/doctors` : pageUrl(page);
 
     // noindex when: out-of-range/invalid page, or empty filter results.
     const noindex =
       !!query ||
-      (!loading && (pageOutOfRange || ((mode === "specialty" || mode === "city") && filtered.length === 0)));
+      (!loading && pageOutOfRange);
     setRobots(noindex ? "noindex, follow" : "index, follow");
 
     // rel=prev / rel=next for paginated series
