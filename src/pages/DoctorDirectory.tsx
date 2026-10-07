@@ -6,6 +6,7 @@ import { organizationSchema, websiteSchema, breadcrumbSchema } from "@/lib/seoHe
 import { doctorPath } from "@/lib/doctorSlug";
 
 import Header from "@/components/site/Header";
+import LocalCities, { localSeoKeywords } from "@/components/site/LocalCities";
 import Footer from "@/components/site/Footer";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -56,7 +57,8 @@ const DoctorDirectory = () => {
     applySeo({
       title: "Doctor Directory — All Verified Doctors | Instant Clinic",
       description:
-        "Browse the complete directory of verified doctors on Instant Clinic. See photos, specialties, consultation fees and book an online or in-clinic appointment directly.",
+        "Consult a doctor near you or an online doctor in your city. Browse verified doctors across India with photos, specialties and fees, and book online or in-clinic.",
+      keywords: localSeoKeywords,
       canonical: PAGE_URL,
       image: `${SITE}/og-image.jpg`,
       imageWidth: 1200,
@@ -210,6 +212,8 @@ const DoctorDirectory = () => {
             })}
           </ul>
         )}
+
+        <LocalCities id="directory-cities" />
 
         <p className="mt-10 text-center text-sm text-muted-foreground">
           Are you a doctor?{" "}
