@@ -224,7 +224,7 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
     // noindex when: out-of-range/invalid page, or empty filter results.
     const noindex =
       !!query ||
-      (!loading && (pageOutOfRange || ((mode === "specialty" || mode === "city") && filtered.length === 0)));
+      (!loading && pageOutOfRange);
     setRobots(noindex ? "noindex, follow" : "index, follow");
 
     // rel=prev / rel=next for paginated series
