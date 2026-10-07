@@ -58,13 +58,12 @@ const DoctorDirectory = () => {
       title: "Doctor Directory — All Verified Doctors | Instant Clinic",
       description:
         "Consult a doctor near you or an online doctor in your city. Browse verified doctors across India with photos, specialties and fees, and book online or in-clinic.",
-      keywords: localSeoKeywords,
       canonical: PAGE_URL,
       image: `${SITE}/og-image.jpg`,
       imageWidth: 1200,
       imageHeight: 630,
       type: "website",
-      keywords: [
+      keywords: [...localSeoKeywords,
         "doctor directory",
         "doctor directory India",
         "list of verified doctors",
