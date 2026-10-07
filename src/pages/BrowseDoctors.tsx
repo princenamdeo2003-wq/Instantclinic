@@ -219,7 +219,9 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
       description = `Page ${page}. ${description}`;
     }
 
-    const canonical = pageUrl(page);
+    // Empty specialty/city pages canonicalise to /doctors rather than noindex.
+    const emptyFilter = !loading && (mode === "specialty" || mode === "city") && filtered.length === 0;
+    const canonical = emptyFilter ? `${SITE}/doctors` : pageUrl(page);
 
     // noindex when: out-of-range/invalid page, or empty filter results.
     const noindex =
