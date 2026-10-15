@@ -16,6 +16,7 @@ import Footer from "@/components/site/Footer";
 import LocalBusinessCard, { CLINIC_NAP } from "@/components/site/LocalBusinessCard";
 import { medicalClinicSchema } from "@/lib/seoHelpers";
 import { doctorPath } from "@/lib/doctorSlug";
+import { extractPracticeCity as extractCity } from "@/lib/practiceCities";
 
 
 const PAGE_SIZE = 12;
@@ -40,13 +41,6 @@ const titleCase = (s: string) =>
 
 const slugify = (s: string) =>
   s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-
-const extractCity = (address?: string | null) => {
-  if (!address) return null;
-  const parts = address.split(",").map((p) => p.trim()).filter(Boolean);
-  if (parts.length < 2) return null;
-  return parts[parts.length - 2] || parts[parts.length - 1];
-};
 
 type Mode = "all" | "specialty" | "city";
 
