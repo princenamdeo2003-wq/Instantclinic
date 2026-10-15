@@ -1,12 +1,9 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { MapPin } from "lucide-react";
+import { PRACTICE_CITIES } from "@/lib/practiceCities";
 
-export const INDIA_CITIES = [
-  "Mumbai", "Delhi", "Bangalore", "Hyderabad", "Chennai", "Kolkata", "Pune", "Ahmedabad",
-  "Jaipur", "Lucknow", "Indore", "Bhopal", "Nagpur", "Patna", "Chandigarh", "Satna",
-  "Jabalpur", "Rewa", "Surat", "Kanpur",
-];
+export const INDIA_CITIES = PRACTICE_CITIES;
 
 const SITE = "https://www.instantclinic.online";
 const slug = (c: string) => c.toLowerCase().replace(/[^a-z0-9]+/g, "-");
@@ -40,9 +37,8 @@ const LocalCities = ({ id = "local-cities" }: { id?: string }) => {
         Consult a doctor near you, or online in your city
       </h2>
       <p className="text-muted-foreground max-w-3xl mb-6">
-        Looking to consult a doctor near you? Instant Clinic lists verified doctors across India.
-        Book a clinic visit nearby, or see an online doctor in your city by video. It's the same
-        verified doctors and digital prescriptions wherever you are.
+         Looking to consult a doctor near you? Browse approved doctors with practice addresses
+         in the cities below. Check each doctor’s profile for online consultations and clinic visits.
       </p>
       <Link to="/doctors/near-me" className="inline-flex items-center gap-2 font-medium text-primary hover:underline mb-6">
         <MapPin className="w-4 h-4" /> Find doctors near me
