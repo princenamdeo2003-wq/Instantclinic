@@ -18,7 +18,7 @@ const HowItWorks = () => {
             </h2>
           </div>
           <p className="text-muted-foreground">
-            Most visits cost less than a copay. We accept major insurance and offer transparent self-pay pricing.
+            Each doctor's fee is shown upfront on their profile. Pay securely by UPI — GPay, PhonePe or Paytm.
           </p>
         </div>
 
