@@ -1,12 +1,12 @@
 import { Activity, Brain, Pill, HeartPulse, Baby, Stethoscope } from "lucide-react";
 
 const services = [
-  { icon: Stethoscope, title: "Urgent care", desc: "Cold, flu, infections, rashes — diagnosed and treated fast.", tint: "bg-primary/10 text-primary" },
-  { icon: Pill, title: "Prescriptions", desc: "Refills and new scripts sent straight to your pharmacy.", tint: "bg-accent/15 text-accent" },
-  { icon: Brain, title: "Mental health", desc: "Therapy and psychiatry sessions with licensed providers.", tint: "bg-primary-glow/15 text-primary" },
-  { icon: HeartPulse, title: "Chronic care", desc: "Ongoing support for diabetes, hypertension and more.", tint: "bg-primary/10 text-primary" },
-  { icon: Activity, title: "Lab & imaging", desc: "Order tests and review results with your provider.", tint: "bg-accent/15 text-accent" },
-  { icon: Baby, title: "Pediatrics", desc: "Care for kids of all ages, available around the clock.", tint: "bg-primary-glow/15 text-primary" },
+  { icon: Stethoscope, title: "Everyday illness", desc: "Fever, cough, cold, infections and rashes — consult a verified doctor by video or chat.", tint: "bg-primary/10 text-primary" },
+  { icon: Pill, title: "Digital prescriptions", desc: "Get a PDF prescription after your consultation to show at any medical store.", tint: "bg-accent/15 text-accent" },
+  { icon: Brain, title: "Mental health", desc: "Talk privately with registered doctors about stress, sleep and anxiety.", tint: "bg-primary-glow/15 text-primary" },
+  { icon: HeartPulse, title: "Chronic care", desc: "Follow-ups for diabetes, blood pressure, thyroid and more.", tint: "bg-primary/10 text-primary" },
+  { icon: Activity, title: "Report review", desc: "Share your lab reports and discuss the results with a doctor.", tint: "bg-accent/15 text-accent" },
+  { icon: Baby, title: "Child health", desc: "Advice for common illnesses in children from qualified doctors.", tint: "bg-primary-glow/15 text-primary" },
 ];
 
 const Services = () => {
