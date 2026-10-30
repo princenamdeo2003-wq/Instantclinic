@@ -171,4 +171,19 @@
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
+  <url>
+    <loc>https://www.instantclinic.online/d/6edba572-88d2-4c4b-a052-49047f87bb65/dr-mahi-bishnoi</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.instantclinic.online/d/e309a5f8-7623-4a71-ad81-4164b7911ac0/dr-lakshita-rathore</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.instantclinic.online/doctors/specialty/general-medicine</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
 </urlset>
