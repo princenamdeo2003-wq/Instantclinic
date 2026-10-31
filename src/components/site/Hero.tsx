@@ -1,9 +1,28 @@
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Video, ShieldCheck, Building2, Stethoscope } from "lucide-react";
 import { Link } from "react-router-dom";
 import QuickConsultDialog from "@/components/site/QuickConsultDialog";
+import heroSlide1 from "@/assets/hero-slide-1.jpg";
+import heroSlide2 from "@/assets/hero-slide-2.jpg";
+import heroSlide3 from "@/assets/hero-slide-3.jpg";
+
+const SLIDES = [
+  { src: heroSlide1, alt: "Indian doctor consulting a patient online via video call" },
+  { src: heroSlide2, alt: "Patient at home talking to a doctor on a smartphone video consultation" },
+  { src: heroSlide3, alt: "Doctor writing a digital prescription on a tablet in a hospital" },
+];
+
+const SLIDE_INTERVAL_MS = 5000;
 
 const Hero = () => {
+  const [slide, setSlide] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => setSlide((s) => (s + 1) % SLIDES.length), SLIDE_INTERVAL_MS);
+    return () => clearInterval(id);
+  }, []);
+
   return (
     <section className="relative pt-28 pb-20 lg:pt-36 lg:pb-32 overflow-hidden bg-background">
       {/* subtle editorial backdrop */}
@@ -81,20 +100,31 @@ const Hero = () => {
 
         </div>
 
-        {/* Right: branded hero card */}
+        {/* Right: auto-sliding hero photos */}
         <div className="lg:col-span-5 relative animate-fade-up" style={{ animationDelay: "0.15s" }}>
-          <div className="relative rounded-[2rem] overflow-hidden shadow-elevated bg-secondary">
-            <img
-              src="/og-image.jpg"
-              alt="Instant Clinic — online doctor consultation 24/7 in India with verified doctors"
-              width={1200}
-              height={630}
-              className="w-full h-auto object-cover"
-              loading="eager"
-              decoding="async"
-              // @ts-ignore - valid HTML attribute
-              fetchpriority="high"
-            />
+          <div className="relative rounded-[2rem] overflow-hidden shadow-elevated bg-secondary aspect-[3/2]">
+            {SLIDES.map((s, i) => (
+              <img
+                key={s.src}
+                src={s.src}
+                alt={s.alt}
+                width={1200}
+                height={800}
+                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${i === slide ? "opacity-100" : "opacity-0"}`}
+                loading={i === 0 ? "eager" : "lazy"}
+                decoding="async"
+                // @ts-ignore - valid HTML attribute
+                fetchpriority={i === 0 ? "high" : "auto"}
+              />
+            ))}
+            <div className="absolute bottom-3 right-4 flex gap-1.5" aria-hidden="true">
+              {SLIDES.map((_, i) => (
+                <span
+                  key={i}
+                  className={`h-1.5 rounded-full transition-all duration-500 ${i === slide ? "w-5 bg-primary-foreground" : "w-1.5 bg-primary-foreground/50"}`}
+                />
+              ))}
+            </div>
           </div>
 
           <div className="absolute -left-3 lg:-left-8 bottom-8 bg-card/95 backdrop-blur rounded-2xl shadow-elevated px-4 py-3 flex items-center gap-3 animate-float w-[230px] border border-border/60">
