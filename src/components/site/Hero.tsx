@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, Video, ShieldCheck, Building2, Stethoscope } from "lucide-react";
 import { Link } from "react-router-dom";
 import QuickConsultDialog from "@/components/site/QuickConsultDialog";
+import HeroSymptomSlide from "@/components/site/HeroSymptomSlide";
 import heroSlide1 from "@/assets/hero-slide-1.jpg";
 import heroSlide2 from "@/assets/hero-slide-2.jpg";
 import heroSlide3 from "@/assets/hero-slide-3.jpg";
@@ -13,6 +14,8 @@ const SLIDES = [
   { src: heroSlide3, alt: "Doctor writing a digital prescription on a tablet in a hospital" },
 ];
 
+// photos + 1 symptom-checker slide
+const SLIDE_COUNT = SLIDES.length + 1;
 const SLIDE_INTERVAL_MS = 5000;
 
 const Hero = () => {
