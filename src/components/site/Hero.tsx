@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, Video, ShieldCheck, Building2, Stethoscope } from "lucide-react";
 import { Link } from "react-router-dom";
 import QuickConsultDialog from "@/components/site/QuickConsultDialog";
+import HeroSymptomSlide from "@/components/site/HeroSymptomSlide";
 import heroSlide1 from "@/assets/hero-slide-1.jpg";
 import heroSlide2 from "@/assets/hero-slide-2.jpg";
 import heroSlide3 from "@/assets/hero-slide-3.jpg";
@@ -13,15 +14,19 @@ const SLIDES = [
   { src: heroSlide3, alt: "Doctor writing a digital prescription on a tablet in a hospital" },
 ];
 
+// photos + 1 symptom-checker slide
+const SLIDE_COUNT = SLIDES.length + 1;
 const SLIDE_INTERVAL_MS = 5000;
 
 const Hero = () => {
   const [slide, setSlide] = useState(0);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
-    const id = setInterval(() => setSlide((s) => (s + 1) % SLIDES.length), SLIDE_INTERVAL_MS);
+    if (paused) return;
+    const id = setInterval(() => setSlide((s) => (s + 1) % SLIDE_COUNT), SLIDE_INTERVAL_MS);
     return () => clearInterval(id);
-  }, []);
+  }, [paused]);
 
   return (
     <section className="relative pt-28 pb-20 lg:pt-36 lg:pb-32 overflow-hidden bg-background">
@@ -100,7 +105,7 @@ const Hero = () => {
 
         </div>
 
-        {/* Right: auto-sliding hero photos */}
+        {/* Right: auto-sliding hero photos + AI symptom checker slide */}
         <div className="lg:col-span-5 relative animate-fade-up" style={{ animationDelay: "0.15s" }}>
           <div className="relative rounded-[2rem] overflow-hidden shadow-elevated bg-secondary aspect-[3/2]">
             {SLIDES.map((s, i) => (
@@ -110,18 +115,26 @@ const Hero = () => {
                 alt={s.alt}
                 width={1200}
                 height={800}
-                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${i === slide ? "opacity-100" : "opacity-0"}`}
+                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${i === slide ? "opacity-100" : "opacity-0 pointer-events-none"}`}
                 loading={i === 0 ? "eager" : "lazy"}
                 decoding="async"
                 // @ts-ignore - valid HTML attribute
                 fetchpriority={i === 0 ? "high" : "auto"}
               />
             ))}
-            <div className="absolute bottom-3 right-4 flex gap-1.5" aria-hidden="true">
-              {SLIDES.map((_, i) => (
-                <span
+            <div
+              className={`absolute inset-0 transition-opacity duration-1000 ${slide === SLIDES.length ? "opacity-100" : "opacity-0 pointer-events-none"}`}
+            >
+              <HeroSymptomSlide onInteract={() => setPaused(true)} />
+            </div>
+            <div className="absolute bottom-3 right-4 flex gap-1.5 z-10">
+              {Array.from({ length: SLIDE_COUNT }).map((_, i) => (
+                <button
                   key={i}
-                  className={`h-1.5 rounded-full transition-all duration-500 ${i === slide ? "w-5 bg-primary-foreground" : "w-1.5 bg-primary-foreground/50"}`}
+                  type="button"
+                  aria-label={i === SLIDES.length ? "Show AI symptom checker" : `Show photo ${i + 1}`}
+                  onClick={() => { setSlide(i); setPaused(i === SLIDES.length); }}
+                  className={`h-1.5 rounded-full transition-all duration-500 ${i === slide ? "w-5 bg-primary" : "w-1.5 bg-foreground/40"}`}
                 />
               ))}
             </div>
