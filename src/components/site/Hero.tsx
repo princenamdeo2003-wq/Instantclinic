@@ -16,6 +16,13 @@ const SLIDES = [
 const SLIDE_INTERVAL_MS = 5000;
 
 const Hero = () => {
+  const [slide, setSlide] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => setSlide((s) => (s + 1) % SLIDES.length), SLIDE_INTERVAL_MS);
+    return () => clearInterval(id);
+  }, []);
+
   return (
     <section className="relative pt-28 pb-20 lg:pt-36 lg:pb-32 overflow-hidden bg-background">
       {/* subtle editorial backdrop */}
