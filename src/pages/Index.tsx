@@ -192,7 +192,6 @@ const Index = () => {
       <Header />
       <Hero />
       <DoctorSearch />
-      <SymptomCheckerHome />
       <FeaturedDoctors />
       <FeaturedHospitals />
       <HowItWorks />
