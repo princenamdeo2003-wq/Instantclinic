@@ -105,7 +105,7 @@ const Hero = () => {
 
         </div>
 
-        {/* Right: auto-sliding hero photos */}
+        {/* Right: auto-sliding hero photos + AI symptom checker slide */}
         <div className="lg:col-span-5 relative animate-fade-up" style={{ animationDelay: "0.15s" }}>
           <div className="relative rounded-[2rem] overflow-hidden shadow-elevated bg-secondary aspect-[3/2]">
             {SLIDES.map((s, i) => (
@@ -115,18 +115,26 @@ const Hero = () => {
                 alt={s.alt}
                 width={1200}
                 height={800}
-                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${i === slide ? "opacity-100" : "opacity-0"}`}
+                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${i === slide ? "opacity-100" : "opacity-0 pointer-events-none"}`}
                 loading={i === 0 ? "eager" : "lazy"}
                 decoding="async"
                 // @ts-ignore - valid HTML attribute
                 fetchpriority={i === 0 ? "high" : "auto"}
               />
             ))}
-            <div className="absolute bottom-3 right-4 flex gap-1.5" aria-hidden="true">
-              {SLIDES.map((_, i) => (
-                <span
+            <div
+              className={`absolute inset-0 transition-opacity duration-1000 ${slide === SLIDES.length ? "opacity-100" : "opacity-0 pointer-events-none"}`}
+            >
+              <HeroSymptomSlide onInteract={() => setPaused(true)} />
+            </div>
+            <div className="absolute bottom-3 right-4 flex gap-1.5 z-10">
+              {Array.from({ length: SLIDE_COUNT }).map((_, i) => (
+                <button
                   key={i}
-                  className={`h-1.5 rounded-full transition-all duration-500 ${i === slide ? "w-5 bg-primary-foreground" : "w-1.5 bg-primary-foreground/50"}`}
+                  type="button"
+                  aria-label={i === SLIDES.length ? "Show AI symptom checker" : `Show photo ${i + 1}`}
+                  onClick={() => { setSlide(i); setPaused(i === SLIDES.length); }}
+                  className={`h-1.5 rounded-full transition-all duration-500 ${i === slide ? "w-5 bg-primary" : "w-1.5 bg-foreground/40"}`}
                 />
               ))}
             </div>
