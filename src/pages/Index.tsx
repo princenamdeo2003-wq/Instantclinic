@@ -9,7 +9,6 @@ import ConditionsTreated from "@/components/site/ConditionsTreated";
 import TrustSignals from "@/components/site/TrustSignals";
 import FeaturedDoctors from "@/components/site/FeaturedDoctors";
 import DoctorSearch from "@/components/site/DoctorSearch";
-import SymptomCheckerHome from "@/components/site/SymptomCheckerHome";
 import FeaturedHospitals from "@/components/site/FeaturedHospitals";
 import InstagramFeed from "@/components/site/InstagramFeed";
 import LocalCities, { localSeoKeywords } from "@/components/site/LocalCities";
