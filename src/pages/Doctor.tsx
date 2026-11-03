@@ -21,7 +21,7 @@ import { sharePrescriptionPdf } from "@/lib/prescriptionPdf";
 
 import { AppointmentChat } from "@/components/AppointmentChat";
 import { toast } from "sonner";
-import { format, isAfter, isBefore } from "date-fns";
+import { format, isAfter, isBefore, startOfDay } from "date-fns";
 import { DoctorShareCard } from "@/components/DoctorShareCard";
 import { DoctorPhotoUpload } from "@/components/DoctorPhotoUpload";
 import { PaymentQRUpload } from "@/components/PaymentQRUpload";
@@ -564,7 +564,7 @@ const AppointmentsTab = () => {
   }, [doctorId]);
 
   const buckets = useMemo(() => {
-    const now = new Date();
+    const now = startOfDay(new Date());
     const pending = items.filter((a) => a.status === "pending");
     const upcoming = items
       .filter((a) => a.status === "confirmed" && isAfter(new Date(a.scheduled_at), now))
@@ -584,7 +584,7 @@ const AppointmentsTab = () => {
   );
 
   return (
-    <Tabs defaultValue="upcoming">
+    <Tabs defaultValue={buckets.pending.length ? "pending" : buckets.upcoming.length ? "upcoming" : "past"}>
       <TabsList>
         <TabsTrigger value="pending">
           Pending {buckets.pending.length > 0 && (
