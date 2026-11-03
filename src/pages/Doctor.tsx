@@ -564,7 +564,7 @@ const AppointmentsTab = () => {
   }, [doctorId]);
 
   const buckets = useMemo(() => {
-    const now = new Date();
+    const now = startOfDay(new Date());
     const pending = items.filter((a) => a.status === "pending");
     const upcoming = items
       .filter((a) => a.status === "confirmed" && isAfter(new Date(a.scheduled_at), now))
@@ -584,7 +584,7 @@ const AppointmentsTab = () => {
   );
 
   return (
-    <Tabs defaultValue="upcoming">
+    <Tabs defaultValue={buckets.pending.length ? "pending" : buckets.upcoming.length ? "upcoming" : "past"}>
       <TabsList>
         <TabsTrigger value="pending">
           Pending {buckets.pending.length > 0 && (
