@@ -21,7 +21,7 @@ import { sharePrescriptionPdf } from "@/lib/prescriptionPdf";
 
 import { AppointmentChat } from "@/components/AppointmentChat";
 import { toast } from "sonner";
-import { format, isAfter, isBefore } from "date-fns";
+import { format, isAfter, isBefore, startOfDay } from "date-fns";
 import { DoctorShareCard } from "@/components/DoctorShareCard";
 import { DoctorPhotoUpload } from "@/components/DoctorPhotoUpload";
 import { PaymentQRUpload } from "@/components/PaymentQRUpload";
