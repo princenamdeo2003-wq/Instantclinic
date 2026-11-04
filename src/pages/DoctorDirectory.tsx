@@ -2,11 +2,12 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { applySeo } from "@/lib/seo";
-import { organizationSchema, websiteSchema, breadcrumbSchema } from "@/lib/seoHelpers";
+import { organizationSchema, websiteSchema, breadcrumbSchema, medicalClinicSchema } from "@/lib/seoHelpers";
 import { doctorPath } from "@/lib/doctorSlug";
 
 import Header from "@/components/site/Header";
 import LocalCities, { localSeoKeywords } from "@/components/site/LocalCities";
+import LocalBusinessCard, { CLINIC_NAP } from "@/components/site/LocalBusinessCard";
 import Footer from "@/components/site/Footer";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -80,6 +81,20 @@ const DoctorDirectory = () => {
           { name: "Home", url: "/" },
           { name: "Doctor Directory", url: "/doctor-directory" },
         ]),
+        medicalClinicSchema({
+          name: "Instant Clinic",
+          url: PAGE_URL,
+          image: `${SITE}/logo.jpeg`,
+          telephone: CLINIC_NAP.phone,
+          email: CLINIC_NAP.email,
+          address: CLINIC_NAP.street,
+          city: CLINIC_NAP.city,
+          region: CLINIC_NAP.region,
+          postalCode: CLINIC_NAP.postalCode,
+          hasMap: CLINIC_NAP.mapUrl,
+          alwaysOpen: true,
+          priceRange: "₹₹",
+        }),
         {
           "@context": "https://schema.org",
           "@type": "CollectionPage",
@@ -213,6 +228,10 @@ const DoctorDirectory = () => {
         )}
 
         <LocalCities id="directory-cities" />
+
+        <div className="mt-10">
+          <LocalBusinessCard heading="Instant Clinic — address, contact & hours" />
+        </div>
 
         <p className="mt-10 text-center text-sm text-muted-foreground">
           Are you a doctor?{" "}
