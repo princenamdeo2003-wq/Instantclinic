@@ -12,6 +12,7 @@ import DoctorSearch from "@/components/site/DoctorSearch";
 import FeaturedHospitals from "@/components/site/FeaturedHospitals";
 import InstagramFeed from "@/components/site/InstagramFeed";
 import LocalCities, { localSeoKeywords } from "@/components/site/LocalCities";
+import LocalBusinessCard, { CLINIC_NAP } from "@/components/site/LocalBusinessCard";
 import CTA from "@/components/site/CTA";
 import Footer from "@/components/site/Footer";
 import { useEffect } from "react";
@@ -91,7 +92,8 @@ const Index = () => {
           contactPoint: {
             "@type": "ContactPoint",
             contactType: "customer support",
-            email: "drprince@instantclinic.online",
+            telephone: CLINIC_NAP.phone,
+            email: CLINIC_NAP.email,
             availableLanguage: ["English", "Hindi"],
             areaServed: "IN",
           },
@@ -125,6 +127,16 @@ const Index = () => {
             "Psychiatric",
           ],
           areaServed: { "@type": "Country", name: "India" },
+          telephone: CLINIC_NAP.phone,
+          email: CLINIC_NAP.email,
+          hasMap: CLINIC_NAP.mapUrl,
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: CLINIC_NAP.street,
+            addressLocality: CLINIC_NAP.city,
+            addressRegion: CLINIC_NAP.region,
+            addressCountry: "IN",
+          },
           availableService: [
             {
               "@type": "MedicalProcedure",
@@ -247,6 +259,10 @@ const Index = () => {
             ))}
           </Accordion>
         </div>
+      </section>
+
+      <section className="container mx-auto max-w-3xl px-4 py-12">
+        <LocalBusinessCard heading="Instant Clinic — address, contact & hours" />
       </section>
 
       <LocalCities id="home-cities" />

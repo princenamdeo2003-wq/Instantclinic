@@ -1,37 +1,41 @@
 import { Card } from "@/components/ui/card";
-import { MapPin, Phone, Mail, Clock, BadgeCheck } from "lucide-react";
+import { MapPin, Phone, Mail, Clock, BadgeCheck, ExternalLink } from "lucide-react";
 
 export const CLINIC_NAP = {
   name: "Instant Clinic",
-  street: undefined,
-  city: undefined,
-  region: undefined,
+  street: "Gandhi Medical College",
+  city: "Bhopal",
+  region: "Madhya Pradesh",
   postalCode: undefined,
   country: "India",
-  phone: "+918770536533",
-  phoneDisplay: "+91 87705 36533",
+  phone: "+917067837309",
+  phoneDisplay: "+91 70678 37309",
   email: "drprince@instantclinic.online",
   hours: "Open 24 hours, 7 days a week (online consultations)",
-  mapUrl: undefined,
+  mapUrl: "https://maps.app.goo.gl/e9KfAJeQu5BC8mvL6",
 };
+
+const ADDRESS_LINE = [
+  CLINIC_NAP.street,
+  CLINIC_NAP.city,
+  CLINIC_NAP.region,
+  CLINIC_NAP.postalCode,
+  CLINIC_NAP.country,
+]
+  .filter(Boolean)
+  .join(", ");
 
 /** Visible NAP (name, address, phone) block — required signal for Google's local pack. */
 const LocalBusinessCard = ({ heading = "Instant Clinic — contact & hours" }: { heading?: string }) => (
   <Card className="p-6">
     <h2 className="font-display text-2xl font-semibold tracking-tight">{heading}</h2>
     <address className="not-italic mt-4 grid gap-3 text-sm">
-      {CLINIC_NAP.street && <div className="flex items-start gap-2">
-        <MapPin className="w-4 h-4 mt-0.5 shrink-0 text-primary" />
-        <span>
-          {CLINIC_NAP.street}, {CLINIC_NAP.city}, {CLINIC_NAP.region} {CLINIC_NAP.postalCode}, {CLINIC_NAP.country}
-          {CLINIC_NAP.mapUrl && <>
-            {" · "}
-            <a href={CLINIC_NAP.mapUrl} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">
-              View on Google Maps
-            </a>
-          </>}
-        </span>
-      </div>}
+      {ADDRESS_LINE && (
+        <div className="flex items-start gap-2">
+          <MapPin className="w-4 h-4 mt-0.5 shrink-0 text-primary" />
+          <span>{ADDRESS_LINE}</span>
+        </div>
+      )}
       <div className="flex items-start gap-2">
         <Phone className="w-4 h-4 mt-0.5 shrink-0 text-primary" />
         <a href={`tel:${CLINIC_NAP.phone}`} className="hover:text-primary">{CLINIC_NAP.phoneDisplay}</a>
@@ -44,6 +48,19 @@ const LocalBusinessCard = ({ heading = "Instant Clinic — contact & hours" }: {
         <Clock className="w-4 h-4 mt-0.5 shrink-0 text-primary" />
         <span>{CLINIC_NAP.hours}</span>
       </div>
+      {CLINIC_NAP.mapUrl && (
+        <div className="flex items-start gap-2">
+          <ExternalLink className="w-4 h-4 mt-0.5 shrink-0 text-primary" />
+          <a
+            href={CLINIC_NAP.mapUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary underline underline-offset-4"
+          >
+            Google Business Profile — view on Google Maps
+          </a>
+        </div>
+      )}
       <div className="flex items-start gap-2 text-muted-foreground">
         <BadgeCheck className="w-4 h-4 mt-0.5 shrink-0 text-primary" />
         <span>MSME Udyam Registration: UDYAM-MP-40-0034929</span>
