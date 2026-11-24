@@ -99,9 +99,9 @@ const Telemedicine = () => {
 
   useEffect(() => {
     applySeo({
-      title: "Telemedicine in India — Online Doctor Consultation | Instant Clinic",
+      title: "Telemedicine India: Online Doctor Consultation from ₹100 | Instant Clinic",
       description:
-        "Instant Clinic is a telemedicine platform in India. Consult verified doctors by video or chat 24/7, get a digital prescription and follow-up care from ₹199.",
+        "Online doctor consultation in India by video or chat. Pick a verified doctor, see the fee upfront from ₹100, pay by UPI and get a PDF prescription.",
       canonical: PAGE_URL,
       image: `${SITE}/og-image.jpg`,
       imageWidth: 1200,
@@ -194,12 +194,12 @@ const Telemedicine = () => {
           </nav>
 
           <h1 className="font-display text-3xl lg:text-5xl font-semibold tracking-tight">
-            Telemedicine in India — consult a verified doctor online
+            Telemedicine in India: online doctor consultation with verified doctors
           </h1>
           <p className="text-muted-foreground mt-4 max-w-2xl text-lg">
             Instant Clinic is a telemedicine platform built for Indian patients. Talk to a verified
             doctor by video or chat within minutes, any hour of the day, and get a digital
-            prescription you can use at any pharmacy.
+            prescription you can use at any pharmacy. Every doctor's fee is shown before you book, starting at ₹100.
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">

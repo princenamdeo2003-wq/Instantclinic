@@ -52,9 +52,9 @@ const Index = () => {
   useEffect(() => {
     const origin = "https://www.instantclinic.online";
     applySeo({
-      title: "Online Doctor Consultation 24/7 in India | Instant Clinic",
+      title: "Online Doctor Consultation India 24/7 | Instant Clinic",
       description:
-        "Consult verified MBBS doctors online 24/7 across India. Book video visits from ₹199, chat with doctors and get digital prescriptions instantly.",
+        "Consult a verified online doctor in India by video or chat, 24/7. See the fee upfront (from ₹100), pay by UPI and get a digital prescription.",
       canonical: `${origin}/`,
       keywords: [
         "online doctor consultation","online doctor","doctor online","consult doctor online",
