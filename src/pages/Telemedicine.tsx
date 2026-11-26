@@ -12,6 +12,7 @@ import { doctorPath } from "@/lib/doctorSlug";
 
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
+import LocalCities, { localSeoKeywords } from "@/components/site/LocalCities";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -60,6 +61,22 @@ const SPECIALTIES = [
 
 const faqs = [
   {
+    q: "How do I consult an online doctor in India?",
+    a: "Open the list of verified doctors, choose a doctor and time slot, pay the fee shown by UPI, then join the video or chat consultation from your browser or WhatsApp. You receive a PDF prescription afterwards.",
+  },
+  {
+    q: "Is online consultation in India available 24/7?",
+    a: "Online consultation on Instant Clinic is available around the clock. Each doctor's open slots are shown on their profile, so you can pick the earliest time that suits you.",
+  },
+  {
+    q: "Can I find an online doctor in my city?",
+    a: "Yes. Approved doctors currently practise in Bandanwara, Bhopal, Ghatol, Jeypore, Khandwa, Pune and Satna. Patients anywhere in India can still consult online by video or chat.",
+  },
+  {
+    q: "Which languages can I consult in?",
+    a: "Consultations are available in English and Hindi.",
+  },
+  {
     q: "What is telemedicine?",
     a: "Telemedicine is medical consultation delivered remotely — by video call, phone or chat — instead of an in-person clinic visit. On Instant Clinic you consult a verified Indian doctor online and receive a digital prescription without leaving home.",
   },
@@ -77,7 +94,7 @@ const faqs = [
   },
   {
     q: "How much does an online telemedicine consultation cost?",
-    a: "Each doctor sets their own fee, shown on their profile. Most consultations on Instant Clinic fall between ₹200 and ₹800.",
+    a: "Each doctor sets their own fee, shown on their profile. Fees on Instant Clinic start from ₹100, and you see the exact amount before you pay.",
   },
   {
     q: "Can I book an in-clinic visit instead?",
@@ -99,15 +116,20 @@ const Telemedicine = () => {
 
   useEffect(() => {
     applySeo({
-      title: "Telemedicine India: Online Doctor Consultation from ₹100 | Instant Clinic",
+      title: "Online Doctor India: Online Consultation from ₹100 | Instant Clinic",
       description:
-        "Online doctor consultation in India by video or chat. Pick a verified doctor, see the fee upfront from ₹100, pay by UPI and get a PDF prescription.",
+        "Online doctor India: online consultation by video or chat, 24/7. Pick a verified doctor, see the fee upfront from ₹100, pay by UPI and get a PDF prescription.",
       canonical: PAGE_URL,
       image: `${SITE}/og-image.jpg`,
       imageWidth: 1200,
       imageHeight: 630,
       type: "website",
       keywords: [
+        "online doctor india",
+        "online consultation india",
+        "online doctor consultation india",
+        "online doctor near me",
+        ...localSeoKeywords,
         "telemedicine",
         "telemedicine India",
         "telemedicine platform",
@@ -194,10 +216,10 @@ const Telemedicine = () => {
           </nav>
 
           <h1 className="font-display text-3xl lg:text-5xl font-semibold tracking-tight">
-            Telemedicine in India: online doctor consultation with verified doctors
+            Online doctor India: telemedicine and online consultation with verified doctors
           </h1>
           <p className="text-muted-foreground mt-4 max-w-2xl text-lg">
-            Instant Clinic is a telemedicine platform built for Indian patients. Talk to a verified
+            Need an online doctor in India? Instant Clinic is a telemedicine platform built for Indian patients. Talk to a verified
             doctor by video or chat within minutes, any hour of the day, and get a digital
             prescription you can use at any pharmacy. Every doctor's fee is shown before you book, starting at ₹100.
           </p>
@@ -282,8 +304,12 @@ const Telemedicine = () => {
             </p>
           </section>
 
-          <section className="mt-14">
-            <h2 className="font-display text-2xl font-semibold tracking-tight">Telemedicine questions, answered</h2>
+          <div className="-mx-4 mt-6">
+            <LocalCities id="telemedicine-cities" />
+          </div>
+
+          <section className="mt-6">
+            <h2 className="font-display text-2xl font-semibold tracking-tight">Online doctor India: FAQs on online consultation</h2>
             <div className="mt-4 space-y-4">
               {faqs.map((f) => (
                 <Card key={f.q} className="p-5">
