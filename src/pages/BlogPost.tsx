@@ -1,3 +1,4 @@
+import NoIndex from "@/components/NoIndex";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import Header from "@/components/site/Header";
@@ -216,7 +217,7 @@ const BlogPostPage = () => {
       <div className="min-h-screen bg-background">
         <Header />
         <div className="pt-32 pb-20 container text-center">
-          <h1 className="font-display text-3xl font-semibold mb-3">Article not found</h1>
+          <NoIndex /><h1 className="font-display text-3xl font-semibold mb-3">Article not found</h1>
           <p className="text-muted-foreground mb-6">This blog post may have been moved or unpublished.</p>
           <Button onClick={() => navigate("/blog")}><ArrowLeft className="w-4 h-4" /> Back to blog</Button>
         </div>

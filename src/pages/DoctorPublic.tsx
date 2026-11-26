@@ -1,3 +1,4 @@
+import NoIndex from "@/components/NoIndex";
 import { useEffect, useState } from "react";
 import { useParams, useLocation, useNavigate, Link } from "react-router-dom";
 import { waDigits, waLink } from "@/lib/whatsapp";
@@ -259,7 +260,7 @@ const DoctorPublic = () => {
     return (
       <div className="min-h-screen grid place-items-center bg-gradient-soft p-6">
         <Card className="p-8 max-w-md text-center">
-          <h1 className="font-display text-2xl font-semibold mb-2">Doctor not found</h1>
+          <NoIndex /><h1 className="font-display text-2xl font-semibold mb-2">Doctor not found</h1>
           <p className="text-muted-foreground text-sm mb-6">
             This profile may be pending approval or no longer available.
           </p>

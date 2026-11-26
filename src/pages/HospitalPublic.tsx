@@ -1,3 +1,4 @@
+import NoIndex from "@/components/NoIndex";
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import Header from "@/components/site/Header";
@@ -103,7 +104,7 @@ const HospitalPublic = () => {
       <main className="min-h-screen bg-background">
         <Header />
         <div className="container pt-32 pb-24 text-center">
-          <h1 className="font-display text-3xl font-semibold">Facility not found</h1>
+          <NoIndex /><h1 className="font-display text-3xl font-semibold">Facility not found</h1>
           <p className="text-muted-foreground mt-2">This hospital or clinic page isn't available.</p>
           <Link to="/doctors"><Button variant="hero" className="mt-6 rounded-full">Browse doctors</Button></Link>
         </div>
