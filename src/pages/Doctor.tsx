@@ -21,7 +21,7 @@ import { sharePrescriptionPdf } from "@/lib/prescriptionPdf";
 
 import { AppointmentChat } from "@/components/AppointmentChat";
 import { toast } from "sonner";
-import { format, isAfter, isBefore, startOfDay } from "date-fns";
+import { format, isBefore, startOfDay } from "date-fns";
 import { DoctorShareCard } from "@/components/DoctorShareCard";
 import { DoctorPhotoUpload } from "@/components/DoctorPhotoUpload";
 import { PaymentQRUpload } from "@/components/PaymentQRUpload";
@@ -318,7 +318,8 @@ const StatusBadge = ({ status }: { status: string }) => {
 
 const AppointmentCard = ({
   a, doctorId, onChanged,
-}: { a: any; doctorId: string; onChanged: () => void }) => {
+  onConfirmed,
+}: { a: any; doctorId: string; onChanged: () => void; onConfirmed?: () => void }) => {
   const navigate = useNavigate();
   const [rxOpen, setRxOpen] = useState(false);
   const [recordsOpen, setRecordsOpen] = useState(false);
@@ -348,7 +349,7 @@ const AppointmentCard = ({
       .update({ status: "confirmed" })
       .eq("id", a.id);
     setBusy(null);
-    if (error) toast.error(error.message); else { toast.success("Appointment confirmed — patient notified"); onChanged(); }
+    if (error) toast.error(error.message); else { toast.success("Appointment confirmed — patient notified"); onChanged(); onConfirmed?.(); }
   };
   const complete = async () => {
     setBusy("complete");
@@ -508,6 +509,7 @@ const AppointmentsTab = () => {
   const [loading, setLoading] = useState(true);
   const [doctorId, setDoctorId] = useState<string | null>(null);
   const [items, setItems] = useState<any[]>([]);
+  const [tab, setTab] = useState<string | null>(null);
 
   const load = async () => {
     if (!user) return;
@@ -565,16 +567,21 @@ const AppointmentsTab = () => {
 
   const buckets = useMemo(() => {
     const now = startOfDay(new Date());
-    const pending = items.filter((a) => a.status === "pending");
+    const isOld = (a: any) => isBefore(new Date(a.scheduled_at), now);
+    const pending = items
+      .filter((a) => a.status === "pending" && !isOld(a))
+      .sort((x, y) => +new Date(x.scheduled_at) - +new Date(y.scheduled_at));
     const upcoming = items
-      .filter((a) => a.status === "confirmed" && isAfter(new Date(a.scheduled_at), now))
+      .filter((a) => a.status === "confirmed" && !isOld(a))
       .sort((x, y) => +new Date(x.scheduled_at) - +new Date(y.scheduled_at));
     const past = items.filter(
       (a) => a.status === "completed" || a.status === "cancelled" ||
-        (a.status === "confirmed" && isBefore(new Date(a.scheduled_at), now)),
-    );
+        ((a.status === "confirmed" || a.status === "pending") && isOld(a)),
+    ).sort((x, y) => +new Date(y.scheduled_at) - +new Date(x.scheduled_at));
     return { pending, upcoming, past };
   }, [items]);
+
+  const activeTab = tab ?? (buckets.pending.length ? "pending" : buckets.upcoming.length ? "upcoming" : "past");
 
   if (loading) return <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />;
   if (!doctorId) return <p className="text-muted-foreground">Complete your profile first.</p>;
@@ -584,7 +591,7 @@ const AppointmentsTab = () => {
   );
 
   return (
-    <Tabs defaultValue={buckets.pending.length ? "pending" : buckets.upcoming.length ? "upcoming" : "past"}>
+    <Tabs value={activeTab} onValueChange={setTab}>
       <TabsList>
         <TabsTrigger value="pending">
           Pending {buckets.pending.length > 0 && (
@@ -603,7 +610,7 @@ const AppointmentsTab = () => {
         {buckets.pending.length === 0
           ? <Empty label="No pending requests." />
           : buckets.pending.map((a) => (
-              <AppointmentCard key={a.id} a={a} doctorId={doctorId} onChanged={load} />
+              <AppointmentCard key={a.id} a={a} doctorId={doctorId} onChanged={load} onConfirmed={() => setTab("upcoming")} />
             ))}
       </TabsContent>
 
