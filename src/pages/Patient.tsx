@@ -1034,7 +1034,8 @@ const AppointmentsTab = () => {
 
   if (loading) return <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />;
 
-  const now = Date.now();
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const now = today.getTime();
   const isUpcoming = (a: any) =>
     a.status !== "cancelled" && a.status !== "completed" && new Date(a.scheduled_at).getTime() >= now;
   const upcoming = items.filter(isUpcoming).sort(
