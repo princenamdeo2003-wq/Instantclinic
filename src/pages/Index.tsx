@@ -16,6 +16,8 @@ import LocalBusinessCard, { CLINIC_NAP } from "@/components/site/LocalBusinessCa
 import CTA from "@/components/site/CTA";
 import Footer from "@/components/site/Footer";
 import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
 import { applySeo } from "@/lib/seo";
 import { siteNavigationSchema } from "@/lib/seoHelpers";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -49,6 +51,15 @@ const HOMEPAGE_FAQS = [
 ];
 
 const Index = () => {
+  const { user, roles, loading } = useAuth();
+  const navigate = useNavigate();
+  // Signed-in doctors open straight to their dashboard on any device.
+  useEffect(() => {
+    if (!loading && user && roles.includes("doctor") && !roles.includes("admin")) {
+      navigate("/doctor", { replace: true });
+    }
+  }, [user, roles, loading, navigate]);
+
   useEffect(() => {
     const origin = "https://www.instantclinic.online";
     applySeo({
