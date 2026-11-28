@@ -44,6 +44,78 @@ export type Database = {
         }
         Relationships: []
       }
+      appointment_transfers: {
+        Row: {
+          appointment_id: string
+          created_at: string
+          from_doctor_id: string
+          id: string
+          new_scheduled_at: string
+          note: string | null
+          previous_scheduled_at: string
+          to_doctor_id: string
+          transferred_by: string
+        }
+        Insert: {
+          appointment_id: string
+          created_at?: string
+          from_doctor_id: string
+          id?: string
+          new_scheduled_at: string
+          note?: string | null
+          previous_scheduled_at: string
+          to_doctor_id: string
+          transferred_by: string
+        }
+        Update: {
+          appointment_id?: string
+          created_at?: string
+          from_doctor_id?: string
+          id?: string
+          new_scheduled_at?: string
+          note?: string | null
+          previous_scheduled_at?: string
+          to_doctor_id?: string
+          transferred_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appointment_transfers_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "appointment_transfers_from_doctor_id_fkey"
+            columns: ["from_doctor_id"]
+            isOneToOne: false
+            referencedRelation: "doctors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "appointment_transfers_from_doctor_id_fkey"
+            columns: ["from_doctor_id"]
+            isOneToOne: false
+            referencedRelation: "public_doctor_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "appointment_transfers_to_doctor_id_fkey"
+            columns: ["to_doctor_id"]
+            isOneToOne: false
+            referencedRelation: "doctors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "appointment_transfers_to_doctor_id_fkey"
+            columns: ["to_doctor_id"]
+            isOneToOne: false
+            referencedRelation: "public_doctor_directory"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       appointments: {
         Row: {
           created_at: string
@@ -1213,6 +1285,15 @@ export type Database = {
       }
     }
     Functions: {
+      admin_transfer_appointment: {
+        Args: {
+          _appointment_id: string
+          _new_doctor_id: string
+          _new_scheduled_at: string
+          _note?: string
+        }
+        Returns: undefined
+      }
       call_next_token: {
         Args: { _target_date?: string }
         Returns: {

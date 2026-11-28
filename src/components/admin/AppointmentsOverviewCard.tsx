@@ -1,12 +1,15 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Loader2, CalendarClock, UserRound } from "lucide-react";
+import { ArrowLeftRight, CalendarClock, History, Loader2, UserRound } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
+import { isAppointmentTransferEligible } from "@/lib/appointmentTransfers";
+import TransferAppointmentDialog, { type DoctorOption } from "./TransferAppointmentDialog";
 
 type Row = {
   id: string;
@@ -15,11 +18,23 @@ type Row = {
   visit_type: string;
   token_number: number | null;
   reason: string | null;
+  doctorId: string;
   doctorName: string;
   doctorSpecialty: string | null;
   patientName: string;
   patientId: string;
   patientPhone: string | null;
+};
+
+type TransferRow = {
+  id: string;
+  patientName: string;
+  fromDoctorName: string;
+  toDoctorName: string;
+  previousScheduledAt: string;
+  newScheduledAt: string;
+  createdAt: string;
+  note: string | null;
 };
 
 const tone: Record<string, string> = {
@@ -32,57 +47,118 @@ const tone: Record<string, string> = {
 const AppointmentsOverviewCard = () => {
   const [loading, setLoading] = useState(true);
   const [rows, setRows] = useState<Row[]>([]);
+  const [transfers, setTransfers] = useState<TransferRow[]>([]);
+  const [doctorOptions, setDoctorOptions] = useState<DoctorOption[]>([]);
+  const [transferTarget, setTransferTarget] = useState<Row | null>(null);
   const [q, setQ] = useState("");
+  const [now, setNow] = useState(() => new Date());
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    const [
+      { data: appts, error },
+      { data: docs, error: doctorError },
+      { data: pats, error: patientError },
+      { data: transferData, error: transferError },
+    ] = await Promise.all([
+      supabase
+        .from("appointments")
+        .select("id, scheduled_at, status, visit_type, token_number, reason, doctor_id, patient_id")
+        .order("scheduled_at", { ascending: false }),
+      supabase.from("doctors").select("id, user_id, specialty, status, consultation_fee"),
+      supabase.from("patients").select("id, user_id"),
+      supabase
+        .from("appointment_transfers")
+        .select("id, appointment_id, from_doctor_id, to_doctor_id, previous_scheduled_at, new_scheduled_at, note, created_at")
+        .order("created_at", { ascending: false }),
+    ]);
+
+    if (error) toast.error(error.message);
+    if (doctorError) toast.error(doctorError.message);
+    if (patientError) toast.error(patientError.message);
+    if (transferError) toast.error(transferError.message);
+
+    const docsList = docs ?? [];
+    const patsList = pats ?? [];
+    const apptsList = appts ?? [];
+    const userIds = Array.from(new Set([...docsList.map((d) => d.user_id), ...patsList.map((p) => p.user_id)]));
+    const profiles: Record<string, { full_name: string | null; phone: string | null }> = {};
+
+    if (userIds.length) {
+      const { data: profs, error: profileError } = await supabase
+        .from("profiles")
+        .select("user_id, full_name, phone")
+        .in("user_id", userIds);
+      if (profileError) toast.error(profileError.message);
+      (profs ?? []).forEach((p) => { profiles[p.user_id] = p; });
+    }
+
+    const docMap: Record<string, (typeof docsList)[number]> = {};
+    docsList.forEach((d) => { docMap[d.id] = d; });
+    const patMap: Record<string, (typeof patsList)[number]> = {};
+    patsList.forEach((p) => { patMap[p.id] = p; });
+    const appointmentMap: Record<string, (typeof apptsList)[number]> = {};
+    apptsList.forEach((a) => { appointmentMap[a.id] = a; });
+
+    const doctorName = (doctorId: string) => {
+      const doctor = docMap[doctorId];
+      return doctor ? profiles[doctor.user_id]?.full_name ?? "Unknown doctor" : "Unknown doctor";
+    };
+    const patientName = (patientId: string) => {
+      const patient = patMap[patientId];
+      return patient ? profiles[patient.user_id]?.full_name ?? "Unknown patient" : "Unknown patient";
+    };
+
+    setRows(apptsList.map((a) => {
+      const doctor = docMap[a.doctor_id];
+      const patient = patMap[a.patient_id];
+      return {
+        id: a.id,
+        scheduled_at: a.scheduled_at,
+        status: a.status,
+        visit_type: a.visit_type,
+        token_number: a.token_number,
+        reason: a.reason,
+        doctorId: a.doctor_id,
+        doctorName: doctorName(a.doctor_id),
+        doctorSpecialty: doctor?.specialty ?? null,
+        patientName: patientName(a.patient_id),
+        patientId: a.patient_id,
+        patientPhone: patient ? profiles[patient.user_id]?.phone ?? null : null,
+      };
+    }));
+
+    setDoctorOptions(
+      docsList
+        .filter((doctor) => doctor.status === "approved")
+        .map((doctor) => ({
+          id: doctor.id,
+          name: doctorName(doctor.id),
+          specialty: doctor.specialty,
+          consultationFee: doctor.consultation_fee,
+        }))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    );
+
+    setTransfers((transferData ?? []).map((transfer) => ({
+      id: transfer.id,
+      patientName: patientName(appointmentMap[transfer.appointment_id]?.patient_id ?? ""),
+      fromDoctorName: doctorName(transfer.from_doctor_id),
+      toDoctorName: doctorName(transfer.to_doctor_id),
+      previousScheduledAt: transfer.previous_scheduled_at,
+      newScheduledAt: transfer.new_scheduled_at,
+      createdAt: transfer.created_at,
+      note: transfer.note,
+    })));
+    setNow(new Date());
+    setLoading(false);
+  }, []);
+
+  useEffect(() => { void load(); }, [load]);
 
   useEffect(() => {
-    (async () => {
-      const [{ data: appts, error }, { data: docs }, { data: pats }] = await Promise.all([
-        supabase
-          .from("appointments")
-          .select("id, scheduled_at, status, visit_type, token_number, reason, doctor_id, patient_id")
-          .order("scheduled_at", { ascending: false }),
-        supabase.from("doctors").select("id, user_id, specialty"),
-        supabase.from("patients").select("id, user_id"),
-      ]);
-      if (error) toast.error(error.message);
-
-      const userIds = Array.from(
-        new Set([...(docs ?? []).map((d) => d.user_id), ...(pats ?? []).map((p) => p.user_id)])
-      );
-      let profiles: Record<string, any> = {};
-      if (userIds.length) {
-        const { data: profs } = await supabase
-          .from("profiles")
-          .select("user_id, full_name, phone")
-          .in("user_id", userIds);
-        (profs ?? []).forEach((p) => { profiles[p.user_id] = p; });
-      }
-      const docMap: Record<string, any> = {};
-      (docs ?? []).forEach((d) => { docMap[d.id] = d; });
-      const patMap: Record<string, any> = {};
-      (pats ?? []).forEach((p) => { patMap[p.id] = p; });
-
-      setRows(
-        (appts ?? []).map((a) => {
-          const d = docMap[a.doctor_id];
-          const p = patMap[a.patient_id];
-          return {
-            id: a.id,
-            scheduled_at: a.scheduled_at,
-            status: a.status as string,
-            visit_type: a.visit_type as string,
-            token_number: a.token_number,
-            reason: a.reason,
-            doctorName: d ? profiles[d.user_id]?.full_name ?? "Unknown doctor" : "Unknown doctor",
-            doctorSpecialty: d?.specialty ?? null,
-            patientName: p ? profiles[p.user_id]?.full_name ?? "Unknown patient" : "Unknown patient",
-            patientId: a.patient_id,
-            patientPhone: p ? profiles[p.user_id]?.phone ?? null : null,
-          };
-        })
-      );
-      setLoading(false);
-    })();
+    const timer = window.setInterval(() => setNow(new Date()), 60_000);
+    return () => window.clearInterval(timer);
   }, []);
 
   const filtered = useMemo(() => {
@@ -92,6 +168,11 @@ const AppointmentsOverviewCard = () => {
       [r.doctorName, r.patientName, r.status, r.visit_type, r.doctorSpecialty ?? ""].join(" ").toLowerCase().includes(term)
     );
   }, [rows, q]);
+
+  const needsTransfer = useMemo(
+    () => filtered.filter((row) => isAppointmentTransferEligible(row.status, row.scheduled_at, now)),
+    [filtered, now],
+  );
 
   const treated = useMemo(() => {
     const map: Record<string, { name: string; phone: string | null; count: number; last: string; doctors: Set<string> }> = {};
@@ -109,6 +190,37 @@ const AppointmentsOverviewCard = () => {
       .sort((a, b) => new Date(b.last).getTime() - new Date(a.last).getTime());
   }, [filtered]);
 
+  const appointmentCard = (row: Row) => {
+    const transferable = isAppointmentTransferEligible(row.status, row.scheduled_at, now);
+    return (
+      <Card key={row.id} className="p-4 flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="font-medium flex flex-wrap items-center gap-2">
+            <CalendarClock className="w-4 h-4 text-primary shrink-0" />
+            Dr. {row.doctorName}
+            <Badge className={tone[row.status]}>{row.status}</Badge>
+            <Badge variant="outline">{row.visit_type}</Badge>
+            {row.token_number ? <Badge variant="secondary">Token {row.token_number}</Badge> : null}
+          </div>
+          <div className="text-xs text-muted-foreground mt-1">
+            {format(new Date(row.scheduled_at), "MMM d, yyyy · h:mm a")}
+            {row.doctorSpecialty ? ` · ${row.doctorSpecialty}` : ""}
+          </div>
+          <div className="text-sm mt-1">Patient: {row.patientName}{row.patientPhone ? ` · ${row.patientPhone}` : ""}</div>
+          {row.reason && <div className="text-sm text-muted-foreground mt-1">{row.reason}</div>}
+          {transferable && (
+            <p className="text-sm text-destructive mt-2">The doctor did not accept before the appointment time.</p>
+          )}
+        </div>
+        {transferable && (
+          <Button size="sm" onClick={() => setTransferTarget(row)}>
+            <ArrowLeftRight /> Transfer
+          </Button>
+        )}
+      </Card>
+    );
+  };
+
   if (loading) return <Card className="p-8 grid place-items-center"><Loader2 className="w-5 h-5 animate-spin text-primary" /></Card>;
 
   return (
@@ -116,39 +228,34 @@ const AppointmentsOverviewCard = () => {
       <Input placeholder="Search by doctor, patient or status…" value={q} onChange={(e) => setQ(e.target.value)} />
 
       <Tabs defaultValue="appointments">
-        <TabsList>
+        <TabsList className="h-auto flex-wrap justify-start">
           <TabsTrigger value="appointments">
             All appointments <Badge variant="secondary" className="ml-2">{filtered.length}</Badge>
           </TabsTrigger>
+          <TabsTrigger value="needs-transfer">
+            Needs transfer <Badge variant="secondary" className="ml-2">{needsTransfer.length}</Badge>
+          </TabsTrigger>
           <TabsTrigger value="treated">
             Patients treated <Badge variant="secondary" className="ml-2">{treated.length}</Badge>
+          </TabsTrigger>
+          <TabsTrigger value="transfers">
+            Transfer history <Badge variant="secondary" className="ml-2">{transfers.length}</Badge>
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="appointments" className="mt-4 space-y-3">
           {filtered.length === 0 ? (
             <Card className="p-8 text-center text-muted-foreground">No appointments found.</Card>
-          ) : (
-            filtered.map((r) => (
-              <Card key={r.id} className="p-4 flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="font-medium flex flex-wrap items-center gap-2">
-                    <CalendarClock className="w-4 h-4 text-primary shrink-0" />
-                    Dr. {r.doctorName}
-                    <Badge className={tone[r.status]}>{r.status}</Badge>
-                    <Badge variant="outline">{r.visit_type}</Badge>
-                    {r.token_number ? <Badge variant="secondary">Token {r.token_number}</Badge> : null}
-                  </div>
-                  <div className="text-xs text-muted-foreground mt-1">
-                    {format(new Date(r.scheduled_at), "MMM d, yyyy · h:mm a")}
-                    {r.doctorSpecialty ? ` · ${r.doctorSpecialty}` : ""}
-                  </div>
-                  <div className="text-sm mt-1">Patient: {r.patientName}{r.patientPhone ? ` · ${r.patientPhone}` : ""}</div>
-                  {r.reason && <div className="text-sm text-muted-foreground mt-1">{r.reason}</div>}
-                </div>
-              </Card>
-            ))
-          )}
+          ) : filtered.map(appointmentCard)}
+        </TabsContent>
+
+        <TabsContent value="needs-transfer" className="mt-4 space-y-3">
+          <p className="text-sm text-muted-foreground">
+            Pending appointments whose scheduled time has passed. Choose a replacement doctor and a new future time.
+          </p>
+          {needsTransfer.length === 0 ? (
+            <Card className="p-8 text-center text-muted-foreground">No missed pending appointments need transfer.</Card>
+          ) : needsTransfer.map(appointmentCard)}
         </TabsContent>
 
         <TabsContent value="treated" className="mt-4 space-y-3">
@@ -176,7 +283,43 @@ const AppointmentsOverviewCard = () => {
             ))
           )}
         </TabsContent>
+
+        <TabsContent value="transfers" className="mt-4 space-y-3">
+          {transfers.length === 0 ? (
+            <Card className="p-8 text-center text-muted-foreground">No appointments have been transferred yet.</Card>
+          ) : transfers.map((transfer) => (
+            <Card key={transfer.id} className="p-4">
+              <div className="font-medium flex items-center gap-2 flex-wrap">
+                <History className="w-4 h-4 text-primary" />
+                {transfer.patientName}: Dr. {transfer.fromDoctorName} <ArrowLeftRight className="w-4 h-4" /> Dr. {transfer.toDoctorName}
+              </div>
+              <p className="text-sm mt-2">
+                New time: {format(new Date(transfer.newScheduledAt), "MMM d, yyyy · h:mm a")}
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Original time: {format(new Date(transfer.previousScheduledAt), "MMM d, yyyy · h:mm a")}
+                {" · "}Transferred {format(new Date(transfer.createdAt), "MMM d, yyyy · h:mm a")}
+              </p>
+              {transfer.note && <p className="text-sm text-muted-foreground mt-2">Note: {transfer.note}</p>}
+            </Card>
+          ))}
+        </TabsContent>
       </Tabs>
+
+      {transferTarget && (
+        <TransferAppointmentDialog
+          appointment={{
+            id: transferTarget.id,
+            doctorId: transferTarget.doctorId,
+            doctorName: transferTarget.doctorName,
+            patientName: transferTarget.patientName,
+            scheduledAt: transferTarget.scheduled_at,
+          }}
+          doctors={doctorOptions}
+          onClose={() => setTransferTarget(null)}
+          onTransferred={load}
+        />
+      )}
     </div>
   );
 };
