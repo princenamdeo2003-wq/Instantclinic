@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extractPracticeCity } from "./practiceCities";
+import { extractPracticeCity, practiceCityMapUrl } from "./practiceCities";
 
 describe("approved practice cities", () => {
   it.each([
@@ -18,5 +18,13 @@ describe("approved practice cities", () => {
   it("does not guess a city from a neighborhood or missing address", () => {
     expect(extractPracticeCity("Anant shree hospital indrapuri")).toBeNull();
     expect(extractPracticeCity(null)).toBeNull();
+  });
+
+  it("links a verified practice city to city exploration, not a clinic branch", () => {
+    expect(practiceCityMapUrl("Bhopal")).toBe("https://www.google.com/maps/search/?api=1&query=Bhopal%2C%20India");
+  });
+
+  it("does not create map links for unverified practice cities", () => {
+    expect(practiceCityMapUrl("Mumbai")).toBeNull();
   });
 });

@@ -51,6 +51,14 @@ const HOMEPAGE_FAQS = [
     a: "Use your patient account to manage consultations, messages and records. Read our privacy policy for details about how information is handled, and share only the information needed for your care.",
   },
   ...PATIENT_GUIDANCE_FAQS,
+  {
+    q: "How can I find a doctor near me on Instant Clinic?",
+    a: "Choose a city below to see approved doctors whose saved practice addresses name that city. Check the doctor's profile for their exact address, fees and appointment options; an online consultation does not require a nearby clinic.",
+  },
+  {
+    q: "Where is Instant Clinic near me?",
+    a: `Instant Clinic's confirmed contact address is ${CLINIC_NAP.street}, ${CLINIC_NAP.city}, ${CLINIC_NAP.region}, ${CLINIC_NAP.country}. Use the contact card's Google Maps link to view the supplied location. Other city blocks show doctors' practice cities, not Instant Clinic branches; confirm in-person arrangements before travelling.`,
+  },
 ];
 
 const Index = () => {
@@ -68,7 +76,7 @@ const Index = () => {
     applySeo({
       title: "Online Doctor Consultation India 24/7 | Instant Clinic",
       description:
-        "Compare verified doctors in India, consultation fees and available slots. Book video or chat consultations, pay by UPI and prepare with practical patient guidance.",
+        "Looking for a doctor near me or Instant Clinic near me? Browse verified doctors by city, compare fees and find our Bhopal contact address on Google Maps.",
       canonical: `${origin}/`,
       keywords: [
         "online doctor consultation","online doctor","doctor online","consult doctor online",
@@ -80,7 +88,7 @@ const Index = () => {
         "online gynecologist","online psychiatrist","online cardiologist","skin doctor online",
         "child specialist online","women health doctor online","mental health online India",
         ...localSeoKeywords,
-        "doctor near me","verified doctors India",
+        "doctor near me","instant clinic near me","verified doctors India",
         "MBBS doctor online","second opinion doctor online","fever cold cough doctor",
         "diabetes doctor online","BP doctor online","acne treatment online",
         "hair fall treatment online","anxiety depression doctor online","pregnancy consultation online",
@@ -211,6 +219,7 @@ const Index = () => {
       <Hero />
       <DoctorSearch />
       <FeaturedDoctors />
+      <LocalCities id="home-cities" cityBlocks />
       <FeaturedHospitals />
       <HowItWorks />
       <PatientConsultationGuide />
@@ -268,11 +277,12 @@ const Index = () => {
         </div>
       </section>
 
-      <section className="container mx-auto max-w-3xl px-4 py-12">
-        <LocalBusinessCard heading="Instant Clinic — address, contact & hours" />
+      <section aria-labelledby="clinic-near-me-heading" className="container mx-auto max-w-3xl px-4 py-12">
+        <h2 id="clinic-near-me-heading" className="font-display text-2xl font-semibold mb-3">Looking for Instant Clinic near me?</h2>
+        <p className="text-muted-foreground mb-6">Our confirmed contact address is in {CLINIC_NAP.city}. View the supplied location on Google Maps below and contact us to confirm in-person arrangements before travelling; online consultation times depend on your chosen doctor's slots.</p>
+        <LocalBusinessCard heading="Instant Clinic — Bhopal address, contact & hours" />
       </section>
 
-      <LocalCities id="home-cities" />
       <CTA />
       <Footer />
     </main>

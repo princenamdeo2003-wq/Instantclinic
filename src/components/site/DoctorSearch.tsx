@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Search, MapPin, Stethoscope, ArrowRight } from "lucide-react";
 import { doctorPath } from "@/lib/doctorSlug";
+import { extractPracticeCity } from "@/lib/practiceCities";
 
 type DoctorRow = {
   id: string;
@@ -17,13 +18,6 @@ type DoctorRow = {
 
 const slugify = (s: string) =>
   s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-
-const extractCity = (address?: string | null) => {
-  if (!address) return null;
-  const parts = address.split(",").map((p) => p.trim()).filter(Boolean);
-  if (!parts.length) return null;
-  return (parts.length >= 2 ? parts[parts.length - 2] : parts[0]).replace(/\s*\d{5,6}$/, "").trim();
-};
 
 /**
  * Homepage doctor search: type a doctor name, specialty or city and jump
@@ -62,7 +56,7 @@ const DoctorSearch = () => {
         new Set(doctors.map((d) => d.specialty).filter((s): s is string => hit(s))),
       ).slice(0, 3),
       cities: Array.from(
-        new Set(doctors.map((d) => extractCity(d.address)).filter((c): c is string => hit(c))),
+        new Set(doctors.map((d) => extractPracticeCity(d.address)).filter((c): c is string => hit(c))),
       ).slice(0, 3),
     };
   }, [doctors, term]);
@@ -132,7 +126,7 @@ const DoctorSearch = () => {
                   <span className="min-w-0">
                     <span className="block text-sm font-medium truncate">Dr. {d.full_name ?? "Doctor"}</span>
                     <span className="block text-xs text-muted-foreground truncate">
-                      {[d.specialty, extractCity(d.address)].filter(Boolean).join(" · ")}
+                      {[d.specialty, extractPracticeCity(d.address)].filter(Boolean).join(" · ")}
                     </span>
                   </span>
                 </Link>

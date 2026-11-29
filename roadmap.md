@@ -4,4 +4,6 @@
 - [x] Check Google's current visibility and indexing evidence.
 - [x] Add practical patient-preparation guidance and matching FAQs to public consultation pages.
 - [x] Verify patient guidance, FAQ structured data and directory links on mobile and desktop.
-- [ ] Include real patient suggestions if supplied (waiting for owner input).
+- [x] Use practical patient guidance; no patient-submitted suggestions were supplied.
+- [x] Optimize homepage local-search text and add verified city blocks with Maps links.
+- [x] Verify city navigation and Maps destinations on phone and desktop.
