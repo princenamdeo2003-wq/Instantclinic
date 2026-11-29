@@ -22,6 +22,8 @@ import { applySeo } from "@/lib/seo";
 import { siteNavigationSchema } from "@/lib/seoHelpers";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { HelpCircle } from "lucide-react";
+import PatientConsultationGuide from "@/components/site/PatientConsultationGuide";
+import { PATIENT_GUIDANCE_FAQS } from "@/lib/patientGuidance";
 
 const HOMEPAGE_FAQS = [
   {
@@ -38,7 +40,7 @@ const HOMEPAGE_FAQS = [
   },
   {
     q: "How much does an online consultation cost?",
-    a: "Each doctor sets their own consultation fee, displayed transparently on their profile. Most consultations on Instant Clinic range between ₹200 and ₹800.",
+    a: "Each doctor sets their own consultation fee. Compare the exact fee on the doctor's profile before choosing an appointment.",
   },
   {
     q: "Can I get a digital prescription?",
@@ -46,8 +48,9 @@ const HOMEPAGE_FAQS = [
   },
   {
     q: "Is my health data private and secure?",
-    a: "Absolutely. All consultations, messages and medical records are encrypted and accessible only to you and the treating doctor. We never share your data with third parties.",
+    a: "Use your patient account to manage consultations, messages and records. Read our privacy policy for details about how information is handled, and share only the information needed for your care.",
   },
+  ...PATIENT_GUIDANCE_FAQS,
 ];
 
 const Index = () => {
@@ -65,7 +68,7 @@ const Index = () => {
     applySeo({
       title: "Online Doctor Consultation India 24/7 | Instant Clinic",
       description:
-        "Consult a verified online doctor in India by video or chat, 24/7. See the fee upfront (from ₹100), pay by UPI and get a digital prescription.",
+        "Compare verified doctors in India, consultation fees and available slots. Book video or chat consultations, pay by UPI and prepare with practical patient guidance.",
       canonical: `${origin}/`,
       keywords: [
         "online doctor consultation","online doctor","doctor online","consult doctor online",
@@ -176,14 +179,6 @@ const Index = () => {
           provider: { "@type": "MedicalOrganization", name: "Instant Clinic", url: origin },
           areaServed: { "@type": "Country", name: "India" },
           audience: { "@type": "PeopleAudience", name: "Patients in India" },
-          offers: {
-            "@type": "AggregateOffer",
-            priceCurrency: "INR",
-            lowPrice: "199",
-            highPrice: "1500",
-            offerCount: "100",
-            availability: "https://schema.org/InStock",
-          },
         },
         {
           "@context": "https://schema.org",
@@ -218,6 +213,7 @@ const Index = () => {
       <FeaturedDoctors />
       <FeaturedHospitals />
       <HowItWorks />
+      <PatientConsultationGuide />
       <Services />
       <ConditionsTreated />
       <TrustSignals />

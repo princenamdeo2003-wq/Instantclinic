@@ -12,6 +12,8 @@ import { doctorPath } from "@/lib/doctorSlug";
 
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
+import PatientConsultationGuide from "@/components/site/PatientConsultationGuide";
+import { PATIENT_GUIDANCE_FAQS } from "@/lib/patientGuidance";
 import LocalCities, { localSeoKeywords } from "@/components/site/LocalCities";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -100,6 +102,7 @@ const faqs = [
     q: "Can I book an in-clinic visit instead?",
     a: "Yes. You can book an offline appointment at a listed clinic and track your live token number so you know when your turn is coming.",
   },
+  ...PATIENT_GUIDANCE_FAQS,
 ];
 
 const Telemedicine = () => {
@@ -118,7 +121,7 @@ const Telemedicine = () => {
     applySeo({
       title: "Online Doctor India: Online Consultation from ₹100 | Instant Clinic",
       description:
-        "Online doctor India: online consultation by video or chat, 24/7. Pick a verified doctor, see the fee upfront from ₹100, pay by UPI and get a PDF prescription.",
+        "Find an online doctor in India for video or chat consultations. Compare verified profiles and fees, prepare your symptoms and learn what to ask your doctor.",
       canonical: PAGE_URL,
       image: `${SITE}/og-image.jpg`,
       imageWidth: 1200,
@@ -220,8 +223,8 @@ const Telemedicine = () => {
           </h1>
           <p className="text-muted-foreground mt-4 max-w-2xl text-lg">
             Need an online doctor in India? Instant Clinic is a telemedicine platform built for Indian patients. Talk to a verified
-            doctor by video or chat within minutes, any hour of the day, and get a digital
-            prescription you can use at any pharmacy. Every doctor's fee is shown before you book, starting at ₹100.
+            doctor by video or chat at an available appointment time. Compare fees before booking,
+            prepare your symptoms and questions, and discuss whether a prescription or in-person examination is appropriate.
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
@@ -256,7 +259,7 @@ const Telemedicine = () => {
 
           {featured.length > 0 && (
             <section className="mt-14">
-              <h2 className="font-display text-2xl font-semibold tracking-tight">Doctors available for telemedicine today</h2>
+              <h2 className="font-display text-2xl font-semibold tracking-tight">Explore verified doctors for telemedicine</h2>
               <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {featured.map((d) => (
                   <Link key={d.id} to={doctorPath(d.id, d.full_name)} className="block">
@@ -307,6 +310,10 @@ const Telemedicine = () => {
           <div className="-mx-4 mt-6">
             <LocalCities id="telemedicine-cities" />
           </div>
+
+          <section className="mt-6">
+            <PatientConsultationGuide />
+          </section>
 
           <section className="mt-6">
             <h2 className="font-display text-2xl font-semibold tracking-tight">Online doctor India: FAQs on online consultation</h2>

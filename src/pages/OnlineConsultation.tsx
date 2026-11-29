@@ -12,6 +12,8 @@ import { doctorPath } from "@/lib/doctorSlug";
 
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
+import PatientConsultationGuide from "@/components/site/PatientConsultationGuide";
+import { PATIENT_GUIDANCE_FAQS } from "@/lib/patientGuidance";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -48,7 +50,7 @@ const STEPS = [
   {
     icon: FileText,
     title: "Get your digital prescription",
-    body: "Receive a signed digital prescription as a PDF right after the consultation — valid at any pharmacy in India.",
+    body: "If the doctor issues a prescription after assessing you, access the digital prescription as a PDF from your patient dashboard.",
   },
 ];
 
@@ -74,7 +76,7 @@ const faqs = [
   },
   {
     q: "Can I consult a doctor online for free?",
-    a: "On Instant Clinic each doctor sets their own fee, shown upfront on their profile — most consultations cost between ₹200 and ₹800. Browsing doctors, reading profiles and comparing fees is always free.",
+    a: "Each doctor sets their own fee, shown upfront on their profile. Browsing doctors, reading profiles and comparing fees is free; an appointment requires payment of the displayed consultation fee.",
   },
   {
     q: "Is an online doctor consultation legal and valid in India?",
@@ -96,6 +98,7 @@ const faqs = [
     q: "Can I also book an offline clinic appointment?",
     a: "Yes. If you prefer an in-person visit, book an offline appointment at a listed clinic and track your live token number so you arrive just in time for your turn.",
   },
+  ...PATIENT_GUIDANCE_FAQS,
 ];
 
 const OnlineConsultation = () => {
@@ -114,7 +117,7 @@ const OnlineConsultation = () => {
     applySeo({
       title: "Online Doctor Consultation in India — Consult Verified Doctors 24/7 | Instant Clinic",
       description:
-        "Book an online doctor consultation in India with verified doctors. Video or WhatsApp consult from ₹200, digital prescription included, available 24/7 on Instant Clinic.",
+        "Book an online doctor consultation in India. Compare verified doctors and fees, prepare your medical records and find answers to patient questions before booking.",
       canonical: PAGE_URL,
       image: `${SITE}/og-image.jpg`,
       imageWidth: 1200,
@@ -158,13 +161,6 @@ const OnlineConsultation = () => {
           url: PAGE_URL,
           provider: { "@id": `${SITE}/#organization` },
           areaServed: { "@type": "Country", name: "India" },
-          offers: {
-            "@type": "AggregateOffer",
-            lowPrice: 200,
-            highPrice: 800,
-            priceCurrency: "INR",
-            offerCount: 12,
-          },
           availableChannel: {
             "@type": "ServiceChannel",
             serviceUrl: `${SITE}/doctors`,
@@ -218,9 +214,9 @@ const OnlineConsultation = () => {
             Online doctor consultation in India — consult a verified doctor 24/7
           </h1>
           <p className="text-muted-foreground mt-4 max-w-2xl text-lg">
-            Consult a verified doctor online by video or WhatsApp within minutes. Fees from ₹200
-            shown upfront, digital prescription included, and follow-up chat with the same doctor —
-            no app download needed.
+            Compare verified doctors, consultation fees and available appointment times in India.
+            Prepare your symptoms and medical records, then consult by video or WhatsApp.
+            Your doctor will advise whether online care is suitable and whether you need a prescription or an in-person visit.
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
@@ -255,7 +251,7 @@ const OnlineConsultation = () => {
 
           {featured.length > 0 && (
             <section className="mt-14">
-              <h2 className="font-display text-2xl font-semibold tracking-tight">Doctors available for online consultation now</h2>
+              <h2 className="font-display text-2xl font-semibold tracking-tight">Explore verified doctors for online consultation</h2>
               <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {featured.map((d) => (
                   <Link key={d.id} to={doctorPath(d.id, d.full_name)} className="block">
@@ -304,6 +300,10 @@ const OnlineConsultation = () => {
             <p className="text-sm text-muted-foreground mt-4">
               Prefer someone close by? See <Link to="/doctors/near-me" className="underline underline-offset-4">the best doctors near you</Link> or learn more about <Link to="/telemedicine" className="underline underline-offset-4">telemedicine in India</Link>.
             </p>
+          </section>
+
+          <section className="mt-14">
+            <PatientConsultationGuide />
           </section>
 
           <section className="mt-14">
