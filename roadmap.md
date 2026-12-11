@@ -7,3 +7,4 @@
 - [x] Use practical patient guidance; no patient-submitted suggestions were supplied.
 - [x] Optimize homepage local-search text and add verified city blocks with Maps links.
 - [x] Verify city navigation and Maps destinations on phone and desktop.
+- [x] Record skipped ad-channel and budget answers with provisional planning defaults; leave campaign creation and spending unapproved.
