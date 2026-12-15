@@ -1,0 +1,61 @@
+{
+  "source": "instantclinic-ai-health-bot.zip",
+  "capabilities": [
+    {
+      "capability": "Bilingual structured intake",
+      "source": "web/src/App.tsx",
+      "outcome": "integrate into public health assistant and existing patient symptom helper",
+      "status": "verified",
+      "next_action": "None; verified in browser and safety tests on 2026-12-15"
+    },
+    {
+      "capability": "Safety screening",
+      "source": "server/src/safety.ts",
+      "outcome": "port and extend Hindi matching before AI inference",
+      "status": "verified",
+      "next_action": "None; verified in browser and safety tests on 2026-12-15"
+    },
+    {
+      "capability": "AI assessment",
+      "source": "server/src/ai.ts",
+      "outcome": "use Lovable AI Gateway; no external provider is configured in the upload",
+      "status": "verified",
+      "next_action": "None; verified in browser and safety tests on 2026-12-15"
+    },
+    {
+      "capability": "Authentication and booking",
+      "source": "README.md; integration adapter",
+      "outcome": "reuse current InstantClinic accounts and doctor directory",
+      "status": "verified",
+      "next_action": "None; verified in browser and safety tests on 2026-12-15"
+    },
+    {
+      "capability": "Schema and records",
+      "source": "database/schema.sql",
+      "outcome": "unused starter schema; no record-writing code or exports; no changes to existing patient database",
+      "status": "not_applicable",
+      "next_action": "No imported records available"
+    },
+    {
+      "capability": "Clinician review, file storage, audit trail",
+      "source": "README.md; server/src/index.ts",
+      "outcome": "source placeholders, not active capabilities",
+      "status": "pending",
+      "next_action": "Separate clinical workflow and validation required; do not enable placeholder review endpoint"
+    },
+    {
+      "capability": "External endpoints and schedules",
+      "source": "server/src/index.ts",
+      "outcome": "local-only starter endpoints replaced by app-specific Cloud function; no external callers or schedules supplied",
+      "status": "not_applicable",
+      "next_action": "None"
+    },
+    {
+      "capability": "Verification and clinical readiness",
+      "source": "README.md",
+      "outcome": "technical verification plus prominent clinical limitations",
+      "status": "pending_clinical_validation",
+      "next_action": "Technical checks passed: desktop/mobile, real AI, patient route, 19 tests; qualified clinicians must validate medical rules and outputs before clinical reliance"
+    }
+  ]
+}

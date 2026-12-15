@@ -73,6 +73,7 @@ const Footer = () => (
             <li><Link to="/jobs" className="text-background/80 hover:text-background transition-smooth text-sm">Medical vacancy</Link></li>
             <li><Link to="/privacy" className="text-background/80 hover:text-background transition-smooth text-sm">Privacy</Link></li>
             <li><Link to="/#faq" className="text-background/80 hover:text-background transition-smooth text-sm">FAQ</Link></li>
+            <li><Link to="/health-assistant" className="text-background/80 hover:text-background transition-smooth text-sm">AI Health Assistant</Link></li>
             <li><Link to="/connect" className="text-background/80 hover:text-background transition-smooth text-sm">Connect AI assistant</Link></li>
             <li><Link to="/auth" className="text-background/80 hover:text-background transition-smooth text-sm">Sign in</Link></li>
           </ul>

@@ -8,3 +8,7 @@
 - [x] Optimize homepage local-search text and add verified city blocks with Maps links.
 - [x] Verify city navigation and Maps destinations on phone and desktop.
 - [x] Record skipped ad-channel and budget answers with provisional planning defaults; leave campaign creation and spending unapproved.
+
+- [x] Integrate uploaded bilingual health assistant with existing patient helper and public navigation.
+- [x] Verify consent, emergency blocking, AI assessment and phone/desktop screens.
+- [x] Record starter-only clinician review limitations and clinical validation requirement.

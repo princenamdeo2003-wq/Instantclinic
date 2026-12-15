@@ -59,6 +59,8 @@ const HeroSymptomSlide = ({ onInteract }: { onInteract: () => void }) => {
         Describe your symptoms — AI suggests the right specialty. Not a diagnosis.
       </p>
 
+      <Link to="/health-assistant" className="text-xs text-primary underline mb-3">Open full health assistant · हिन्दी / English</Link>
+
       <Textarea
         rows={3}
         maxLength={3000}

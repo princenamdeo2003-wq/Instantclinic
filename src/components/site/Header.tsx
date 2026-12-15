@@ -8,6 +8,7 @@ import { useAuth } from "@/hooks/useAuth";
 const nav = [
   { label: "Services", href: "/#services" },
   { label: "Jobs", href: "/jobs" },
+  { label: "AI Health Assistant", href: "/health-assistant" },
   { label: "About", href: "/about" },
 ];
 
@@ -45,9 +46,9 @@ const Header = () => {
 
         <nav className="hidden md:flex items-center gap-4 lg:gap-8 min-w-0">
           {nav.map((n) => (
-            <a key={n.label} href={n.href} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-smooth whitespace-nowrap">
+            <Link key={n.label} to={n.href} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-smooth whitespace-nowrap">
               {n.label}
-            </a>
+            </Link>
           ))}
         </nav>
 
@@ -85,7 +86,7 @@ const Header = () => {
         <div className="md:hidden border-t border-border/50 bg-background">
           <div className="container py-4 flex flex-col gap-3">
             {nav.map((n) => (
-              <a key={n.label} href={n.href} className="py-2 text-sm font-medium" onClick={() => setOpen(false)}>{n.label}</a>
+              <Link key={n.label} to={n.href} className="py-2 text-sm font-medium" onClick={() => setOpen(false)}>{n.label}</Link>
             ))}
             {user ? (
               <>
