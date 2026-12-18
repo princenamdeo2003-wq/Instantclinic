@@ -21,12 +21,10 @@ const LocalCities = ({ id = "local-cities", cityBlocks = false }: { id?: string;
     s.dataset.localSeo = id;
     s.text = JSON.stringify({
       "@context": "https://schema.org",
-      "@type": "MedicalBusiness",
+      "@type": "Organization",
       name: "Instant Clinic",
       url: SITE,
-      medicalSpecialty: "PrimaryCare",
       areaServed: INDIA_CITIES.map((c) => ({ "@type": "City", name: c, containedInPlace: { "@type": "Country", name: "India" } })),
-      availableService: { "@type": "MedicalTherapy", name: "Online doctor consultation" },
     });
     document.head.appendChild(s);
     return () => s.remove();

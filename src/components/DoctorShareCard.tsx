@@ -72,7 +72,7 @@ export const DoctorShareCard = ({ doctorId, doctorName, specialty }: Props) => {
       <img src="${dataUrl}" alt="QR" />
       <div class="cta">📱 Scan to book a video consultation</div>
       <div class="url">${url}</div>
-      <div class="foot">Powered by Instant Clinic · 24/7 telemedicine</div>
+      <div class="foot">Powered by Instant Clinic · Doctor booking platform</div>
       <script>window.onload=()=>{setTimeout(()=>window.print(),300);}</script>
       </body></html>`);
     w.document.close();

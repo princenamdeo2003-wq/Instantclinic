@@ -13,8 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Loader2, MapPin, Stethoscope, IndianRupee, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
-import LocalBusinessCard, { CLINIC_NAP } from "@/components/site/LocalBusinessCard";
-import { medicalClinicSchema } from "@/lib/seoHelpers";
+import LocalBusinessCard from "@/components/site/LocalBusinessCard";
 import { doctorPath } from "@/lib/doctorSlug";
 import { extractPracticeCity as extractCity } from "@/lib/practiceCities";
 
@@ -156,7 +155,7 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
   useEffect(() => {
     let title = "Doctors Near Me — Find Verified Doctors | Instant Clinic";
     let description =
-      "Searching for a doctor near me? Browse verified doctors across India on Instant Clinic. Book video consultations or in-clinic visits with instant confirmation.";
+      "Browse doctor profiles across India by specialty or city. Compare the listed consultation fees and check available online or in-clinic appointment slots.";
     let keywords: string[] = [
       "doctor near me",
       "doctors near me",
@@ -191,8 +190,8 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
         "instant clinic",
       ];
     } else if (mode === "city" && label) {
-      title = `Best Doctors in ${label} — Book Online | Instant Clinic`;
-      description = `Find the best doctors in ${label} on Instant Clinic. Verified physicians with fees, reviews and live availability — book a video or in-clinic appointment instantly.`;
+      title = `Doctors in ${label} — Online & In-Clinic Appointments | Instant Clinic`;
+      description = `Browse doctor profiles with practice addresses in ${label}. Compare listed consultation fees and check each doctor’s available online or in-clinic appointment slots.`;
       keywords = [
         `best doctor in ${label}`,
         `doctors in ${label}`,
@@ -213,13 +212,15 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
       description = `Page ${page}. ${description}`;
     }
 
-    // Empty specialty/city pages canonicalise to /doctors rather than noindex.
+    // Empty city/specialty results are not useful landing pages. Keep their own
+    // canonical URL while noindexing them until real matching doctors exist.
     const emptyFilter = !loading && (mode === "specialty" || mode === "city") && filtered.length === 0;
-    const canonical = emptyFilter ? `${SITE}/doctors` : pageUrl(page);
+    const canonical = pageUrl(page);
 
-    // noindex when: out-of-range/invalid page, or empty filter results.
+    // Search/filter URLs, empty location/specialty pages and invalid pages should not index.
     const noindex =
       !!query ||
+      emptyFilter ||
       (!loading && pageOutOfRange);
     setRobots(noindex ? "noindex, follow" : "index, follow");
 
@@ -350,21 +351,6 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
       jsonLd: [
         itemList,
         breadcrumb,
-        medicalClinicSchema({
-          name: mode === "city" && label ? `Instant Clinic — doctors in ${label}` : "Instant Clinic",
-          url: baseCanonical,
-          image: `${SITE}/logo.jpeg`,
-          telephone: CLINIC_NAP.phone,
-          email: CLINIC_NAP.email,
-          address: CLINIC_NAP.street,
-          city: mode === "city" && label ? label : CLINIC_NAP.city,
-          region: CLINIC_NAP.region,
-          postalCode: CLINIC_NAP.postalCode,
-          hasMap: CLINIC_NAP.mapUrl,
-          geo: { lat: 24.6, lng: 80.83 },
-          alwaysOpen: true,
-          priceRange: "₹₹",
-        }),
         ...(medicalWebPage ? [medicalWebPage] : []),
         ...(serviceSchema ? [serviceSchema] : []),
         ...(faqPage ? [faqPage] : []),
@@ -458,14 +444,14 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
           <h1 className="font-display text-3xl lg:text-5xl font-semibold tracking-tight">
             {mode === "all" && "Find a doctor near you — verified doctors across India"}
             {mode === "specialty" && label && `${label} doctors near you — online & in-clinic`}
-            {mode === "city" && label && `Best doctors in ${label} — book online or in-clinic`}
+            {mode === "city" && label && `Doctors in ${label} — book online or in-clinic`}
           </h1>
           <p className="text-muted-foreground mt-3 max-w-2xl">
             {mode === "specialty" && label
-              ? `Book a video consultation or in-clinic visit with verified ${label} specialists across India. Instant confirmations, transparent fees, secure UPI payments.`
+              ? `Browse ${label} doctor profiles across India, compare listed fees and check available video or in-clinic appointment slots.`
               : mode === "city" && label
-              ? `Consult the best verified doctors in ${label}. Compare fees, reviews and availability — book a video or in-clinic appointment in seconds on Instant Clinic.`
-              : `Looking for a doctor near me? Browse verified general physicians and specialists across India and book a consultation 24/7 on Instant Clinic.`}
+              ? `Browse doctor profiles in ${label}, compare consultation fees and check each doctor’s listed availability for online or in-clinic appointments.`
+              : `Looking for a doctor near me? Browse doctor profiles across India, compare fees and check appointment availability.`}
           </p>
 
           <form

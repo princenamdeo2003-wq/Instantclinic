@@ -159,7 +159,7 @@ const BlogPostPage = () => {
         ...(post.author_credentials ? { hasCredential: post.author_credentials } : {}),
       },
       publisher: {
-        "@type": "MedicalOrganization",
+        "@type": "Organization",
         name: "Instant Clinic",
         url: SITE_URL,
         logo: { "@type": "ImageObject", url: `${SITE_URL}/logo.jpeg` },
@@ -394,7 +394,7 @@ const BlogPostPage = () => {
                 )}
                 <Card className="p-5 bg-gradient-hero text-primary-foreground">
                   <div className="font-semibold mb-2">Need help?</div>
-                  <p className="text-sm opacity-90 mb-3">Consult verified Indian doctors 24/7.</p>
+                  <p className="text-sm opacity-90 mb-3">Browse Indian doctor profiles and available appointment slots.</p>
                   <Button asChild variant="accent" className="w-full rounded-full">
                     <Link to="/doctors">Consult Doctor Now</Link>
                   </Button>

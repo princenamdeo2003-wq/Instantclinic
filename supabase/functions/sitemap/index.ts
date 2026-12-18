@@ -5,11 +5,15 @@ const SITE = "https://www.instantclinic.online";
 const slugify = (s: string) =>
   s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
+// Keep this allow-list aligned with src/lib/practiceCities.ts. Parsing the
+// second-to-last comma-separated address token mistakes state names for cities
+// in common Indian addresses (e.g. "Bhopal, Madhya Pradesh, India").
+const PRACTICE_CITIES = [
+  "Bandanwara", "Bhopal", "Ghatol", "Jeypore", "Khandwa", "Pune", "Satna",
+];
 const extractCity = (address?: string | null) => {
   if (!address) return null;
-  const parts = address.split(",").map((p) => p.trim()).filter(Boolean);
-  if (parts.length < 2) return null;
-  return parts[parts.length - 2] || parts[parts.length - 1];
+  return PRACTICE_CITIES.find((city) => new RegExp(`\\b${city}\\b`, "i").test(address)) ?? null;
 };
 
 Deno.serve(async () => {

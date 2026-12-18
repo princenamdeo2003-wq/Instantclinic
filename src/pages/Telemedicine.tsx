@@ -67,12 +67,12 @@ const faqs = [
     a: "Open the list of verified doctors, choose a doctor and time slot, pay the fee shown by UPI, then join the video or chat consultation from your browser or WhatsApp. You receive a PDF prescription afterwards.",
   },
   {
-    q: "Is online consultation in India available 24/7?",
-    a: "Online consultation on Instant Clinic is available around the clock. Each doctor's open slots are shown on their profile, so you can pick the earliest time that suits you.",
+    q: "When can I book an online consultation?",
+    a: "Availability depends on each doctor. Check the doctor’s profile for currently listed appointment slots before booking.",
   },
   {
     q: "Can I find an online doctor in my city?",
-    a: "Yes. Approved doctors currently practise in Bandanwara, Bhopal, Ghatol, Jeypore, Khandwa, Pune and Satna. Patients anywhere in India can still consult online by video or chat.",
+    a: "Yes. Doctor availability varies by city and specialty. Use the directory to see profiles and locations currently listed on the platform.",
   },
   {
     q: "Which languages can I consult in?",
@@ -241,7 +241,7 @@ const Telemedicine = () => {
           <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-sm text-muted-foreground">
             <span className="flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-primary" /> Registration number shown for every doctor</span>
             <span className="flex items-center gap-2"><MessageSquare className="w-4 h-4 text-primary" /> Follow-up chat included</span>
-            <span className="flex items-center gap-2"><Clock className="w-4 h-4 text-primary" /> Available 24/7</span>
+            <span className="flex items-center gap-2"><Clock className="w-4 h-4 text-primary" /> Doctor-listed appointment slots</span>
           </div>
 
           <section className="mt-14">

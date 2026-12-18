@@ -40,7 +40,7 @@ const Blog = () => {
           name: "Instant Clinic Health Blog",
           url: `${SITE_URL}/blog`,
           publisher: {
-            "@type": "MedicalOrganization",
+            "@type": "Organization",
             name: "Instant Clinic",
             url: SITE_URL,
           },
@@ -186,7 +186,7 @@ const Blog = () => {
             Need medical advice?
           </h2>
           <p className="mt-3 opacity-90 max-w-2xl mx-auto">
-            Consult verified doctors online with Instant Clinic — 24/7 across India.
+            Browse doctor profiles and appointment options across India with Instant Clinic.
           </p>
           <div className="mt-6 flex flex-wrap gap-3 justify-center">
             <Button asChild variant="accent" size="lg" className="rounded-full">

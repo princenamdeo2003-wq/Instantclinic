@@ -122,7 +122,7 @@ const DoctorPublic = () => {
             knowsLanguage: ["English", "Hindi"],
             sameAs: [doc.instagram_url, doc.facebook_url, doc.youtube_url].filter(Boolean),
             priceRange: doc.consultation_fee ? `₹${doc.consultation_fee}` : undefined,
-            memberOf: { "@type": "MedicalOrganization", name: "Instant Clinic", url: SITE_URL },
+            memberOf: { "@type": "Organization", name: "Instant Clinic", url: SITE_URL },
             availableService: [
               {
                 "@type": "MedicalProcedure",

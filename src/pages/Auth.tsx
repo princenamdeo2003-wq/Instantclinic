@@ -127,7 +127,7 @@ const Auth = () => {
     applySeo({
       title: "Sign in or create account — Instant Clinic",
       description:
-        "Sign in to Instant Clinic or create a free account to book verified doctors, manage appointments and access digital prescriptions 24/7.",
+        "Sign in to Instant Clinic or create a free account to book verified doctors, manage appointments and access available digital prescriptions.",
       canonical: "https://www.instantclinic.online/auth",
       robots: "noindex, follow",
     });

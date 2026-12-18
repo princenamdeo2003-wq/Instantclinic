@@ -115,7 +115,7 @@ const OnlineConsultation = () => {
 
   useEffect(() => {
     applySeo({
-      title: "Online Doctor Consultation in India — Consult Verified Doctors 24/7 | Instant Clinic",
+      title: "Online Doctor Consultation in India | Book a Doctor — Instant Clinic",
       description:
         "Book an online doctor consultation in India. Compare verified doctors and fees, prepare your medical records and find answers to patient questions before booking.",
       canonical: PAGE_URL,
@@ -211,7 +211,7 @@ const OnlineConsultation = () => {
           </nav>
 
           <h1 className="font-display text-3xl lg:text-5xl font-semibold tracking-tight">
-            Online doctor consultation in India — consult a verified doctor 24/7
+            Online doctor consultation in India — browse doctors and available appointment slots
           </h1>
           <p className="text-muted-foreground mt-4 max-w-2xl text-lg">
             Compare verified doctors, consultation fees and available appointment times in India.
@@ -233,7 +233,7 @@ const OnlineConsultation = () => {
           <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-sm text-muted-foreground">
             <span className="flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-primary" /> Registration number shown for every doctor</span>
             <span className="flex items-center gap-2"><MessageSquare className="w-4 h-4 text-primary" /> Follow-up chat included</span>
-            <span className="flex items-center gap-2"><Clock className="w-4 h-4 text-primary" /> Available 24/7 across India</span>
+            <span className="flex items-center gap-2"><Clock className="w-4 h-4 text-primary" /> Appointments based on doctor availability</span>
           </div>
 
           <section className="mt-14">

@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { applySeo } from "@/lib/seo";
-import { organizationSchema, websiteSchema, breadcrumbSchema, medicalClinicSchema } from "@/lib/seoHelpers";
+import { organizationSchema, websiteSchema, breadcrumbSchema } from "@/lib/seoHelpers";
 import { doctorPath } from "@/lib/doctorSlug";
+import { extractPracticeCity as extractCity } from "@/lib/practiceCities";
 
 import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -12,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Loader2, MapPin, Stethoscope, Star, ArrowRight } from "lucide-react";
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
-import LocalBusinessCard, { CLINIC_NAP } from "@/components/site/LocalBusinessCard";
+import LocalBusinessCard from "@/components/site/LocalBusinessCard";
 
 
 const SITE = "https://www.instantclinic.online";
@@ -20,13 +21,6 @@ const PAGE_URL = `${SITE}/doctors/near-me`;
 
 const slugify = (s: string) =>
   s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-
-const extractCity = (address?: string | null) => {
-  if (!address) return null;
-  const parts = address.split(",").map((p) => p.trim()).filter(Boolean);
-  if (parts.length < 2) return null;
-  return parts[parts.length - 2] || parts[parts.length - 1];
-};
 
 const titleCase = (s: string) =>
   s.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()).trim();
@@ -51,11 +45,11 @@ const TOP_SPECIALTIES = [
 const faqs = [
   {
     q: "How do I find the best doctor near me on Instant Clinic?",
-    a: "Search by your city or specialty on Instant Clinic. We list verified doctors with registration numbers, fees, patient reviews and available appointment slots so you can book instantly.",
+    a: "Search by city or specialty, review the doctor profile and registration details shown, then check available appointment slots.",
   },
   {
-    q: "Are doctors listed for 'near me' searches actually nearby?",
-    a: "Yes. Doctor profiles show their clinic address and city. You can book an in-clinic visit in your city or a video consultation from anywhere in India.",
+    q: "How do I check whether a doctor is near my location?",
+    a: "Check the city and clinic address shown on each doctor profile. Confirm the address and appointment availability before travelling.",
   },
   {
     q: "Can I book an online consultation with a doctor near me?",
@@ -94,7 +88,7 @@ const DoctorsNearMe = () => {
   useEffect(() => {
     const title = "Doctor Near Me — Best Verified Doctors | Instant Clinic";
     const description =
-      "Searching for a doctor near me? Find the best verified doctors near you on Instant Clinic — compare fees, reviews and availability, and book video or in-clinic appointments instantly.";
+      "Browse doctor profiles on Instant Clinic, compare consultation fees and locations, and check each doctor’s listed availability for online or in-clinic appointments.";
 
     const itemList = {
       "@context": "https://schema.org",
@@ -126,23 +120,6 @@ const DoctorsNearMe = () => {
         },
       })),
     };
-
-    const localBusiness = medicalClinicSchema({
-      name: "Instant Clinic - Find a doctor near me",
-      url: PAGE_URL,
-      image: `${SITE}/logo.jpeg`,
-      telephone: CLINIC_NAP.phone,
-      email: CLINIC_NAP.email,
-      address: CLINIC_NAP.street,
-      city: CLINIC_NAP.city,
-      region: CLINIC_NAP.region,
-      postalCode: CLINIC_NAP.postalCode,
-      hasMap: CLINIC_NAP.mapUrl,
-      geo: { lat: 24.6, lng: 80.83 },
-      alwaysOpen: true,
-      priceRange: "₹₹",
-    });
-
 
     const faqSchema = {
       "@context": "https://schema.org",
@@ -188,7 +165,6 @@ const DoctorsNearMe = () => {
           { name: "Doctors", url: "/doctors" },
           { name: "Best doctor near me", url: "/doctors/near-me" },
         ]),
-        localBusiness,
         itemList,
         faqSchema,
       ],

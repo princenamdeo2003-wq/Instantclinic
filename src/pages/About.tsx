@@ -29,7 +29,7 @@ const About = () => {
     applySeo({
       title: "About Instant Clinic | Verified Online Doctors in India",
       description:
-        "Founded by Dr. Prince Namdeo (MBBS), Instant Clinic connects patients across India with verified doctors for 24/7 video consultations from ₹199.",
+        "Founded by Dr. Prince Namdeo (MBBS), Instant Clinic helps patients across India discover doctors and book online or in-clinic appointments, subject to each doctor’s availability.",
       canonical: `${SITE_URL}/about`,
       keywords: [
         "about Instant Clinic",
@@ -47,7 +47,7 @@ const About = () => {
           name: "About Instant Clinic",
           url: `${SITE_URL}/about`,
           description:
-            "Instant Clinic is a telemedicine platform founded by Dr. Prince Namdeo (MBBS) connecting patients across India with verified doctors 24/7.",
+            "Instant Clinic is a healthcare technology platform founded by Dr. Prince Namdeo (MBBS) to help patients discover doctors and request online or in-clinic appointments.",
           reviewedBy: { name: "Dr. Prince Namdeo", credentials: "MBBS" },
         }),
         breadcrumbSchema([
@@ -60,14 +60,13 @@ const About = () => {
           name: "About Instant Clinic",
           url: `${SITE_URL}/about`,
           mainEntity: {
-            "@type": "MedicalOrganization",
+            "@type": "Organization",
             name: "Instant Clinic",
             url: SITE_URL,
             founder: {
               "@type": "Person",
               name: "Dr. Prince Namdeo",
               jobTitle: "Founder",
-              medicalSpecialty: "MBBS",
             },
             description:
               "Instant Clinic connects patients with verified doctors for online consultations, prescriptions and follow-ups across India.",
@@ -91,7 +90,7 @@ const About = () => {
             About InstantClinic
           </h1>
           <p className="text-xl lg:text-2xl text-primary font-medium mb-6">
-            Healthcare, Anytime. Anywhere.
+            Healthcare access, made easier.
           </p>
           <p className="text-lg text-muted-foreground leading-relaxed max-w-3xl mx-auto">
             InstantClinic is a trusted telemedicine platform founded by{" "}

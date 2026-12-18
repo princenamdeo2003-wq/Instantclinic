@@ -17,7 +17,7 @@ const Footer = () => (
             <span className="font-display text-xl font-semibold">Instant Clinic</span>
           </Link>
           <p className="mt-5 text-background/80 max-w-sm leading-relaxed">
-            Online doctor consultations, digital prescriptions and in-clinic visits — 24/7 across India.
+            Browse doctors for online consultations and in-clinic appointments across India. Availability depends on each doctor’s listed schedule.
           </p>
           <p className="mt-4 text-sm text-background/80">
             Contact:{" "}

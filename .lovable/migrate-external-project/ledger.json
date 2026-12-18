@@ -57,5 +57,47 @@
       "status": "pending_clinical_validation",
       "next_action": "Technical checks passed: desktop/mobile, real AI, patient route, 19 tests; qualified clinicians must validate medical rules and outputs before clinical reliance"
     }
+  ],
+  "upgrades": [
+    {
+      "source": "InstantClinic-SEO-Upgrade.zip (edited copy of the 2026-12-18 source export; 23 changed files, no schema, records, auth or provider changes)",
+      "capabilities": [
+        {
+          "capability": "Search metadata and copy corrections (no 24/7, no 'best', doctor-availability wording)",
+          "source": "index.html; src/pages/*; src/components/site/*; public/llms.txt",
+          "outcome": "apply as supplied",
+          "status": "verified",
+          "next_action": "None; build, 38 tests and phone/desktop browser checks passed 2026-12-18"
+        },
+        {
+          "capability": "Structured data: platform as Organization, no clinic markup on directory pages",
+          "source": "src/lib/seoHelpers.ts; pages",
+          "outcome": "apply as supplied",
+          "status": "verified",
+          "next_action": "None; build, 38 tests and phone/desktop browser checks passed 2026-12-18"
+        },
+        {
+          "capability": "noindex for empty city/specialty listings with self canonical",
+          "source": "src/pages/BrowseDoctors.tsx",
+          "outcome": "apply as supplied",
+          "status": "verified",
+          "next_action": "None; build, 38 tests and phone/desktop browser checks passed 2026-12-18"
+        },
+        {
+          "capability": "Sitemap city extraction via practice-city allowlist",
+          "source": "supabase/functions/sitemap/index.ts",
+          "outcome": "apply, list kept equal to src/lib/practiceCities.ts",
+          "status": "verified",
+          "next_action": "None; build, 38 tests and phone/desktop browser checks passed 2026-12-18"
+        },
+        {
+          "capability": "Add Indrapuri as a practice city",
+          "source": "src/lib/practiceCities.ts; sitemap",
+          "outcome": "not applied: owner confirmed Indrapuri stays under Bhopal",
+          "status": "declined_by_owner",
+          "next_action": "None"
+        }
+      ]
+    }
   ]
 }

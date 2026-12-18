@@ -39,7 +39,7 @@ const Stats = () => {
           <div className="font-display text-5xl lg:text-6xl font-semibold tracking-tight">
             {loaded ? formatCount(counts.patients) : "—"}
           </div>
-          <div className="mt-2 text-sm text-primary-foreground">Patients treated</div>
+          <div className="mt-2 text-sm text-primary-foreground">Patient accounts</div>
         </div>
 
 

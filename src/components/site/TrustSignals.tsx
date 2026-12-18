@@ -18,8 +18,8 @@ const POINTS = [
   },
   {
     icon: Lock,
-    title: "Private consultations",
-    body: "Your consultations, chats and uploaded reports are visible only to you and the treating doctor. We never sell or share your health data.",
+    title: "Privacy information",
+    body: "We handle health information according to our published privacy policy. Review how information is collected, used, stored and shared, and contact us with privacy questions.",
   },
 ];
 

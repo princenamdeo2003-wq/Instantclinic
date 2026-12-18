@@ -45,7 +45,7 @@ export const createDoctorSeo = ({
 
 export const organizationSchema = {
   "@context": "https://schema.org",
-  "@type": ["MedicalOrganization", "MedicalBusiness", "Organization"],
+  "@type": "Organization",
   "@id": `${SITE_URL}/#organization`,
   name: "Instant Clinic",
   alternateName: ["InstantClinic", "Instant Clinic India"],
@@ -66,7 +66,7 @@ export const organizationSchema = {
     value: "UDYAM-MP-40-0034929",
   },
   description:
-    "Online doctor consultation platform in India — connect with verified doctors via video, chat or in-clinic visit, 24/7.",
+    "Online doctor consultation platform in India. Browse doctor profiles, compare fees and book online or in-clinic appointments based on doctor availability.",
   medicalSpecialty: [
     "GeneralPractice",
     "Pediatric",

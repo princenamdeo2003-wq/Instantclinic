@@ -28,7 +28,7 @@ import { PATIENT_GUIDANCE_FAQS } from "@/lib/patientGuidance";
 const HOMEPAGE_FAQS = [
   {
     q: "What is Instant Clinic?",
-    a: "Instant Clinic is an online healthcare platform that connects patients in India with verified doctors for video consultations, chat-based advice and in-clinic visits — available 24/7 with instant booking confirmations.",
+    a: "Instant Clinic is an online healthcare platform that connects patients in India with verified doctors for online video consultations, chat-based follow-ups and in-clinic appointments according to each doctor’s listed availability.",
   },
   {
     q: "How do I book an online doctor consultation?",
@@ -74,13 +74,13 @@ const Index = () => {
   useEffect(() => {
     const origin = "https://www.instantclinic.online";
     applySeo({
-      title: "Online Doctor Consultation India 24/7 | Instant Clinic",
+      title: "Online Doctor Consultation in India | Book Verified Doctors — Instant Clinic",
       description:
-        "Looking for a doctor near me or Instant Clinic near me? Browse verified doctors by city, compare fees and find our Bhopal contact address on Google Maps.",
+        "Find doctors in India by specialty and city. Compare doctor profiles, consultation fees and available appointment options, then book an online or in-clinic visit with Instant Clinic.",
       canonical: `${origin}/`,
       keywords: [
         "online doctor consultation","online doctor","doctor online","consult doctor online",
-        "book doctor appointment online","video consultation doctor India","online doctor 24/7",
+        "book doctor appointment online","video consultation doctor India",
         "doctor on call","digital prescription","online prescription","telemedicine India",
         "telehealth India","Instant Clinic","instantclinic","instant doctor","online clinic",
         "virtual doctor visit","chat with doctor online","ask a doctor online",
@@ -135,56 +135,9 @@ const Index = () => {
         },
         {
           "@context": "https://schema.org",
-          "@type": "MedicalBusiness",
-          name: "Instant Clinic",
-          url: origin,
-          image: `${origin}/logo.jpeg`,
-          priceRange: "₹₹",
-          medicalSpecialty: [
-            "GeneralPractice",
-            "Pediatric",
-            "Dermatologic",
-            "Cardiovascular",
-            "Gynecologic",
-            "Psychiatric",
-          ],
-          areaServed: { "@type": "Country", name: "India" },
-          telephone: CLINIC_NAP.phone,
-          email: CLINIC_NAP.email,
-          hasMap: CLINIC_NAP.mapUrl,
-          address: {
-            "@type": "PostalAddress",
-            streetAddress: CLINIC_NAP.street,
-            addressLocality: CLINIC_NAP.city,
-            addressRegion: CLINIC_NAP.region,
-            addressCountry: "IN",
-          },
-          availableService: [
-            {
-              "@type": "MedicalProcedure",
-              name: "Online Video Doctor Consultation",
-              procedureType: "https://schema.org/TherapeuticProcedure",
-              howPerformed: "Secure browser-based video consultation with a verified doctor — no app install required.",
-            },
-            {
-              "@type": "MedicalProcedure",
-              name: "Digital Prescription",
-              procedureType: "https://schema.org/TherapeuticProcedure",
-              howPerformed: "Doctor issues an e-prescription after the consultation, downloadable from the patient dashboard.",
-            },
-            {
-              "@type": "MedicalProcedure",
-              name: "Chat with Doctor",
-              procedureType: "https://schema.org/TherapeuticProcedure",
-              howPerformed: "Real-time chat with a verified doctor for follow-up questions and quick medical advice.",
-            },
-          ],
-        },
-        {
-          "@context": "https://schema.org",
           "@type": "Service",
           serviceType: "Online Doctor Consultation",
-          provider: { "@type": "MedicalOrganization", name: "Instant Clinic", url: origin },
+          provider: { "@type": "Organization", name: "Instant Clinic", url: origin },
           areaServed: { "@type": "Country", name: "India" },
           audience: { "@type": "PeopleAudience", name: "Patients in India" },
         },

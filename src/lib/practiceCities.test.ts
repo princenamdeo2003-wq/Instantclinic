@@ -28,3 +28,13 @@ describe("approved practice cities", () => {
     expect(practiceCityMapUrl("Mumbai")).toBeNull();
   });
 });
+
+describe("sitemap city list", () => {
+  it("matches the shared practice-city allowlist", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { PRACTICE_CITIES } = await import("./practiceCities");
+    const source = readFileSync("supabase/functions/sitemap/index.ts", "utf8");
+    const list = source.match(/const PRACTICE_CITIES = \[([^\]]*)\]/)?.[1] ?? "";
+    expect(list.match(/"([^"]+)"/g)?.map((c) => c.slice(1, -1))).toEqual(PRACTICE_CITIES);
+  });
+});

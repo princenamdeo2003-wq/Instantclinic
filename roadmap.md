@@ -12,3 +12,4 @@
 - [x] Integrate uploaded bilingual health assistant with existing patient helper and public navigation.
 - [x] Verify consent, emergency blocking, AI assessment and phone/desktop screens.
 - [x] Record starter-only clinician review limitations and clinical validation requirement.
+- [x] Apply the uploaded SEO upgrade (accurate wording, Organization schema, noindex for empty city/specialty pages, sitemap city allowlist); Indrapuri stays under Bhopal per owner.

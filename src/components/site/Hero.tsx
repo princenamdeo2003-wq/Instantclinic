@@ -43,22 +43,19 @@ const Hero = () => {
               <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-primary" />
             </span>
             <span className="text-[11px] tracking-[0.14em] uppercase font-medium text-foreground/80">
-              Doctors online · Avg. wait 4 min
+              Find doctors · Compare availability
             </span>
           </div>
 
           <h1 className="font-display text-[2.75rem] sm:text-6xl lg:text-[5.25rem] font-semibold leading-[0.98] tracking-[-0.02em] text-foreground">
-            Online Doctor Consultation
+            Find and Book a Doctor
             <br />
-            <span className="italic font-normal text-primary">in India, 24/7</span>
+            <span className="italic font-normal text-primary">Online or In-Clinic in India</span>
           </h1>
 
 
           <p className="mt-7 text-lg lg:text-xl text-muted-foreground max-w-xl leading-[1.55]">
-            Consult verified doctors online across India — a virtual doctor
-            visit by video or chat, available 24/7, with digital prescriptions
-            and follow-ups included. Prefer the clinic? Book an offline
-            appointment with live token tracking.
+            Browse doctor profiles across India, compare consultation fees and choose an available online or in-clinic appointment. Each doctor’s profile shows the booking options and slots currently offered.
           </p>
 
           <div className="mt-10 flex flex-wrap gap-3 items-center">
@@ -98,8 +95,7 @@ const Hero = () => {
               <span>Secure & private consultations</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="font-display text-foreground text-base font-semibold tracking-tight">24/7</span>
-              <span>· Always available</span>
+              <span>Choose from the appointment slots listed by each doctor</span>
             </div>
           </div>
 

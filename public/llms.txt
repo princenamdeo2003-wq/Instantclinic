@@ -1,6 +1,6 @@
 # Instant Clinic
 
-> Online doctor consultation 24/7 in India — connect with verified doctors via video, chat, or in-clinic visit, get prescriptions, and book appointments instantly.
+> Instant Clinic helps patients in India discover doctor profiles, compare consultation fees and book online or in-clinic appointments. Appointment availability is set by each doctor.
 
 Instant Clinic is a telemedicine platform that lets patients book verified doctors for video consultations, secure chat, or in-person clinic visits. Doctors manage appointments, issue prescriptions, and grow their practice through public profiles.
 
