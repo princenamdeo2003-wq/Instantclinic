@@ -16,6 +16,7 @@ import { doctorSeo } from "./src/lib/doctorSeo";
 import { extractPracticeCity } from "./src/lib/practiceCities";
 import { hospitalSeo, hospitalPath } from "./src/lib/hospitalSeo";
 import { labSeo, labPath, isLabDoctor, doctorToLab } from "./src/lib/labSeo";
+import { COMPETITORS, type Competitor } from "./src/lib/competitors";
 
 /** Publishing rejects builds over 50,000 files; stay far below it. */
 const MAX_PRERENDER_PAGES = Number(process.env.MAX_PRERENDER_PAGES ?? 300);
@@ -210,6 +211,53 @@ const fetchHospitals = async (env: Record<string, string>): Promise<{ hospitals:
   }
 };
 
+
+const competitorPage = (c: Competitor): Page => {
+  const path = c.slug === "practo" ? "/practo-alternative" : `/alternatives/${c.slug}`;
+  const title = c.slug === "practo"
+    ? "Practo Alternative in India — Online Doctor Consultation | InstantClinic"
+    : `${c.name} alternative in India — InstantClinic`;
+  const rows = c.differences.map((d) => `<tr><td>${esc(d.label)}</td><td>${esc(d.them)}</td><td>${esc(d.us)}</td></tr>`).join("");
+  return {
+    path, title,
+    description: `Looking for a ${c.name} alternative in India? InstantClinic: verified doctors, Hindi-friendly online consultation, doctor sets own fee, hospitals and labs listed. Honest comparison inside.`,
+    jsonLd: [
+      breadcrumbListSchema([{ name: "Home", path: "/" }, { name: "Comparisons", path: "/alternatives" }, { name: `vs ${c.name}`, path }]),
+      faqSchema(c.faqs),
+    ],
+    body: wrap(`${crumbs([{ name: "Home", path: "/" }, { name: "Comparisons", path: "/alternatives" }, { name: `vs ${c.name}` }])}<h1 class="font-display text-3xl font-semibold">${esc(c.name)} alternative in India: how InstantClinic compares</h1><p class="mt-3 text-muted-foreground">${esc(c.about)}</p><p class="mt-3">InstantClinic is not affiliated with ${esc(c.name)}; all names belong to their respective owners. Verified doctors, Hindi mein baat, doctor apni fee khud set karta hai, hospitals aur diagnostic labs bhi listed hain.</p><h2 class="mt-10 text-2xl font-semibold">Side-by-side comparison</h2><table class="w-full text-sm border mt-4"><thead><tr><th>What matters</th><th>${esc(c.name)}</th><th>InstantClinic</th></tr></thead><tbody>${rows}</tbody></table><p class="mt-6"><a href="/doctors">Verified doctors dekho</a> · <a href="/online-consultation">Online consultation</a> · <a href="/labs">Diagnostic labs</a></p>${faqHtml(c.faqs)}`),
+  };
+};
+
+// Every specialty/city with real listed doctors gets a prerendered landing
+// listing doctor names as anchor text, so name+specialty+city searches land.
+const filterPages = (docs: Doc[]): Page[] => {
+  const bySpec = new Map<string, Doc[]>(); const byCity = new Map<string, Doc[]>();
+  for (const d of docs) {
+    if (d.specialty) bySpec.set(d.specialty, [...(bySpec.get(d.specialty) ?? []), d]);
+    const city = extractPracticeCity(d.address);
+    if (city) byCity.set(city, [...(byCity.get(city) ?? []), d]);
+  }
+  const pages: Page[] = [];
+  for (const [spec, list] of bySpec) {
+    if (slugifyFilter(spec) === "endocrinology") continue; // rich landing exists
+    const path = `/doctors/specialty/${slugifyFilter(spec)}`;
+    pages.push({ path, title: `${spec} Doctors in India — Book Online Consultation | InstantClinic`,
+      description: `${list.length} verified ${spec} doctor${list.length > 1 ? "s" : ""} on InstantClinic: ${list.slice(0, 3).map((d) => drName(d.full_name)).join(", ")}. Fees dekho, online ya clinic appointment book karo.`,
+      jsonLd: [breadcrumbListSchema([{ name: "Home", path: "/" }, { name: "Doctors", path: "/doctors" }, { name: `${spec} doctors`, path }])],
+      body: wrap(`${crumbs([{ name: "Home", path: "/" }, { name: "Doctors", path: "/doctors" }, { name: `${spec} doctors` }])}<h1 class="font-display text-3xl font-semibold">${esc(spec)} doctors in India</h1><p class="mt-3 text-muted-foreground">Verified ${esc(spec)} doctors — naam, fee aur city ke saath. Online consultation ya clinic visit book karo.</p>${doctorList(list)}<p class="mt-6"><a href="/doctors">All verified doctors</a> · <a href="/online-consultation">Online consultation</a></p>`) });
+  }
+  for (const [city, list] of byCity) {
+    if (slugifyFilter(city) === "bhopal") continue;
+    const path = `/doctors/in/${slugifyFilter(city)}`;
+    pages.push({ path, title: `Doctors in ${city} — Book Online Consultation | InstantClinic`,
+      description: `${list.length} verified doctor${list.length > 1 ? "s" : ""} in ${city} on InstantClinic: ${list.slice(0, 3).map((d) => drName(d.full_name)).join(", ")}. Fees dekho, appointment book karo.`,
+      jsonLd: [breadcrumbListSchema([{ name: "Home", path: "/" }, { name: "Doctors", path: "/doctors" }, { name: `Doctors in ${city}`, path }])],
+      body: wrap(`${crumbs([{ name: "Home", path: "/" }, { name: "Doctors", path: "/doctors" }, { name: `Doctors in ${city}` }])}<h1 class="font-display text-3xl font-semibold">Doctors in ${esc(city)}</h1><p class="mt-3 text-muted-foreground">Verified doctors in ${esc(city)} — specialty, fee aur address ke saath.</p>${doctorList(list)}<p class="mt-6"><a href="/doctors">All verified doctors</a> · <a href="/online-consultation">Online consultation</a></p>`) });
+  }
+  return pages;
+};
+
 const simplePage = (meta: { path: string; title: string; description: string }, crumb: string, h1: string, intro: string, extra = ""): Page => ({
   path: meta.path,
   title: meta.title,
@@ -285,6 +333,8 @@ export const buildPages = (docs: Doc[] | null, hospitals: { hospital: Doc; docto
       labList(labs)),
     ...hospitals.filter((x) => x.hospital.id && x.hospital.name).map((x) => hospitalPage(x.hospital, x.doctors)),
     ...labs.filter((l) => l.id && l.name).map(labPage),
+    ...COMPETITORS.map(competitorPage),
+    ...filterPages(docs ?? []),
   ];
   return pages.slice(0, MAX_PRERENDER_PAGES);
 };
