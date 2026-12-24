@@ -22,8 +22,8 @@ const Footer = () => (
           </p>
           <p className="mt-4 text-sm text-background/80">
             Contact:{" "}
-            <a href="mailto:drprince@instantclinic.online" className="underline hover:text-background transition-smooth">
-              drprince@instantclinic.online
+            <a href="mailto:instantclinic@instantclinic.online" className="underline hover:text-background transition-smooth">
+              instantclinic@instantclinic.online
             </a>
           </p>
           <div className="mt-4 inline-flex flex-col gap-0.5 rounded-xl border border-background/25 bg-background/10 px-3.5 py-2.5">

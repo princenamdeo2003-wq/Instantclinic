@@ -10,7 +10,7 @@ export const CLINIC_NAP = {
   country: "India",
   phone: "+917067837309",
   phoneDisplay: "+91 70678 37309",
-  email: "drprince@instantclinic.online",
+  email: "instantclinic@instantclinic.online",
   hours: "Open 24 hours, 7 days a week (online consultations)",
   mapUrl: "https://maps.app.goo.gl/e9KfAJeQu5BC8mvL6",
 };
