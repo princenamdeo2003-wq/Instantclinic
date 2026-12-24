@@ -14,6 +14,7 @@ import { applySeo } from "@/lib/seo";
 import { analytics } from "@/lib/analytics";
 import { doctorPath } from "@/lib/doctorSlug";
 import { doctorSeo } from "@/lib/doctorSeo";
+import { slugifyFilter } from "@/lib/seoLanding";
 import { SITE_URL, medicalClinicSchema, organizationSchema } from "@/lib/seoHelpers";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import DoctorRecruitCta from "@/components/site/DoctorRecruitCta";
@@ -378,6 +379,21 @@ const DoctorPublic = () => {
             </Accordion>
           </section>
         </Card>
+
+        <nav className="mt-8 flex flex-wrap gap-3 text-sm" aria-label="Related doctors">
+          {doctor.specialty && (
+            <Link to={`/doctors/specialty/${slugifyFilter(doctor.specialty)}`} className="text-primary hover:underline">
+              More {doctor.specialty} doctors
+            </Link>
+          )}
+          {doctorSeo(doctor).city && (
+            <Link to={`/doctors/in/${slugifyFilter(doctorSeo(doctor).city)}`} className="text-primary hover:underline">
+              Doctors in {doctorSeo(doctor).city}
+            </Link>
+          )}
+          <Link to="/doctors" className="text-primary hover:underline">All verified doctors</Link>
+          <Link to="/online-consultation" className="text-primary hover:underline">Online consultation</Link>
+        </nav>
 
         <DoctorRecruitCta className="mt-8" />
 

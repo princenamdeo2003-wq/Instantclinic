@@ -13,19 +13,57 @@ import { Building2, MapPin, Phone, Globe, Loader2, ExternalLink, Stethoscope } f
 import { applySeo } from "@/lib/seo";
 import ManualDoctorBookDialog from "@/components/hospital/ManualDoctorBookDialog";
 import { doctorPath } from "@/lib/doctorSlug";
+import { hospitalSeo } from "@/lib/hospitalSeo";
+import { slugifyFilter, breadcrumbListSchema } from "@/lib/seoLanding";
+
+/** Hospital record embedded by prerender.plugin.ts in the static HTML. */
+const readPrerenderedHospital = (id?: string) => {
+  if (!id || typeof document === "undefined") return null;
+  try {
+    const el = document.getElementById("hospital-prerender-data");
+    if (!el?.textContent) return null;
+    const data = JSON.parse(el.textContent);
+    if (!data?.hospital?.name || String(data.hospital.id) !== String(id)) return null;
+    return data as { hospital: any; doctors: any[] };
+  } catch { return null; }
+};
+
+const applyHospitalSeo = (h: any, docs: any[]) => {
+  const seo = hospitalSeo(h, docs);
+  const trail = [
+    { name: "Home", path: "/" },
+    { name: "Doctors", path: "/doctors" },
+    ...(h.city ? [{ name: `Doctors in ${h.city}`, path: `/doctors/in/${slugifyFilter(h.city)}` }] : []),
+    { name: h.name, path: `/h/${h.id}` },
+  ];
+  applySeo({
+    title: seo.title,
+    description: seo.description,
+    canonical: seo.canonical,
+    image: h.logo_url || undefined,
+    keywords: [h.name, h.city && `${h.name} ${h.city}`, h.city && `hospital in ${h.city}`,
+      ...seo.specialties.map((sp) => h.city ? `${sp} doctor in ${h.city}` : `${sp} doctor`),
+      "book doctor appointment", "InstantClinic"].filter(Boolean) as string[],
+    jsonLd: [seo.schema, breadcrumbListSchema(trail)],
+  });
+};
 
 const HospitalPublic = () => {
   const { id } = useParams<{ id: string }>();
-  const [loading, setLoading] = useState(true);
-  const [hospital, setHospital] = useState<any>(null);
-  const [doctors, setDoctors] = useState<any[]>([]);
+  const prerendered = readPrerenderedHospital(id);
+  const [loading, setLoading] = useState(!prerendered);
+  const [hospital, setHospital] = useState<any>(prerendered?.hospital ?? null);
+  const [doctors, setDoctors] = useState<any[]>((prerendered?.doctors ?? []).map((d: any) => ({ ...d, name: d.full_name, manual: false })));
+  const [fetchFailed, setFetchFailed] = useState(false);
   const [posts, setPosts] = useState<any[]>([]);
 
   useEffect(() => {
     const load = async () => {
       if (!id) return;
-      setLoading(true);
-      const { data: h } = await supabase
+      const pre = readPrerenderedHospital(id);
+      if (pre) applyHospitalSeo(pre.hospital, pre.doctors);
+      else setLoading(true);
+      const { data: h, error: hErr } = await supabase
         .from("hospitals")
         .select(
           "id, name, kind, description, city, address, website, logo_url, instagram_url, facebook_url, youtube_url, status, created_at"
@@ -46,7 +84,9 @@ const HospitalPublic = () => {
           if (contact) hospitalRow = { ...hospitalRow, ...contact };
         }
       }
-      setHospital(hospitalRow);
+      if (hospitalRow) setHospital(hospitalRow);
+      else if (hErr && !pre) setFetchFailed(true);
+      // On error/empty with prerendered data, keep showing that page (no noindex).
       const h2 = hospitalRow;
       if (h) {
         const [{ data: hd }, { data: sp }, { data: manual }] = await Promise.all([
@@ -66,30 +106,14 @@ const HospitalPublic = () => {
           const { data: profs } = await supabase.from("profiles").select("user_id, full_name").in("user_id", userIds);
           (profs ?? []).forEach((p) => { names[p.user_id] = p.full_name ?? "Doctor"; });
         }
-        setDoctors([
+        const doctorList = [
           ...rows.map((r: any) => ({ ...r.doctors, name: names[r.doctors.user_id] ?? "Doctor", manual: false })),
           ...(manual ?? []).map((m: any) => ({ ...m, name: m.full_name, manual: true })),
-        ]);
+        ];
+        setDoctors(doctorList);
         setPosts(sp ?? []);
 
-        const origin = "https://www.instantclinic.online";
-        applySeo({
-          title: `${h.name}${h.city ? ` in ${h.city}` : ""} | InstantClinic`,
-          description: (h.description || `${h.name} — book appointments with verified doctors${h.city ? ` in ${h.city}` : ""} on InstantClinic.`).slice(0, 158),
-          canonical: `${origin}/h/${h.id}`,
-          jsonLd: [
-            {
-              "@context": "https://schema.org",
-              "@type": h.kind === "clinic" ? "MedicalClinic" : "Hospital",
-              name: h.name,
-              url: `${origin}/h/${h.id}`,
-              description: h.description || undefined,
-              telephone: h2?.phone || undefined,
-              sameAs: [h.instagram_url, h.facebook_url, h.youtube_url, h.website].filter(Boolean),
-              address: h.address || h.city ? { "@type": "PostalAddress", streetAddress: h.address || undefined, addressLocality: h.city || undefined, addressCountry: "IN" } : undefined,
-            },
-          ],
-        });
+        applyHospitalSeo(h2 ?? h, doctorList);
       }
       setLoading(false);
     };
@@ -98,6 +122,20 @@ const HospitalPublic = () => {
 
   if (loading) {
     return <main className="min-h-screen grid place-items-center bg-background"><Loader2 className="w-6 h-6 animate-spin text-primary" /></main>;
+  }
+
+  if (!hospital && fetchFailed) {
+    return (
+      <main className="min-h-screen bg-background">
+        <Header />
+        <div className="container pt-32 pb-24 text-center">
+          <h1 className="font-display text-3xl font-semibold">Page temporarily unavailable</h1>
+          <p className="text-muted-foreground mt-2">Please try again in a moment.</p>
+          <Button variant="hero" className="mt-6 rounded-full" onClick={() => window.location.reload()}>Retry</Button>
+        </div>
+        <Footer />
+      </main>
+    );
   }
 
   if (!hospital) {
@@ -119,6 +157,12 @@ const HospitalPublic = () => {
       <Header />
       <section className="pt-28 pb-12">
         <div className="container max-w-4xl">
+          <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground mb-4">
+            <Link to="/" className="hover:text-foreground">Home</Link>{" / "}
+            <Link to="/doctors" className="hover:text-foreground">Doctors</Link>
+            {hospital.city && <>{" / "}<Link to={`/doctors/in/${slugifyFilter(hospital.city)}`} className="hover:text-foreground">Doctors in {hospital.city}</Link></>}
+            {" / "}<span>{hospital.name}</span>
+          </nav>
           <Badge className="bg-primary/10 text-primary capitalize">{hospital.kind}</Badge>
           <h1 className="font-display text-3xl lg:text-5xl font-semibold tracking-tight mt-3">{hospital.name}</h1>
           <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
@@ -128,7 +172,16 @@ const HospitalPublic = () => {
             {hospital.phone && <a href={`tel:${hospital.phone}`} className="inline-flex items-center gap-2 hover:text-foreground"><Phone className="w-4 h-4" />{hospital.phone}</a>}
             {hospital.website && <a href={hospital.website} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 hover:text-foreground"><Globe className="w-4 h-4" />Website</a>}
           </div>
-          {hospital.description && <p className="mt-6 text-muted-foreground leading-relaxed whitespace-pre-line">{hospital.description}</p>}
+          {hospital.description
+            ? <p className="mt-6 text-muted-foreground leading-relaxed whitespace-pre-line">{hospital.description}</p>
+            : <p className="mt-6 text-muted-foreground leading-relaxed">{hospital.name} is listed on InstantClinic{hospital.city ? ` in ${hospital.city}` : ""}. See its doctors below and book an online or in-clinic appointment.</p>}
+          <nav className="mt-6 flex flex-wrap gap-3 text-sm" aria-label="Related">
+            {hospital.city && <Link to={`/doctors/in/${slugifyFilter(hospital.city)}`} className="text-primary hover:underline">Doctors in {hospital.city}</Link>}
+            {Array.from(new Set(doctors.map((d: any) => d.specialty).filter(Boolean))).map((sp: string) => (
+              <Link key={sp} to={`/doctors/specialty/${slugifyFilter(sp)}`} className="text-primary hover:underline">{sp} doctors</Link>
+            ))}
+            <Link to="/online-consultation" className="text-primary hover:underline">Online consultation</Link>
+          </nav>
         </div>
       </section>
 
