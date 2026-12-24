@@ -327,6 +327,12 @@ const Hospital = () => {
             <p className="text-muted-foreground text-sm mt-1">
               Tell us about your facility. Our team reviews every registration before it goes live — you can add doctors and social posts right away.
             </p>
+            <p className="text-muted-foreground text-sm mt-1">
+              Questions? Email us at{" "}
+              <a className="text-primary underline" href="mailto:instantclinic@instantclinic.online">
+                instantclinic@instantclinic.online
+              </a>
+            </p>
           </div>
           {profileForm}
         </div>

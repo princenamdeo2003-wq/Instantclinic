@@ -95,7 +95,7 @@ const sections = [
   {
     title: "14. Contact Us",
     content:
-      "For questions regarding these Terms & Conditions, email us at drprince@instantclinic.online.",
+      "For questions regarding these Terms & Conditions, email us at instantclinic@instantclinic.online.",
   },
 ];
 

@@ -196,8 +196,8 @@ const About = () => {
           </p>
           <p className="mt-6 text-muted-foreground">
             Questions or support? Email us at{" "}
-            <a href="mailto:drprince@instantclinic.online" className="text-primary font-medium hover:underline">
-              drprince@instantclinic.online
+            <a href="mailto:instantclinic@instantclinic.online" className="text-primary font-medium hover:underline">
+              instantclinic@instantclinic.online
             </a>
           </p>
           <div className="mt-8 inline-flex flex-col items-center gap-1 rounded-2xl border border-border bg-muted/40 px-6 py-4">

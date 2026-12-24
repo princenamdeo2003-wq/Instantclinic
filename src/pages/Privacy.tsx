@@ -71,7 +71,7 @@ const sections = [
   {
     title: "11. Contact Us",
     content:
-      "For questions about this Privacy Policy or to exercise your privacy rights, email us at drprince@instantclinic.online.",
+      "For questions about this Privacy Policy or to exercise your privacy rights, email us at instantclinic@instantclinic.online.",
   },
 ];
 

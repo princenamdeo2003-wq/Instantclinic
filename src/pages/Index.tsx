@@ -109,7 +109,7 @@ const Index = () => {
             name: "MSME Udyam Registration Number",
             value: "UDYAM-MP-40-0034929",
           },
-          email: "drprince@instantclinic.online",
+          email: "instantclinic@instantclinic.online",
           founder: { "@type": "Person", name: "Dr Prince Namdeo" },
           areaServed: "IN",
           knowsLanguage: ["hi", "en"],

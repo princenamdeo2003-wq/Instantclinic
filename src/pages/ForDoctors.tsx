@@ -282,8 +282,8 @@ const ForDoctors = () => {
           </Link>
           <p className="mt-6 text-sm text-muted-foreground">
             Questions? Email us at{" "}
-            <a className="text-primary underline" href="mailto:drprince@instantclinic.online">
-              drprince@instantclinic.online
+            <a className="text-primary underline" href="mailto:instantclinic@instantclinic.online">
+              instantclinic@instantclinic.online
             </a>
           </p>
         </div>
