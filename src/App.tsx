@@ -126,6 +126,7 @@ const App = () => (
             <Route path="/unsubscribe" element={<Unsubscribe />} />
             <Route path="/alternatives" element={<Alternatives />} />
             <Route path="/alternatives/:slug" element={<CompetitorAlternative />} />
+            <Route path="/practo-alternative" element={<CompetitorAlternative fixedSlug="practo" />} />
             <Route path="/connect" element={<Connect />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
