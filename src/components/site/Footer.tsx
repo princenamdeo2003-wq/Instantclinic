@@ -64,6 +64,8 @@ const Footer = () => (
             <li><Link to="/for-doctors" className="text-background/80 hover:text-background transition-smooth text-sm">For doctors</Link></li>
             <li><Link to="/about" className="text-background/80 hover:text-background transition-smooth text-sm">About us</Link></li>
             <li><Link to="/doctors" className="text-background/80 hover:text-background transition-smooth text-sm">All doctors</Link></li>
+            <li><Link to="/labs" className="text-background/80 hover:text-background transition-smooth text-sm">Diagnostic labs</Link></li>
+            <li><Link to="/hospital?kind=lab" className="text-background/80 hover:text-background transition-smooth text-sm">Register your lab</Link></li>
             <li><Link to="/doctors/near-me" className="text-background/80 hover:text-background transition-smooth text-sm">Best doctor near me</Link></li>
             <li><Link to="/telemedicine" className="text-background/80 hover:text-background transition-smooth text-sm">Telemedicine in India</Link></li>
             <li><Link to="/online-consultation" className="text-background/80 hover:text-background transition-smooth text-sm">Online doctor consultation</Link></li>

@@ -42,6 +42,7 @@ const FeaturedHospitals = () => {
         .from("hospitals")
         .select("id, name, kind, city, address, description, logo_url")
         .eq("status", "approved")
+        .neq("kind", "lab")
         .order("created_at", { ascending: false })
         .limit(60);
 
