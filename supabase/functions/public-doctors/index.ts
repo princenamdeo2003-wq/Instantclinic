@@ -25,7 +25,7 @@ Deno.serve(async (req) => {
 
     let query = admin
       .from("doctors")
-      .select("id, user_id, specialty, address, photo_url, consultation_fee, qualifications, bio, registration_no, slot_minutes, status, created_at, clinic_map_url, clinic_visit_hours, experience_years, mci_verified, instagram_url, facebook_url, youtube_url, whatsapp_phone")
+      .select("id, user_id, specialty, address, photo_url, consultation_fee, qualifications, bio, registration_no, slot_minutes, status, created_at, clinic_map_url, clinic_visit_hours, experience_years, mci_verified, instagram_url, facebook_url, youtube_url)
       .eq("status", "approved")
       .order("created_at", { ascending: false });
 
@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
         return Response.json({ doctor: null }, { status: 404, headers: corsHeaders });
       }
 
-      // Only public-safe fields are returned here. The doctor's private
+      // Only public-safe fields are returned here. The doctor's WhatsApp/
       // profile phone and payment (UPI/QR) details are never exposed to
       // unauthenticated visitors — RLS keeps them for the doctor/admin only.
       const { data: profile } = await admin
