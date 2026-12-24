@@ -13,13 +13,13 @@
     "server": {
       "name": "instant-clinic-mcp",
       "version": "0.1.0",
-      "title": "Instant Clinic"
+      "title": "InstantClinic"
     },
     "tools": [
       {
         "name": "search_doctors",
         "title": "Search doctors",
-        "description": "Search approved doctors on Instant Clinic. Filter by specialty (partial match) and/or city (matched against the doctor's address). Returns basic profile info with a shareable link.",
+        "description": "Search approved doctors on InstantClinic. Filter by specialty (partial match) and/or city (matched against the doctor's address). Returns basic profile info with a shareable link.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
@@ -53,7 +53,7 @@
       {
         "name": "get_doctor",
         "title": "Get doctor profile",
-        "description": "Fetch a public approved doctor profile by ID from Instant Clinic.",
+        "description": "Fetch a public approved doctor profile by ID from InstantClinic.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
@@ -79,7 +79,7 @@
       {
         "name": "list_specialties",
         "title": "List specialties",
-        "description": "List distinct medical specialties currently offered by approved doctors on Instant Clinic, with a count per specialty.",
+        "description": "List distinct medical specialties currently offered by approved doctors on InstantClinic, with a count per specialty.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
@@ -95,7 +95,7 @@
       {
         "name": "list_blog_posts",
         "title": "List blog posts",
-        "description": "List published Instant Clinic health blog posts (title, slug, excerpt, category).",
+        "description": "List published InstantClinic health blog posts (title, slug, excerpt, category).",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
@@ -123,7 +123,7 @@
       {
         "name": "get_blog_post",
         "title": "Get blog post",
-        "description": "Fetch the full text of a published Instant Clinic blog post by its URL slug.",
+        "description": "Fetch the full text of a published InstantClinic blog post by its URL slug.",
         "annotations": {
           "readOnlyHint": true,
           "idempotentHint": true,
