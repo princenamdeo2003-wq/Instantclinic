@@ -100,7 +100,8 @@ const profilePage = (d: Doc): Page => {
     // record, so a slow/failed refetch can never replace the prerendered
     // profile with a "Doctor not found" / noindex page for crawlers.
     image: d.photo_url || undefined,
-    headExtra: `<script type="application/json" id="doctor-prerender-data">${JSON.stringify(d).replace(/</g, "\\u003c")}</script>`,
+    // Privacy: never embed the doctor WhatsApp number in public HTML.
+    headExtra: `<script type="application/json" id="doctor-prerender-data">${JSON.stringify({ ...d, whatsapp_phone: undefined }).replace(/</g, "\\u003c")}</script>`,
     body: wrap(
       `${crumbs(trail.map((t, i) => (i === trail.length - 1 ? { name: t.name } : t)))}<h1 class="font-display text-3xl font-semibold">${esc(seo.name)}${d.specialty ? ` — ${esc(d.specialty)}` : ""}</h1><p class="mt-3 text-muted-foreground">${esc(seo.description)}</p><ul class="mt-4 space-y-1">${[
         d.qualifications && `Qualifications: ${d.qualifications}`,
