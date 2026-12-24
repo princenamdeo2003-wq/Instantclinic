@@ -9,15 +9,16 @@ import { applySeo } from "@/lib/seo";
 import { SITE_URL, breadcrumbSchema, webPageSchema } from "@/lib/seoHelpers";
 import { getCompetitor } from "@/lib/competitors";
 
-const CompetitorAlternative = () => {
-  const { slug } = useParams();
+const CompetitorAlternative = ({ fixedSlug }: { fixedSlug?: string }) => {
+  const { slug: paramSlug } = useParams();
+  const slug = fixedSlug ?? paramSlug;
   const c = getCompetitor(slug);
 
   useEffect(() => {
     if (!c) return;
-    const url = `${SITE_URL}/alternatives/${c.slug}`;
+    const url = c.slug === "practo" ? `${SITE_URL}/practo-alternative` : `${SITE_URL}/alternatives/${c.slug}`;
     applySeo({
-      title: `${c.name} alternative in India — InstantClinic`,
+      title: c.slug === "practo" ? "Practo Alternative in India — Online Doctor Consultation | InstantClinic" : `${c.name} alternative in India — InstantClinic`,
       description: `Looking for a ${c.name} alternative? Compare InstantClinic: free verified doctor listings, offline token tracking and WhatsApp video consultations.`,
       canonical: url,
       keywords: c.keywords,
@@ -31,7 +32,7 @@ const CompetitorAlternative = () => {
         breadcrumbSchema([
           { name: "Home", url: "/" },
           { name: "Comparisons", url: "/alternatives" },
-          { name: `vs ${c.name}`, url: `/alternatives/${c.slug}` },
+          { name: `vs ${c.name}`, url: c.slug === "practo" ? "/practo-alternative" : `/alternatives/${c.slug}` },
         ]),
         {
           "@context": "https://schema.org",
