@@ -62,7 +62,7 @@ const Hospital = () => {
   const [saving, setSaving] = useState(false);
   const [hospital, setHospital] = useState<Hospital | null>(null);
   const [searchParams] = useSearchParams();
-  const [form, setForm] = useState(() => ({ ...emptyForm, kind: searchParams.get("kind") === "lab" ? "lab" : "hospital" }));
+  const [form, setForm] = useState(() => ({ ...emptyForm, kind: ["lab", "clinic", "hospital"].includes(searchParams.get("kind") ?? "") ? (searchParams.get("kind") as string) : "hospital" }));
 
   const [members, setMembers] = useState<any[]>([]);
   const [manualCount, setManualCount] = useState(0);

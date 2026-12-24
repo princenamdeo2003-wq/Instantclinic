@@ -1,5 +1,5 @@
 import Header from "@/components/site/Header";
-import Hero from "@/components/site/Hero";
+import HomeApp from "@/components/site/HomeApp";
 import Services from "@/components/site/Services";
 import HowItWorks from "@/components/site/HowItWorks";
 import Stats from "@/components/site/Stats";
@@ -7,8 +7,6 @@ import Stats from "@/components/site/Stats";
 import HealthAwareness from "@/components/site/HealthAwareness";
 import ConditionsTreated from "@/components/site/ConditionsTreated";
 import TrustSignals from "@/components/site/TrustSignals";
-import FeaturedDoctors from "@/components/site/FeaturedDoctors";
-import DoctorSearch from "@/components/site/DoctorSearch";
 import FeaturedHospitals from "@/components/site/FeaturedHospitals";
 import InstagramFeed from "@/components/site/InstagramFeed";
 import LocalCities, { localSeoKeywords } from "@/components/site/LocalCities";
@@ -173,9 +171,7 @@ const Index = () => {
   return (
     <main className="min-h-screen bg-background">
       <Header />
-      <Hero />
-      <DoctorSearch />
-      <FeaturedDoctors />
+      <HomeApp />
       <LocalCities id="home-cities" cityBlocks />
       <section aria-label="Bhopal aur diabetes/thyroid ke doctors" className="container max-w-3xl pb-12 text-center">
         <p className="text-muted-foreground leading-relaxed">
