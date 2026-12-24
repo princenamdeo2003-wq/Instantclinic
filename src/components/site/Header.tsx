@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Menu, LayoutDashboard } from "lucide-react";
+import { Menu, LayoutDashboard, Bell, MessageCircle } from "lucide-react";
 import logo from "@/assets/logo.jpeg";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -78,9 +78,18 @@ const Header = () => {
           )}
         </div>
 
-        <button onClick={() => setOpen(!open)} className="md:hidden p-2 rounded-lg hover:bg-secondary" aria-label="Menu">
-          <Menu className="w-5 h-5" />
-        </button>
+        <div className="flex items-center gap-1 md:hidden">
+          <Link to={user ? dashHref : "/auth"} className="relative p-2 rounded-full hover:bg-secondary" aria-label="Notifications">
+            <Bell className="w-6 h-6" />
+            {user && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-red-500" aria-hidden="true" />}
+          </Link>
+          <Link to={user ? dashHref : "/auth"} className="p-2 rounded-full hover:bg-secondary" aria-label="Messages">
+            <MessageCircle className="w-6 h-6" />
+          </Link>
+          <button onClick={() => setOpen(!open)} className="p-2 rounded-lg hover:bg-secondary" aria-label="Menu">
+            <Menu className="w-5 h-5" />
+          </button>
+        </div>
       </div>
 
       {open && (
