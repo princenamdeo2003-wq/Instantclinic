@@ -75,11 +75,11 @@ export const organizationSchema = {
     "Gynecologic",
     "Psychiatric",
   ],
-  email: "drprince@instantclinic.online",
+  email: "instantclinic@instantclinic.online",
   contactPoint: {
     "@type": "ContactPoint",
     contactType: "customer support",
-    email: "drprince@instantclinic.online",
+    email: "instantclinic@instantclinic.online",
     availableLanguage: ["English", "Hindi"],
     areaServed: "IN",
   },
