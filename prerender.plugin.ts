@@ -19,7 +19,7 @@ import { extractPracticeCity } from "./src/lib/practiceCities";
 const MAX_PRERENDER_PAGES = Number(process.env.MAX_PRERENDER_PAGES ?? 300);
 
 type Doc = Record<string, any>;
-type Page = { path: string; title: string; description: string; jsonLd: object[]; body: string };
+type Page = { path: string; title: string; description: string; jsonLd: object[]; body: string; headExtra?: string };
 
 const esc = (s: unknown) =>
   String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -93,6 +93,10 @@ const profilePage = (d: Doc): Page => {
     title: seo.title,
     description: seo.description,
     jsonLd: [JSON.parse(JSON.stringify(seo.physician)), breadcrumbListSchema(trail)],
+    // The React profile hydrates from this copy of the same public-doctors
+    // record, so a slow/failed refetch can never replace the prerendered
+    // profile with a "Doctor not found" / noindex page for crawlers.
+    headExtra: `<script type="application/json" id="doctor-prerender-data">${JSON.stringify(d).replace(/</g, "\\u003c")}</script>`,
     body: wrap(
       `${crumbs(trail.map((t, i) => (i === trail.length - 1 ? { name: t.name } : t)))}<h1 class="font-display text-3xl font-semibold">${esc(seo.name)}${d.specialty ? ` — ${esc(d.specialty)}` : ""}</h1><p class="mt-3 text-muted-foreground">${esc(seo.description)}</p><ul class="mt-4 space-y-1">${[
         d.qualifications && `Qualifications: ${d.qualifications}`,
@@ -145,7 +149,7 @@ export const renderPage = (base: string, page: Page): string => {
   const ld = page.jsonLd
     .map((d) => `    <script type="application/ld+json" data-seo-jsonld="1">${JSON.stringify(d).replace(/</g, "\\u003c")}</script>`)
     .join("\n");
-  html = html.replace("</head>", `${ld}\n  </head>`);
+  html = html.replace("</head>", `${ld}${page.headExtra ? `\n    ${page.headExtra}` : ""}\n  </head>`);
   return html.replace(/<!--static:start-->[\s\S]*?<!--static:end-->/, () => page.body);
 };
 
