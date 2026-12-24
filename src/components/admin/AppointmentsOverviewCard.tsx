@@ -1,3 +1,4 @@
+import { drName } from "@/lib/doctorName";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
@@ -197,7 +198,7 @@ const AppointmentsOverviewCard = () => {
         <div className="min-w-0">
           <div className="font-medium flex flex-wrap items-center gap-2">
             <CalendarClock className="w-4 h-4 text-primary shrink-0" />
-            Dr. {row.doctorName}
+            {drName(row.doctorName)}
             <Badge className={tone[row.status]}>{row.status}</Badge>
             <Badge variant="outline">{row.visit_type}</Badge>
             {row.token_number ? <Badge variant="secondary">Token {row.token_number}</Badge> : null}
@@ -271,7 +272,7 @@ const AppointmentsOverviewCard = () => {
                   <div className="min-w-0">
                     <div className="font-medium truncate">{t.name}{t.phone ? ` · ${t.phone}` : ""}</div>
                     <div className="text-xs text-muted-foreground">
-                      Treated by {t.doctors.map((d) => `Dr. ${d}`).join(", ")}
+                      Treated by {t.doctors.map((d) => `${drName(d)}`).join(", ")}
                     </div>
                     <div className="text-[11px] text-muted-foreground">
                       Last visit {format(new Date(t.last), "MMM d, yyyy")}
@@ -291,7 +292,7 @@ const AppointmentsOverviewCard = () => {
             <Card key={transfer.id} className="p-4">
               <div className="font-medium flex items-center gap-2 flex-wrap">
                 <History className="w-4 h-4 text-primary" />
-                {transfer.patientName}: Dr. {transfer.fromDoctorName} <ArrowLeftRight className="w-4 h-4" /> Dr. {transfer.toDoctorName}
+                {transfer.patientName}: {drName(transfer.fromDoctorName)} <ArrowLeftRight className="w-4 h-4" /> {drName(transfer.toDoctorName)}
               </div>
               <p className="text-sm mt-2">
                 New time: {format(new Date(transfer.newScheduledAt), "MMM d, yyyy · h:mm a")}

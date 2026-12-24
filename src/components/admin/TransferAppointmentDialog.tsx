@@ -1,3 +1,4 @@
+import { drName } from "@/lib/doctorName";
 import { useState, type FormEvent } from "react";
 import { format } from "date-fns";
 import { ArrowLeftRight, Loader2 } from "lucide-react";
@@ -86,7 +87,7 @@ const TransferAppointmentDialog = ({ appointment, doctors, onClose, onTransferre
         <DialogHeader>
           <DialogTitle>Transfer appointment</DialogTitle>
           <DialogDescription>
-            Move {appointment.patientName} from Dr. {appointment.doctorName} to another approved doctor.
+            Move {appointment.patientName} from {drName(appointment.doctorName)} to another approved doctor.
             The original time was {format(new Date(appointment.scheduledAt), "MMM d, yyyy 'at' h:mm a")}.
           </DialogDescription>
         </DialogHeader>
@@ -101,7 +102,7 @@ const TransferAppointmentDialog = ({ appointment, doctors, onClose, onTransferre
               <SelectContent>
                 {availableDoctors.map((doctor) => (
                   <SelectItem key={doctor.id} value={doctor.id}>
-                    Dr. {doctor.name}
+                    {drName(doctor.name)}
                     {doctor.specialty ? ` · ${doctor.specialty}` : ""}
                     {doctor.consultationFee !== null ? ` · ₹${doctor.consultationFee}` : ""}
                   </SelectItem>

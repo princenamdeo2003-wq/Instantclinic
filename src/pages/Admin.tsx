@@ -1,3 +1,4 @@
+import { drName } from "@/lib/doctorName";
 import { useEffect, useState } from "react";
 import { DashboardShell } from "@/components/DashboardShell";
 import SiteSettingsCard from "@/components/admin/SiteSettingsCard";
@@ -89,9 +90,9 @@ const Admin = () => {
   useEffect(() => {
     import("@/lib/seo").then(({ applySeo }) =>
       applySeo({
-        title: "Admin console — Instant Clinic",
+        title: "Admin console — InstantClinic",
         description:
-          "Verify doctors, manage admins and monitor platform activity from the Instant Clinic admin console.",
+          "Verify doctors, manage admins and monitor platform activity from the InstantClinic admin console.",
         canonical: "https://www.instantclinic.online/admin",
         robots: "noindex, nofollow",
       })
@@ -182,7 +183,7 @@ const Admin = () => {
                   <Stethoscope className="w-5 h-5" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="font-semibold">Dr. {d.profile?.full_name}</div>
+                  <div className="font-semibold">{drName(d.profile?.full_name)}</div>
                   <div className="text-xs text-muted-foreground">{d.profile?.email}{d.profile?.phone ? ` · ${d.profile.phone}` : ""}</div>
                   <div className="text-sm mt-2">
                     <span className="font-medium">Reg #:</span> {d.registration_no}
@@ -235,7 +236,7 @@ const Admin = () => {
                     <AlertDialogHeader>
                       <AlertDialogTitle>Delete this doctor profile?</AlertDialogTitle>
                       <AlertDialogDescription>
-                        This permanently removes Dr. {d.profile?.full_name}'s profile and all linked appointments and prescriptions.
+                        This permanently removes {drName(d.profile?.full_name)}'s profile and all linked appointments and prescriptions.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>

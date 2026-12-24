@@ -12,7 +12,7 @@ function sb() {
 export default defineTool({
   name: "list_specialties",
   title: "List specialties",
-  description: "List distinct medical specialties currently offered by approved doctors on Instant Clinic, with a count per specialty.",
+  description: "List distinct medical specialties currently offered by approved doctors on InstantClinic, with a count per specialty.",
   inputSchema: {},
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async () => {

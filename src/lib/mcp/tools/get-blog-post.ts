@@ -13,7 +13,7 @@ function sb() {
 export default defineTool({
   name: "get_blog_post",
   title: "Get blog post",
-  description: "Fetch the full text of a published Instant Clinic blog post by its URL slug.",
+  description: "Fetch the full text of a published InstantClinic blog post by its URL slug.",
   inputSchema: {
     slug: z.string().trim().min(1).describe("Blog post slug, e.g. 'pcos-symptoms-in-women'."),
   },

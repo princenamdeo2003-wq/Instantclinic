@@ -1,3 +1,4 @@
+import { drName } from "@/lib/doctorName";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,6 +10,7 @@ import {
   medicalWebPageSchema,
 } from "@/lib/seoHelpers";
 import { doctorPath } from "@/lib/doctorSlug";
+import { PAGE_META } from "@/lib/seoLanding";
 
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
@@ -68,7 +70,7 @@ const SPECIALTIES = [
 const faqs = [
   {
     q: "How to consult a doctor online?",
-    a: "On Instant Clinic: choose a verified doctor, pick an available date and time, pay the fee shown on the profile by UPI, and join the video or WhatsApp consultation from your browser. You receive a digital prescription as a PDF after the consultation.",
+    a: "On InstantClinic: choose a verified doctor, pick an available date and time, pay the fee shown on the profile by UPI, and join the video or WhatsApp consultation from your browser. You receive a digital prescription as a PDF after the consultation.",
   },
   {
     q: "How does an online doctor consultation work?",
@@ -88,7 +90,7 @@ const faqs = [
   },
   {
     q: "Do I need to download an app for online consultation?",
-    a: "No. Instant Clinic works in your browser and over WhatsApp — book, pay, consult and download your prescription without installing anything.",
+    a: "No. InstantClinic works in your browser and over WhatsApp — book, pay, consult and download your prescription without installing anything.",
   },
   {
     q: "Can I consult a specialist like a dermatologist or gynecologist online?",
@@ -115,9 +117,8 @@ const OnlineConsultation = () => {
 
   useEffect(() => {
     applySeo({
-      title: "Online Doctor Consultation in India | Book a Doctor — Instant Clinic",
-      description:
-        "Book an online doctor consultation in India. Compare verified doctors and fees, prepare your medical records and find answers to patient questions before booking.",
+      title: PAGE_META.onlineConsultation.title,
+      description: PAGE_META.onlineConsultation.description,
       canonical: PAGE_URL,
       image: `${SITE}/og-image.jpg`,
       imageWidth: 1200,
@@ -137,7 +138,7 @@ const OnlineConsultation = () => {
         "talk to a doctor online",
         "doctor consultation app",
         "online physician consultation",
-        "Instant Clinic",
+        "InstantClinic",
         "digital prescription India",
       ],
       jsonLd: [
@@ -151,13 +152,13 @@ const OnlineConsultation = () => {
           name: "Online doctor consultation in India",
           url: PAGE_URL,
           description:
-            "How to consult a verified doctor online in India — video consultation, digital prescription and follow-up care through Instant Clinic.",
+            "How to consult a verified doctor online in India — video consultation, digital prescription and follow-up care through InstantClinic.",
         }),
         {
           "@context": "https://schema.org",
           "@type": "Service",
           serviceType: "Online doctor consultation",
-          name: "Instant Clinic online doctor consultation",
+          name: "InstantClinic online doctor consultation",
           url: PAGE_URL,
           provider: { "@id": `${SITE}/#organization` },
           areaServed: { "@type": "Country", name: "India" },
@@ -171,7 +172,7 @@ const OnlineConsultation = () => {
           "@context": "https://schema.org",
           "@type": "HowTo",
           name: "How to consult a doctor online in India",
-          description: "Book and attend an online doctor consultation on Instant Clinic in five steps.",
+          description: "Book and attend an online doctor consultation on InstantClinic in five steps.",
           step: STEPS.map((s, i) => ({
             "@type": "HowToStep",
             position: i + 1,
@@ -193,8 +194,8 @@ const OnlineConsultation = () => {
         "geo.region": "IN",
         "geo.placename": "India",
         language: "en-IN",
-        author: "Instant Clinic",
-        publisher: "Instant Clinic",
+        author: "InstantClinic",
+        publisher: "InstantClinic",
       },
     });
   }, []);
@@ -259,14 +260,14 @@ const OnlineConsultation = () => {
                       <div className="flex items-start gap-3">
                         <Avatar className="w-12 h-12 ring-2 ring-border">
                           {d.photo_url && (
-                            <AvatarImage src={d.photo_url} alt={`Dr. ${d.full_name}, ${d.specialty ?? "doctor"} available for online consultation on Instant Clinic`} className="object-cover" />
+                            <AvatarImage src={d.photo_url} alt={`${drName(d.full_name)}, ${d.specialty ?? "doctor"} available for online consultation on InstantClinic`} className="object-cover" />
                           )}
                           <AvatarFallback className="bg-gradient-hero text-primary-foreground">
                             <Stethoscope className="w-5 h-5" />
                           </AvatarFallback>
                         </Avatar>
                         <div className="min-w-0">
-                          <h3 className="font-semibold truncate">Dr. {d.full_name}</h3>
+                          <h3 className="font-semibold truncate">{drName(d.full_name)}</h3>
                           {d.specialty && (
                             <Badge variant="secondary" className="mt-1 text-xs font-normal">{d.specialty}</Badge>
                           )}

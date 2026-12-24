@@ -62,7 +62,7 @@ const BlogManagerCard = () => {
       ...d,
       title: v,
       slug: d.slug ? d.slug : slugify(v),
-      meta_title: d.meta_title ? d.meta_title : `${v} | Instant Clinic`,
+      meta_title: d.meta_title ? d.meta_title : `${v} | InstantClinic`,
     }));
   };
 

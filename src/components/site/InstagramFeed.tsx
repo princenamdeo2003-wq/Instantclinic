@@ -55,7 +55,7 @@ const InstagramFeed = () => {
             Latest posts &amp; reels
           </h2>
           <p className="text-muted-foreground max-w-xl">
-            Health tips, doctor introductions and behind-the-scenes from Instant Clinic.
+            Health tips, doctor introductions and behind-the-scenes from InstantClinic.
           </p>
           {profileUrl && (
             <Button asChild className="mt-6">

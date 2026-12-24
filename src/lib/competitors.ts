@@ -1,6 +1,6 @@
 // Comparison / "alternative to X" landing pages.
 // These are honest, factual comparison pages so that people searching for
-// well-known Indian health platforms can also discover Instant Clinic.
+// well-known Indian health platforms can also discover InstantClinic.
 
 export type Competitor = {
   slug: string;
@@ -9,7 +9,7 @@ export type Competitor = {
   about: string;
   /** What people usually search for. */
   keywords: string[];
-  /** Honest points where Instant Clinic differs. */
+  /** Honest points where InstantClinic differs. */
   differences: { label: string; them: string; us: string }[];
   faqs: { q: string; a: string }[];
 };
@@ -35,8 +35,8 @@ export const COMPETITORS: Competitor[] = [
       { label: "Consultation", them: "In-app video consultation", us: "Video consultation over WhatsApp — nothing new to install" },
     ],
     faqs: [
-      { q: "Is Instant Clinic a good Practo alternative in India?", a: "Yes. Instant Clinic lets patients find verified doctors and book online or offline appointments for free, and lets doctors and clinics list themselves without a paid subscription." },
-      { q: "Do doctors pay to list on Instant Clinic?", a: "No. Creating a verified doctor profile on Instant Clinic is free. Doctors keep their own consultation fee." },
+      { q: "Is InstantClinic a good Practo alternative in India?", a: "Yes. InstantClinic lets patients find verified doctors and book online or offline appointments for free, and lets doctors and clinics list themselves without a paid subscription." },
+      { q: "Do doctors pay to list on InstantClinic?", a: "No. Creating a verified doctor profile on InstantClinic is free. Doctors keep their own consultation fee." },
       { q: "Can I book an offline clinic visit?", a: "Yes. You can book an offline appointment and track your live token number so you know when it is your turn." },
     ],
   },
@@ -58,8 +58,8 @@ export const COMPETITORS: Competitor[] = [
       { label: "Local clinics", them: "Limited independent clinic listings", us: "Hospitals and clinics can list and manage their own doctors" },
     ],
     faqs: [
-      { q: "What is a good Apollo 24|7 alternative for local doctors?", a: "Instant Clinic focuses on verified independent doctors and clinics near you, including smaller cities, with free booking online or offline." },
-      { q: "Does Instant Clinic deliver medicines?", a: "No. Instant Clinic is focused on doctor discovery, consultations and appointments. Your doctor's prescription is shared with you as a PDF." },
+      { q: "What is a good Apollo 24|7 alternative for local doctors?", a: "InstantClinic focuses on verified independent doctors and clinics near you, including smaller cities, with free booking online or offline." },
+      { q: "Does InstantClinic deliver medicines?", a: "No. InstantClinic is focused on doctor discovery, consultations and appointments. Your doctor's prescription is shared with you as a PDF." },
     ],
   },
   {
@@ -79,7 +79,7 @@ export const COMPETITORS: Competitor[] = [
       { label: "Clinic visits", them: "Not the main focus", us: "Offline booking with live token tracking" },
     ],
     faqs: [
-      { q: "Can I consult a doctor on Instant Clinic instead of Tata 1mg?", a: "Yes. You can search verified doctors by specialty or city and start a video consultation over WhatsApp, or book an offline visit." },
+      { q: "Can I consult a doctor on InstantClinic instead of Tata 1mg?", a: "Yes. You can search verified doctors by specialty or city and start a video consultation over WhatsApp, or book an offline visit." },
     ],
   },
   {
@@ -99,7 +99,7 @@ export const COMPETITORS: Competitor[] = [
       { label: "Built for", them: "All businesses", us: "Healthcare only" },
     ],
     faqs: [
-      { q: "Why use Instant Clinic instead of a general directory?", a: "Every Instant Clinic doctor profile shows the medical registration number, specialty and experience, and you can book a real appointment slot instead of only calling." },
+      { q: "Why use InstantClinic instead of a general directory?", a: "Every InstantClinic doctor profile shows the medical registration number, specialty and experience, and you can book a real appointment slot instead of only calling." },
     ],
   },
 ];

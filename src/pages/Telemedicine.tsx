@@ -1,3 +1,4 @@
+import { drName } from "@/lib/doctorName";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -80,7 +81,7 @@ const faqs = [
   },
   {
     q: "What is telemedicine?",
-    a: "Telemedicine is medical consultation delivered remotely — by video call, phone or chat — instead of an in-person clinic visit. On Instant Clinic you consult a verified Indian doctor online and receive a digital prescription without leaving home.",
+    a: "Telemedicine is medical consultation delivered remotely — by video call, phone or chat — instead of an in-person clinic visit. On InstantClinic you consult a verified Indian doctor online and receive a digital prescription without leaving home.",
   },
   {
     q: "Is telemedicine legal in India?",
@@ -88,7 +89,7 @@ const faqs = [
   },
   {
     q: "Which telemedicine platform should I use in India?",
-    a: "Look for verified doctor registration numbers, transparent fees, digital prescriptions and follow-up support. Instant Clinic shows the registration number and experience of every doctor, publishes the fee before you pay, and includes follow-up chat.",
+    a: "Look for verified doctor registration numbers, transparent fees, digital prescriptions and follow-up support. InstantClinic shows the registration number and experience of every doctor, publishes the fee before you pay, and includes follow-up chat.",
   },
   {
     q: "What can a telemedicine doctor treat?",
@@ -96,7 +97,7 @@ const faqs = [
   },
   {
     q: "How much does an online telemedicine consultation cost?",
-    a: "Each doctor sets their own fee, shown on their profile. Fees on Instant Clinic start from ₹100, and you see the exact amount before you pay.",
+    a: "Each doctor sets their own fee, shown on their profile. Fees on InstantClinic start from ₹100, and you see the exact amount before you pay.",
   },
   {
     q: "Can I book an in-clinic visit instead?",
@@ -119,7 +120,7 @@ const Telemedicine = () => {
 
   useEffect(() => {
     applySeo({
-      title: "Online Doctor India: Online Consultation from ₹100 | Instant Clinic",
+      title: "Online Doctor India: Online Consultation from ₹100 | InstantClinic",
       description:
         "Find an online doctor in India for video or chat consultations. Compare verified profiles and fees, prepare your symptoms and learn what to ask your doctor.",
       canonical: PAGE_URL,
@@ -145,7 +146,7 @@ const Telemedicine = () => {
         "best telemedicine platform India",
         "doctor near me",
         "best doctor online",
-        "Instant Clinic telemedicine",
+        "InstantClinic telemedicine",
         "digital prescription India",
         "video consultation doctor",
       ],
@@ -160,13 +161,13 @@ const Telemedicine = () => {
           name: "Telemedicine in India — online doctor consultation",
           url: PAGE_URL,
           description:
-            "How telemedicine works in India and how to consult a verified doctor online through Instant Clinic.",
+            "How telemedicine works in India and how to consult a verified doctor online through InstantClinic.",
         }),
         {
           "@context": "https://schema.org",
           "@type": "Service",
           serviceType: "Telemedicine",
-          name: "Instant Clinic telemedicine consultation",
+          name: "InstantClinic telemedicine consultation",
           url: PAGE_URL,
           provider: { "@id": `${SITE}/#organization` },
           areaServed: { "@type": "Country", name: "India" },
@@ -201,8 +202,8 @@ const Telemedicine = () => {
         "geo.region": "IN",
         "geo.placename": "India",
         language: "en-IN",
-        author: "Instant Clinic",
-        publisher: "Instant Clinic",
+        author: "InstantClinic",
+        publisher: "InstantClinic",
       },
     });
   }, []);
@@ -222,7 +223,7 @@ const Telemedicine = () => {
             Online doctor India: telemedicine and online consultation with verified doctors
           </h1>
           <p className="text-muted-foreground mt-4 max-w-2xl text-lg">
-            Need an online doctor in India? Instant Clinic is a telemedicine platform built for Indian patients. Talk to a verified
+            Need an online doctor in India? InstantClinic is a telemedicine platform built for Indian patients. Talk to a verified
             doctor by video or chat at an available appointment time. Compare fees before booking,
             prepare your symptoms and questions, and discuss whether a prescription or in-person examination is appropriate.
           </p>
@@ -245,7 +246,7 @@ const Telemedicine = () => {
           </div>
 
           <section className="mt-14">
-            <h2 className="font-display text-2xl font-semibold tracking-tight">How telemedicine works on Instant Clinic</h2>
+            <h2 className="font-display text-2xl font-semibold tracking-tight">How telemedicine works on InstantClinic</h2>
             <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
               {STEPS.map((s) => (
                 <Card key={s.title} className="p-5">
@@ -267,14 +268,14 @@ const Telemedicine = () => {
                       <div className="flex items-start gap-3">
                         <Avatar className="w-12 h-12 ring-2 ring-border">
                           {d.photo_url && (
-                            <AvatarImage src={d.photo_url} alt={`Dr. ${d.full_name}, ${d.specialty ?? "doctor"} on Instant Clinic`} className="object-cover" />
+                            <AvatarImage src={d.photo_url} alt={`${drName(d.full_name)}, ${d.specialty ?? "doctor"} on InstantClinic`} className="object-cover" />
                           )}
                           <AvatarFallback className="bg-gradient-hero text-primary-foreground">
                             <Stethoscope className="w-5 h-5" />
                           </AvatarFallback>
                         </Avatar>
                         <div className="min-w-0">
-                          <h3 className="font-semibold truncate">Dr. {d.full_name}</h3>
+                          <h3 className="font-semibold truncate">{drName(d.full_name)}</h3>
                           {d.specialty && (
                             <Badge variant="secondary" className="mt-1 text-xs font-normal">{d.specialty}</Badge>
                           )}

@@ -51,7 +51,7 @@ export const applySeo = ({
   keywords,
   robots,
   jsonLd,
-  siteName = "Instant Clinic",
+  siteName = "InstantClinic",
   locale = "en_IN",
   twitterSite,
   extraMeta,

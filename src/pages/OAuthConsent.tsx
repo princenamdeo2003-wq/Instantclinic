@@ -24,8 +24,8 @@ const OAuthConsent = () => {
 
   useEffect(() => {
     applySeo({
-      title: "Authorize app access — Instant Clinic",
-      description: "Approve or deny access for an app connecting to your Instant Clinic account.",
+      title: "Authorize app access — InstantClinic",
+      description: "Approve or deny access for an app connecting to your InstantClinic account.",
       canonical: "https://www.instantclinic.online/.lovable/oauth/consent",
       robots: "noindex, nofollow",
     });
@@ -93,15 +93,15 @@ const OAuthConsent = () => {
         <CardHeader>
           <div className="flex items-center gap-2 text-primary">
             <ShieldCheck className="h-5 w-5" />
-            <span className="text-sm font-medium">Instant Clinic</span>
+            <span className="text-sm font-medium">InstantClinic</span>
           </div>
           <CardTitle>
-            {error ? "Authorization problem" : `Connect ${clientName} to Instant Clinic`}
+            {error ? "Authorization problem" : `Connect ${clientName} to InstantClinic`}
           </CardTitle>
           <CardDescription>
             {error
               ? error
-              : `${clientName} will be able to use Instant Clinic tools as you.`}
+              : `${clientName} will be able to use InstantClinic tools as you.`}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -134,7 +134,7 @@ const OAuthConsent = () => {
                 </ul>
               )}
               <p className="text-xs text-muted-foreground">
-                This does not bypass Instant Clinic's permissions or backend policies.
+                This does not bypass InstantClinic's permissions or backend policies.
               </p>
               <div className="flex gap-2 pt-2">
                 <Button disabled={busy} onClick={() => decide(true)} className="flex-1">

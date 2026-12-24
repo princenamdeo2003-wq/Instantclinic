@@ -17,16 +17,16 @@ const CompetitorAlternative = () => {
     if (!c) return;
     const url = `${SITE_URL}/alternatives/${c.slug}`;
     applySeo({
-      title: `${c.name} alternative in India — Instant Clinic`,
-      description: `Looking for a ${c.name} alternative? Compare Instant Clinic: free verified doctor listings, offline token tracking and WhatsApp video consultations.`,
+      title: `${c.name} alternative in India — InstantClinic`,
+      description: `Looking for a ${c.name} alternative? Compare InstantClinic: free verified doctor listings, offline token tracking and WhatsApp video consultations.`,
       canonical: url,
       keywords: c.keywords,
       type: "article",
       jsonLd: [
         webPageSchema({
-          name: `Instant Clinic vs ${c.name}`,
+          name: `InstantClinic vs ${c.name}`,
           url,
-          description: `An honest comparison of Instant Clinic and ${c.name} for patients and doctors in India.`,
+          description: `An honest comparison of InstantClinic and ${c.name} for patients and doctors in India.`,
         }),
         breadcrumbSchema([
           { name: "Home", url: "/" },
@@ -60,13 +60,13 @@ const CompetitorAlternative = () => {
           </nav>
 
           <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
-            {c.name} alternative in India: how Instant Clinic compares
+            {c.name} alternative in India: how InstantClinic compares
           </h1>
           <p className="mt-4 text-muted-foreground">{c.about}</p>
           <p className="mt-3 text-muted-foreground">
-            Instant Clinic is a free doctor discovery and appointment platform built for Indian
+            InstantClinic is a free doctor discovery and appointment platform built for Indian
             patients and independent doctors — including smaller cities. Below is a plain comparison
-            so you can decide what fits you. Instant Clinic is not affiliated with {c.name};
+            so you can decide what fits you. InstantClinic is not affiliated with {c.name};
             all names belong to their respective owners.
           </p>
 
@@ -77,7 +77,7 @@ const CompetitorAlternative = () => {
                 <tr>
                   <th className="text-left p-3 font-semibold">What matters</th>
                   <th className="text-left p-3 font-semibold">{c.name}</th>
-                  <th className="text-left p-3 font-semibold">Instant Clinic</th>
+                  <th className="text-left p-3 font-semibold">InstantClinic</th>
                 </tr>
               </thead>
               <tbody>
@@ -92,7 +92,7 @@ const CompetitorAlternative = () => {
             </table>
           </div>
 
-          <h2 className="mt-10 text-2xl font-semibold">Why patients choose Instant Clinic</h2>
+          <h2 className="mt-10 text-2xl font-semibold">Why patients choose InstantClinic</h2>
           <ul className="mt-4 space-y-2 text-sm">
             {[
               "Every doctor profile shows medical registration number, specialty and experience",
@@ -119,7 +119,7 @@ const CompetitorAlternative = () => {
           </div>
 
           <div className="mt-12 rounded-lg border p-6 bg-muted/40">
-            <h2 className="text-xl font-semibold">Try Instant Clinic today</h2>
+            <h2 className="text-xl font-semibold">Try InstantClinic today</h2>
             <div className="mt-4 flex flex-wrap gap-3">
               <Button asChild><Link to="/doctors">Find a verified doctor</Link></Button>
               <Button asChild variant="outline"><Link to="/for-doctors">Doctors: list free</Link></Button>

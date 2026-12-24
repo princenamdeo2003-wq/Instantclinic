@@ -24,19 +24,21 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { HelpCircle } from "lucide-react";
 import PatientConsultationGuide from "@/components/site/PatientConsultationGuide";
 import { PATIENT_GUIDANCE_FAQS } from "@/lib/patientGuidance";
+import { PAGE_META } from "@/lib/seoLanding";
+import { Link } from "react-router-dom";
 
 const HOMEPAGE_FAQS = [
   {
-    q: "What is Instant Clinic?",
-    a: "Instant Clinic is an online healthcare platform that connects patients in India with verified doctors for online video consultations, chat-based follow-ups and in-clinic appointments according to each doctor’s listed availability.",
+    q: "What is InstantClinic?",
+    a: "InstantClinic is an online healthcare platform that connects patients in India with verified doctors for online video consultations, chat-based follow-ups and in-clinic appointments according to each doctor’s listed availability.",
   },
   {
     q: "How do I book an online doctor consultation?",
     a: "Browse verified doctors by specialty or city, pick a time slot that works for you, pay the consultation fee securely via UPI (GPay, PhonePe, Paytm), and join the video call from your browser at the booked time. No app download required.",
   },
   {
-    q: "Are the doctors on Instant Clinic verified?",
-    a: "Yes. Every doctor on Instant Clinic is manually verified by our team — including their medical registration number, qualifications and clinic details — before their profile goes live.",
+    q: "Are the doctors on InstantClinic verified?",
+    a: "Yes. Every doctor on InstantClinic is manually verified by our team — including their medical registration number, qualifications and clinic details — before their profile goes live.",
   },
   {
     q: "How much does an online consultation cost?",
@@ -52,12 +54,12 @@ const HOMEPAGE_FAQS = [
   },
   ...PATIENT_GUIDANCE_FAQS,
   {
-    q: "How can I find a doctor near me on Instant Clinic?",
+    q: "How can I find a doctor near me on InstantClinic?",
     a: "Choose a city below to see approved doctors whose saved practice addresses name that city. Check the doctor's profile for their exact address, fees and appointment options; an online consultation does not require a nearby clinic.",
   },
   {
-    q: "Where is Instant Clinic near me?",
-    a: `Instant Clinic's confirmed contact address is ${CLINIC_NAP.street}, ${CLINIC_NAP.city}, ${CLINIC_NAP.region}, ${CLINIC_NAP.country}. Use the contact card's Google Maps link to view the supplied location. Other city blocks show doctors' practice cities, not Instant Clinic branches; confirm in-person arrangements before travelling.`,
+    q: "Where is InstantClinic near me?",
+    a: `InstantClinic's confirmed contact address is ${CLINIC_NAP.street}, ${CLINIC_NAP.city}, ${CLINIC_NAP.region}, ${CLINIC_NAP.country}. Use the contact card's Google Maps link to view the supplied location. Other city blocks show doctors' practice cities, not InstantClinic branches; confirm in-person arrangements before travelling.`,
   },
 ];
 
@@ -74,15 +76,14 @@ const Index = () => {
   useEffect(() => {
     const origin = "https://www.instantclinic.online";
     applySeo({
-      title: "Online Doctor Consultation in India | Book Verified Doctors — Instant Clinic",
-      description:
-        "Find doctors in India by specialty and city. Compare doctor profiles, consultation fees and available appointment options, then book an online or in-clinic visit with Instant Clinic.",
+      title: PAGE_META.home.title,
+      description: PAGE_META.home.description,
       canonical: `${origin}/`,
       keywords: [
         "online doctor consultation","online doctor","doctor online","consult doctor online",
         "book doctor appointment online","video consultation doctor India",
         "doctor on call","digital prescription","online prescription","telemedicine India",
-        "telehealth India","Instant Clinic","instantclinic","instant doctor","online clinic",
+        "telehealth India","InstantClinic","instantclinic","instant doctor","online clinic",
         "virtual doctor visit","chat with doctor online","ask a doctor online",
         "general physician online","online pediatrician","online dermatologist",
         "online gynecologist","online psychiatrist","online cardiologist","skin doctor online",
@@ -98,19 +99,22 @@ const Index = () => {
         {
           "@context": "https://schema.org",
           "@type": "Organization",
-          name: "Instant Clinic",
+          name: "InstantClinic",
           url: origin,
           logo: `${origin}/logo.jpeg`,
           image: `${origin}/logo.jpeg`,
           sameAs: ["https://www.instantclinic.online"],
           description:
-            "Instant Clinic connects patients with verified doctors for online video consultations, chat and in-clinic visits across India.",
+            "InstantClinic connects patients with verified doctors for online video consultations, chat and in-clinic visits across India.",
           identifier: {
             "@type": "PropertyValue",
             name: "MSME Udyam Registration Number",
             value: "UDYAM-MP-40-0034929",
           },
           email: "drprince@instantclinic.online",
+          founder: { "@type": "Person", name: "Dr Prince Namdeo" },
+          areaServed: "IN",
+          knowsLanguage: ["hi", "en"],
           contactPoint: {
             "@type": "ContactPoint",
             contactType: "customer support",
@@ -123,10 +127,10 @@ const Index = () => {
         {
           "@context": "https://schema.org",
           "@type": "WebSite",
-          name: "Instant Clinic",
+          name: "InstantClinic",
           url: origin,
-          inLanguage: "en-IN",
-          publisher: { "@type": "Organization", name: "Instant Clinic", url: origin },
+          inLanguage: ["hi-IN", "en-IN"],
+          publisher: { "@type": "Organization", name: "InstantClinic", url: origin },
           potentialAction: {
             "@type": "SearchAction",
             target: `${origin}/doctors?q={search_term_string}`,
@@ -137,7 +141,7 @@ const Index = () => {
           "@context": "https://schema.org",
           "@type": "Service",
           serviceType: "Online Doctor Consultation",
-          provider: { "@type": "Organization", name: "Instant Clinic", url: origin },
+          provider: { "@type": "Organization", name: "InstantClinic", url: origin },
           areaServed: { "@type": "Country", name: "India" },
           audience: { "@type": "PeopleAudience", name: "Patients in India" },
         },
@@ -173,6 +177,15 @@ const Index = () => {
       <DoctorSearch />
       <FeaturedDoctors />
       <LocalCities id="home-cities" cityBlocks />
+      <section aria-label="Bhopal aur diabetes/thyroid ke doctors" className="container max-w-3xl pb-12 text-center">
+        <p className="text-muted-foreground leading-relaxed">
+          Madhya Pradesh se hain?{" "}
+          <Link to="/doctors/in/bhopal" className="font-medium text-primary underline underline-offset-4">Bhopal mein online doctor</Link>{" "}
+          dekhiye. Sugar, thyroid ya hormone ki problem ke liye{" "}
+          <Link to="/doctors/specialty/endocrinology" className="font-medium text-primary underline underline-offset-4">Diabetes/thyroid specialist</Link>{" "}
+          se consultation book kar sakte hain.
+        </p>
+      </section>
       <FeaturedHospitals />
       <HowItWorks />
       <PatientConsultationGuide />
@@ -191,7 +204,7 @@ const Index = () => {
             Healthcare, Anytime. Anywhere.
           </h2>
           <p className="text-muted-foreground leading-relaxed mb-7 max-w-2xl mx-auto">
-            Instant Clinic was founded by Dr. Prince Namdeo (MBBS) to make quality healthcare accessible, affordable,
+            InstantClinic was founded by Dr. Prince Namdeo (MBBS) to make quality healthcare accessible, affordable,
             and convenient. We connect patients with verified doctors through secure online consultations across India.
           </p>
           <a
@@ -213,7 +226,7 @@ const Index = () => {
             Frequently asked questions about online doctor consultations
           </h2>
           <p className="text-muted-foreground mb-8">
-            Everything you need to know about booking verified doctors on Instant Clinic.
+            Everything you need to know about booking verified doctors on InstantClinic.
           </p>
           <Accordion type="single" collapsible className="w-full">
             {HOMEPAGE_FAQS.map((f, i) => (
@@ -231,9 +244,9 @@ const Index = () => {
       </section>
 
       <section aria-labelledby="clinic-near-me-heading" className="container mx-auto max-w-3xl px-4 py-12">
-        <h2 id="clinic-near-me-heading" className="font-display text-2xl font-semibold mb-3">Looking for Instant Clinic near me?</h2>
+        <h2 id="clinic-near-me-heading" className="font-display text-2xl font-semibold mb-3">Looking for InstantClinic near me?</h2>
         <p className="text-muted-foreground mb-6">Our confirmed contact address is in {CLINIC_NAP.city}. View the supplied location on Google Maps below and contact us to confirm in-person arrangements before travelling; online consultation times depend on your chosen doctor's slots.</p>
-        <LocalBusinessCard heading="Instant Clinic — Bhopal address, contact & hours" />
+        <LocalBusinessCard heading="InstantClinic — Bhopal address, contact & hours" />
       </section>
 
       <CTA />

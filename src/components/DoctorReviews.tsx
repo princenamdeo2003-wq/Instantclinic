@@ -1,3 +1,4 @@
+import { drName } from "@/lib/doctorName";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
@@ -142,7 +143,7 @@ const DoctorReviews = ({ doctorId, doctorName }: { doctorId: string; doctorName?
     <section className="mt-10" aria-labelledby="reviews-heading">
       <div className="flex flex-wrap items-center gap-3 mb-3">
         <h2 id="reviews-heading" className="font-display text-xl font-semibold">
-          Patient reviews{doctorName ? ` for Dr. ${doctorName}` : ""}
+          Patient reviews{doctorName ? ` for ${drName(doctorName)}` : ""}
         </h2>
         {count > 0 && (
           <div className="flex items-center gap-2">

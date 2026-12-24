@@ -35,10 +35,10 @@ const CTA = () => {
             </h2>
             <p className="mt-5 text-primary-foreground/90 text-lg">
               {patients === null
-                ? "Join the patients getting better, faster care with Instant Clinic."
+                ? "Join the patients getting better, faster care with InstantClinic."
                 : `Join ${patients.toLocaleString("en-IN")} registered ${
                     patients === 1 ? "patient" : "patients"
-                  } getting better, faster care with Instant Clinic.`}
+                  } getting better, faster care with InstantClinic.`}
             </p>
             <div className="mt-9 flex flex-wrap justify-center gap-3">
               <a href="/auth">

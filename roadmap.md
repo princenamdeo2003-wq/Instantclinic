@@ -13,3 +13,5 @@
 - [x] Verify consent, emergency blocking, AI assessment and phone/desktop screens.
 - [x] Record starter-only clinician review limitations and clinical validation requirement.
 - [x] Apply the uploaded SEO upgrade (accurate wording, Organization schema, noindex for empty city/specialty pages, sitemap city allowlist); Indrapuri stays under Bhopal per owner.
+
+- [x] Dec 24 SEO + content upgrade: exact titles/meta, Bhopal and endocrinology landing copy, single sitemap, robots, "Dr. Dr." fix, brand spelling, static HTML for key pages; preview only, not published.

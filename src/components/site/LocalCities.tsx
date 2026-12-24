@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { MapPin, ArrowRight, ExternalLink } from "lucide-react";
 import { PRACTICE_CITIES, practiceCityMapUrl } from "@/lib/practiceCities";
@@ -6,7 +5,6 @@ import { Button } from "@/components/ui/button";
 
 export const INDIA_CITIES = PRACTICE_CITIES;
 
-const SITE = "https://www.instantclinic.online";
 const slug = (c: string) => c.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
 export const localSeoKeywords = [
@@ -15,21 +13,6 @@ export const localSeoKeywords = [
 ];
 
 const LocalCities = ({ id = "local-cities", cityBlocks = false }: { id?: string; cityBlocks?: boolean }) => {
-  useEffect(() => {
-    const s = document.createElement("script");
-    s.type = "application/ld+json";
-    s.dataset.localSeo = id;
-    s.text = JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      name: "Instant Clinic",
-      url: SITE,
-      areaServed: INDIA_CITIES.map((c) => ({ "@type": "City", name: c, containedInPlace: { "@type": "Country", name: "India" } })),
-    });
-    document.head.appendChild(s);
-    return () => s.remove();
-  }, [id]);
-
   return (
     <section aria-labelledby={`${id}-heading`} className="container mx-auto px-4 py-14">
       <h2 id={`${id}-heading`} className="font-display text-3xl font-semibold tracking-tight mb-3">
@@ -66,7 +49,7 @@ const LocalCities = ({ id = "local-cities", cityBlocks = false }: { id?: string;
               );
             })}
           </ul>
-          <p className="text-sm text-muted-foreground mt-5">City Maps links show the city, not an Instant Clinic branch. For a clinic visit, confirm the practice address and availability on the doctor's profile.</p>
+          <p className="text-sm text-muted-foreground mt-5">City Maps links show the city, not an InstantClinic branch. For a clinic visit, confirm the practice address and availability on the doctor's profile.</p>
         </>
       ) : (
       <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">

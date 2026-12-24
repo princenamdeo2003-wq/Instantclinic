@@ -1,3 +1,4 @@
+import { drName } from "@/lib/doctorName";
 import { useEffect, useMemo, useState } from "react";
 import { DashboardShell } from "@/components/DashboardShell";
 import { supabase } from "@/integrations/supabase/client";
@@ -74,8 +75,8 @@ const Hospital = () => {
 
   useEffect(() => {
     applySeo({
-      title: "Hospital & Clinic Dashboard | Instant Clinic",
-      description: "Manage your hospital or clinic profile, doctors and social media posts on Instant Clinic.",
+      title: "Hospital & Clinic Dashboard | InstantClinic",
+      description: "Manage your hospital or clinic profile, doctors and social media posts on InstantClinic.",
       robots: "noindex, nofollow",
     });
   }, []);
@@ -345,7 +346,7 @@ const Hospital = () => {
           <Card className="p-4 flex items-start gap-3 bg-secondary/50">
             <ShieldCheck className="w-5 h-5 text-primary mt-0.5" />
             <p className="text-sm text-muted-foreground">
-              Your registration is under review. Once approved, your page and social posts become visible on Instant Clinic.
+              Your registration is under review. Once approved, your page and social posts become visible on InstantClinic.
             </p>
           </Card>
         )}
@@ -378,7 +379,7 @@ const Hospital = () => {
                 {results.map((d) => (
                   <div key={d.id} className="flex items-center justify-between gap-3 rounded-xl border border-border/60 p-3">
                     <div className="min-w-0">
-                      <div className="font-medium truncate">Dr. {d.name}</div>
+                      <div className="font-medium truncate">{drName(d.name)}</div>
                       <div className="text-xs text-muted-foreground truncate">{d.specialty}{d.experience_years ? ` · ${d.experience_years} yrs` : ""}</div>
                     </div>
                     <Button size="sm" variant={memberIds.has(d.id) ? "ghost" : "hero"} disabled={memberIds.has(d.id)} onClick={() => addDoctor(d.id)}>
@@ -386,7 +387,7 @@ const Hospital = () => {
                     </Button>
                   </div>
                 ))}
-                {!results.length && <p className="text-sm text-muted-foreground">Search to list verified doctors on Instant Clinic.</p>}
+                {!results.length && <p className="text-sm text-muted-foreground">Search to list verified doctors on InstantClinic.</p>}
               </div>
             </Card>
 
@@ -395,7 +396,7 @@ const Hospital = () => {
               {members.map((m) => (
                 <div key={m.id} className="flex items-center justify-between gap-3 rounded-xl border border-border/60 p-3">
                   <div className="min-w-0">
-                    <div className="font-medium truncate">Dr. {m.name}</div>
+                    <div className="font-medium truncate">{drName(m.name)}</div>
                     <div className="text-xs text-muted-foreground truncate">{m.doctors?.specialty}</div>
                   </div>
                   <Button size="sm" variant="ghost" onClick={() => removeDoctor(m.id)}>

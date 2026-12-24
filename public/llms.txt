@@ -1,17 +1,17 @@
-# Instant Clinic
+# InstantClinic
 
-> Instant Clinic helps patients in India discover doctor profiles, compare consultation fees and book online or in-clinic appointments. Appointment availability is set by each doctor.
+> InstantClinic helps patients in India discover doctor profiles, compare consultation fees and book online or in-clinic appointments. Appointment availability is set by each doctor.
 
-Instant Clinic is a telemedicine platform that lets patients book verified doctors for video consultations, secure chat, or in-person clinic visits. Doctors manage appointments, issue prescriptions, and grow their practice through public profiles.
+InstantClinic is a telemedicine platform that lets patients book verified doctors for video consultations, secure chat, or in-person clinic visits. Doctors manage appointments, issue prescriptions, and grow their practice through public profiles.
 
 ## Pages
 
-- [Home](/): Overview of Instant Clinic services, featured doctors, pricing, and how the platform works.
+- [Home](/): Overview of InstantClinic services, featured doctors, pricing, and how the platform works.
 - [Browse doctors](/doctors): Searchable directory of verified doctors across specialties and cities.
-- [Sign in / Sign up](/auth): Patient and doctor account access.
 
 ## Optional
 
 - [Browse by specialty](/doctors/specialty/general-physician): Filter doctors by medical specialty.
-- [Browse by city](/doctors/in/mumbai): Filter doctors by city.
-- [Doctor profile example](/d/1): Public doctor profile with bio, specialties, fees, and booking.
+- [Doctors in Bhopal](/doctors/in/bhopal): Doctors with practice addresses in Bhopal.
+- [Endocrinology](/doctors/specialty/endocrinology): Diabetes, thyroid and hormone consultations.
+- [Doctor profile example](/d/77f3623b-bf85-4741-8661-ab071d70bacb/dr-prince-namdeo): Public doctor profile with qualifications, fee and booking.

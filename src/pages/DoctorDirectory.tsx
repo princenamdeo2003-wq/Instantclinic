@@ -56,9 +56,9 @@ const DoctorDirectory = () => {
 
   useEffect(() => {
     applySeo({
-      title: "Doctor Directory — All Verified Doctors | Instant Clinic",
+      title: "Doctor Directory — All Verified Doctors | InstantClinic",
       description:
-        "Consult a doctor near you or an online doctor in your city. Browse verified doctors across India with photos, specialties and fees, and book online or in-clinic.",
+        "Consult a doctor near you or an online doctor in your city. Browse verified doctors across India with photos, specialties and fees. Book online or in-clinic.",
       canonical: PAGE_URL,
       image: `${SITE}/og-image.jpg`,
       imageWidth: 1200,
@@ -72,7 +72,7 @@ const DoctorDirectory = () => {
         "book doctor appointment online",
         "online doctor consultation",
         "verified doctors India",
-        "Instant Clinic doctors",
+        "InstantClinic doctors",
       ],
       jsonLd: [
         organizationSchema,
@@ -84,11 +84,11 @@ const DoctorDirectory = () => {
         {
           "@context": "https://schema.org",
           "@type": "CollectionPage",
-          name: "Doctor Directory — Instant Clinic",
+          name: "Doctor Directory — InstantClinic",
           url: PAGE_URL,
           description:
-            "Complete directory of verified doctors on Instant Clinic with photos, specialties, fees and direct booking links.",
-          isPartOf: { "@type": "WebSite", name: "Instant Clinic", url: SITE },
+            "Complete directory of verified doctors on InstantClinic with photos, specialties, fees and direct booking links.",
+          isPartOf: { "@type": "WebSite", name: "InstantClinic", url: SITE },
         },
       ],
     });
@@ -113,7 +113,7 @@ const DoctorDirectory = () => {
             Doctor Directory
           </h1>
           <p className="mt-2 max-w-2xl text-muted-foreground">
-            Every verified doctor on Instant Clinic — with photo, specialty,
+            Every verified doctor on InstantClinic — with photo, specialty,
             consultation fee and a direct booking link. All doctors are
             manually verified before their profile goes live.
           </p>
@@ -216,13 +216,13 @@ const DoctorDirectory = () => {
         <LocalCities id="directory-cities" />
 
         <div className="mt-10">
-          <LocalBusinessCard heading="Instant Clinic — address, contact & hours" />
+          <LocalBusinessCard heading="InstantClinic — address, contact & hours" />
         </div>
 
         <p className="mt-10 text-center text-sm text-muted-foreground">
           Are you a doctor?{" "}
           <Link to="/for-doctors" className="font-medium text-primary hover:underline">
-            Join Instant Clinic
+            Join InstantClinic
           </Link>{" "}
           and get listed in this directory.
         </p>

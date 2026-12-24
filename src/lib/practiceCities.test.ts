@@ -15,8 +15,12 @@ describe("approved practice cities", () => {
     expect(extractPracticeCity(address)).toBe(city);
   });
 
-  it("does not guess a city from a neighborhood or missing address", () => {
-    expect(extractPracticeCity("Anant shree hospital indrapuri")).toBeNull();
+  it("keeps Indrapuri under Bhopal, as the owner confirmed", () => {
+    expect(extractPracticeCity("Anant shree hospital indrapuri")).toBe("Bhopal");
+  });
+
+  it("does not guess a city from an unknown neighborhood or missing address", () => {
+    expect(extractPracticeCity("Shop 4, Rajendra Nagar")).toBeNull();
     expect(extractPracticeCity(null)).toBeNull();
   });
 

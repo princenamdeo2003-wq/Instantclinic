@@ -1,3 +1,4 @@
+import { drName } from "@/lib/doctorName";
 import { useRef, useState } from "react";
 import { QRCodeCanvas } from "qrcode.react";
 import { Button } from "@/components/ui/button";
@@ -37,8 +38,8 @@ export const DoctorShareCard = ({ doctorId, doctorName, specialty }: Props) => {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: `Dr. ${doctorName} — Instant Clinic`,
-          text: `Book a video consultation with Dr. ${doctorName}${specialty ? `, ${specialty}` : ""}.`,
+          title: `${drName(doctorName)} — InstantClinic`,
+          text: `Book a video consultation with ${drName(doctorName)}${specialty ? `, ${specialty}` : ""}.`,
           url,
         });
       } catch {
@@ -54,7 +55,7 @@ export const DoctorShareCard = ({ doctorId, doctorName, specialty }: Props) => {
     const dataUrl = canvas?.toDataURL("image/png") ?? "";
     const w = window.open("", "_blank", "width=720,height=900");
     if (!w) return;
-    w.document.write(`<!doctype html><html><head><title>Dr. ${doctorName} — QR Poster</title>
+    w.document.write(`<!doctype html><html><head><title>${drName(doctorName)} — QR Poster</title>
       <style>
         @page { size: A4; margin: 18mm; }
         body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto; color: #0f172a; text-align: center; margin: 0; padding: 24px; }
@@ -66,13 +67,13 @@ export const DoctorShareCard = ({ doctorId, doctorName, specialty }: Props) => {
         .cta { margin-top: 28px; font-size: 18px; font-weight: 600; }
         .foot { margin-top: 36px; font-size: 12px; color: #94a3b8; }
       </style></head><body>
-      <div class="badge">Instant Clinic</div>
-      <h1>Dr. ${doctorName}</h1>
+      <div class="badge">InstantClinic</div>
+      <h1>${drName(doctorName)}</h1>
       ${specialty ? `<div class="specialty">${specialty}</div>` : ""}
       <img src="${dataUrl}" alt="QR" />
       <div class="cta">📱 Scan to book a video consultation</div>
       <div class="url">${url}</div>
-      <div class="foot">Powered by Instant Clinic · Doctor booking platform</div>
+      <div class="foot">Powered by InstantClinic · Doctor booking platform</div>
       <script>window.onload=()=>{setTimeout(()=>window.print(),300);}</script>
       </body></html>`);
     w.document.close();
@@ -121,7 +122,7 @@ export const DoctorShareCard = ({ doctorId, doctorName, specialty }: Props) => {
           </DialogTrigger>
           <DialogContent className="max-w-sm">
             <DialogHeader>
-              <DialogTitle>Dr. {doctorName}</DialogTitle>
+              <DialogTitle>{drName(doctorName)}</DialogTitle>
             </DialogHeader>
             <div className="flex justify-center p-4">
               <QRCodeCanvas value={url} size={280} level="H" includeMargin />

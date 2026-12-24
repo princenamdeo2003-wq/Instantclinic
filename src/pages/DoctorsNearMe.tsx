@@ -1,3 +1,4 @@
+import { drName } from "@/lib/doctorName";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -44,7 +45,7 @@ const TOP_SPECIALTIES = [
 
 const faqs = [
   {
-    q: "How do I find the best doctor near me on Instant Clinic?",
+    q: "How do I find the best doctor near me on InstantClinic?",
     a: "Search by city or specialty, review the doctor profile and registration details shown, then check available appointment slots.",
   },
   {
@@ -53,7 +54,7 @@ const faqs = [
   },
   {
     q: "Can I book an online consultation with a doctor near me?",
-    a: "Absolutely. Most doctors on Instant Clinic offer secure video consultations. Choose a slot, pay by UPI, and join the call via WhatsApp or the browser link.",
+    a: "Absolutely. Most doctors on InstantClinic offer secure video consultations. Choose a slot, pay by UPI, and join the call via WhatsApp or the browser link.",
   },
   {
     q: "Do you show patient reviews for each doctor?",
@@ -86,9 +87,9 @@ const DoctorsNearMe = () => {
   }, [doctors]);
 
   useEffect(() => {
-    const title = "Doctor Near Me — Best Verified Doctors | Instant Clinic";
+    const title = "Doctor Near Me — Best Verified Doctors | InstantClinic";
     const description =
-      "Browse doctor profiles on Instant Clinic, compare consultation fees and locations, and check each doctor’s listed availability for online or in-clinic appointments.";
+      "Browse doctor profiles on InstantClinic, compare consultation fees and locations, and check each doctor’s listed availability for online or in-clinic appointments.";
 
     const itemList = {
       "@context": "https://schema.org",
@@ -101,7 +102,7 @@ const DoctorsNearMe = () => {
           "@type": "Physician",
           "@id": `${SITE}/d/${d.id}`,
           url: `${SITE}${doctorPath(d.id, d.full_name)}`,
-          name: `Dr. ${d.full_name}`,
+          name: `${drName(d.full_name)}`,
           ...(d.specialty ? { medicalSpecialty: d.specialty } : {}),
           ...(d.photo_url ? { image: d.photo_url } : {}),
           ...(d.address
@@ -137,7 +138,7 @@ const DoctorsNearMe = () => {
       canonical: PAGE_URL,
       image: `${SITE}/og-image.jpg`,
       type: "website",
-      siteName: "Instant Clinic",
+      siteName: "InstantClinic",
       locale: "en_IN",
       twitterSite: "@instantclinic",
       keywords: [
@@ -178,10 +179,10 @@ const DoctorsNearMe = () => {
         distribution: "global",
         coverage: "Worldwide",
         "revisit-after": "3 days",
-        author: "Instant Clinic",
-        publisher: "Instant Clinic",
+        author: "InstantClinic",
+        publisher: "InstantClinic",
         "DC.language": "en-IN",
-        "DC.publisher": "Instant Clinic",
+        "DC.publisher": "InstantClinic",
         "DC.subject": "Best doctor near me",
         "DC.type": "Service",
       },
@@ -225,13 +226,13 @@ const DoctorsNearMe = () => {
                     <Card className="p-5 h-full hover:shadow-elegant transition-shadow">
                       <div className="flex items-start gap-3">
                         <Avatar className="w-14 h-14 ring-2 ring-border">
-                          {d.photo_url && <AvatarImage src={d.photo_url} alt={`Dr. ${d.full_name}`} className="object-cover" />}
+                          {d.photo_url && <AvatarImage src={d.photo_url} alt={`${drName(d.full_name)}`} className="object-cover" />}
                           <AvatarFallback className="bg-gradient-hero text-primary-foreground">
                             <Stethoscope className="w-5 h-5" />
                           </AvatarFallback>
                         </Avatar>
                         <div className="min-w-0">
-                          <h2 className="font-semibold truncate">Dr. {d.full_name}</h2>
+                          <h2 className="font-semibold truncate">{drName(d.full_name)}</h2>
                           {d.specialty && (
                             <Badge variant="secondary" className="mt-1 text-xs font-normal">
                               {d.specialty}
@@ -311,7 +312,7 @@ const DoctorsNearMe = () => {
 
               <section className="mt-12">
                 <Card className="p-6 bg-gradient-hero text-primary-foreground">
-                  <h2 className="font-display text-xl font-semibold">Are you a doctor? Join Instant Clinic</h2>
+                  <h2 className="font-display text-xl font-semibold">Are you a doctor? Join InstantClinic</h2>
                   <p className="mt-2 text-sm opacity-90">
                     Get found for searches like "best doctor near me" and receive direct patient bookings online and offline.
                   </p>

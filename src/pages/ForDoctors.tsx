@@ -4,6 +4,7 @@ import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
 import { Button } from "@/components/ui/button";
 import { applySeo } from "@/lib/seo";
+import { PAGE_META } from "@/lib/seoLanding";
 import { SITE_URL, breadcrumbSchema, organizationSchema, medicalWebPageSchema } from "@/lib/seoHelpers";
 import {
   Stethoscope,
@@ -63,8 +64,8 @@ const steps = [
 
 const faqs = [
   {
-    q: "Is it free for doctors to join Instant Clinic?",
-    a: "Yes. Creating a profile and listing your practice on Instant Clinic is free. There is no monthly subscription to receive appointments.",
+    q: "Is it free for doctors to join InstantClinic?",
+    a: "Yes. Creating a profile and listing your practice on InstantClinic is free. There is no monthly subscription to receive appointments.",
   },
   {
     q: "What documents do I need to register as a doctor?",
@@ -91,9 +92,8 @@ const faqs = [
 const ForDoctors = () => {
   useEffect(() => {
     applySeo({
-      title: "For Doctors | Free Online Doctor Listing in India",
-      description:
-        "Join Instant Clinic free as a verified doctor in India. Get online bookings, WhatsApp video consults, PDF prescriptions and a live clinic token queue.",
+      title: PAGE_META.forDoctors.title,
+      description: PAGE_META.forDoctors.description,
       canonical: `${SITE_URL}/for-doctors`,
       keywords: [
         "register as doctor online India",
@@ -108,10 +108,10 @@ const ForDoctors = () => {
       jsonLd: [
         organizationSchema,
         medicalWebPageSchema({
-          name: "For Doctors — Join Instant Clinic",
+          name: "For Doctors — Join InstantClinic",
           url: `${SITE_URL}/for-doctors`,
           description:
-            "Information for doctors in India about joining Instant Clinic: free listing, online and offline appointments, WhatsApp video consults and digital prescriptions.",
+            "Information for doctors in India about joining InstantClinic: free listing, online and offline appointments, WhatsApp video consults and digital prescriptions.",
           reviewedBy: { name: "Dr. Prince Namdeo", credentials: "MBBS" },
         }),
         breadcrumbSchema([
@@ -130,7 +130,7 @@ const ForDoctors = () => {
         {
           "@context": "https://schema.org",
           "@type": "HowTo",
-          name: "How to register as a doctor on Instant Clinic",
+          name: "How to register as a doctor on InstantClinic",
           step: steps.map((s, i) => ({
             "@type": "HowToStep",
             position: i + 1,
@@ -157,7 +157,7 @@ const ForDoctors = () => {
             Grow your practice online — free doctor listing in India
           </h1>
           <p className="text-lg text-muted-foreground leading-relaxed max-w-3xl mx-auto">
-            Instant Clinic gives verified doctors a free, SEO-optimised profile, online and in-clinic appointment
+            InstantClinic gives verified doctors a free, SEO-optimised profile, online and in-clinic appointment
             booking, WhatsApp video consultations, PDF prescriptions and a real-time token queue — with no monthly
             subscription.
           </p>
@@ -180,7 +180,7 @@ const ForDoctors = () => {
       <section aria-labelledby="benefits-heading" className="py-16 lg:py-24">
         <div className="container">
           <h2 id="benefits-heading" className="font-display text-2xl lg:text-4xl font-semibold tracking-tight text-center mb-12">
-            Why doctors choose Instant Clinic
+            Why doctors choose InstantClinic
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {benefits.map((b) => (
@@ -269,7 +269,7 @@ const ForDoctors = () => {
       <section aria-labelledby="cta-heading" className="py-16 lg:py-24">
         <div className="container max-w-3xl text-center">
           <h2 id="cta-heading" className="font-display text-2xl lg:text-4xl font-semibold tracking-tight mb-4">
-            Ready to see patients on Instant Clinic?
+            Ready to see patients on InstantClinic?
           </h2>
           <p className="text-muted-foreground mb-8">
             Register free, get verified, and start accepting online and in-clinic appointments from patients across

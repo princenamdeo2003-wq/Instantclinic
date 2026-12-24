@@ -26,8 +26,8 @@ const ResetPassword = () => {
   useEffect(() => {
     import("@/lib/seo").then(({ applySeo }) =>
       applySeo({
-        title: "Reset your password — Instant Clinic",
-        description: "Securely set a new password for your Instant Clinic account.",
+        title: "Reset your password — InstantClinic",
+        description: "Securely set a new password for your InstantClinic account.",
         canonical: "https://www.instantclinic.online/reset-password",
         robots: "noindex, nofollow",
       })
@@ -78,7 +78,7 @@ const ResetPassword = () => {
           <span className="grid place-items-center w-9 h-9 rounded-xl bg-gradient-hero text-primary-foreground">
             <Stethoscope className="w-4 h-4" />
           </span>
-          <span className="font-display text-lg font-semibold">Instant Clinic</span>
+          <span className="font-display text-lg font-semibold">InstantClinic</span>
         </Link>
 
         <Card className="p-6 sm:p-8">

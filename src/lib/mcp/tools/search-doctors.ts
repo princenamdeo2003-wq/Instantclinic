@@ -14,7 +14,7 @@ export default defineTool({
   name: "search_doctors",
   title: "Search doctors",
   description:
-    "Search approved doctors on Instant Clinic. Filter by specialty (partial match) and/or city (matched against the doctor's address). Returns basic profile info with a shareable link.",
+    "Search approved doctors on InstantClinic. Filter by specialty (partial match) and/or city (matched against the doctor's address). Returns basic profile info with a shareable link.",
   inputSchema: {
     specialty: z.string().trim().min(1).optional().describe("Specialty keyword, e.g. 'cardiologist'."),
     city: z.string().trim().min(1).optional().describe("City name to match against the doctor's address."),

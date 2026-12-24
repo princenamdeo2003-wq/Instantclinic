@@ -386,7 +386,7 @@ const AppointmentCard = ({
               </div>
             );
             const text = encodeURIComponent(
-              `Hi ${a.patient?.profile?.full_name ?? ""}, your Instant Clinic video consultation is starting. Please accept the WhatsApp video call.`,
+              `Hi ${a.patient?.profile?.full_name ?? ""}, your InstantClinic video consultation is starting. Please accept the WhatsApp video call.`,
             );
             return (
               <div className="mt-3 flex items-center gap-2 flex-wrap">
@@ -870,9 +870,9 @@ const Doctor = () => {
   useEffect(() => {
     import("@/lib/seo").then(({ applySeo }) =>
       applySeo({
-        title: "Doctor dashboard — Instant Clinic",
+        title: "Doctor dashboard — InstantClinic",
         description:
-          "Manage your Instant Clinic appointments, set availability and update your professional profile from the doctor dashboard.",
+          "Manage your InstantClinic appointments, set availability and update your professional profile from the doctor dashboard.",
         canonical: "https://www.instantclinic.online/doctor",
         robots: "noindex, nofollow",
       })

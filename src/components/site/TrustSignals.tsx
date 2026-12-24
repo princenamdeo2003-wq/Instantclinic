@@ -9,7 +9,7 @@ const POINTS = [
   {
     icon: ShieldCheck,
     title: "MSME registered business",
-    body: "Instant Clinic is a registered Indian business — MSME Udyam Registration Number UDYAM-MP-40-0034929 — founded by Dr. Prince Namdeo (MBBS).",
+    body: "InstantClinic is a registered Indian business — MSME Udyam Registration Number UDYAM-MP-40-0034929 — founded by Dr. Prince Namdeo (MBBS).",
   },
   {
     icon: FileCheck2,

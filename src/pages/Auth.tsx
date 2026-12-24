@@ -125,9 +125,9 @@ const Auth = () => {
 
   useEffect(() => {
     applySeo({
-      title: "Sign in or create account — Instant Clinic",
+      title: "Sign in or create account — InstantClinic",
       description:
-        "Sign in to Instant Clinic or create a free account to book verified doctors, manage appointments and access available digital prescriptions.",
+        "Sign in to InstantClinic or create a free account to book verified doctors, manage appointments and access available digital prescriptions.",
       canonical: "https://www.instantclinic.online/auth",
       robots: "noindex, follow",
     });
@@ -151,7 +151,7 @@ const Auth = () => {
     if (/access_denied|denied|cancel/i.test(text)) {
       message = "You cancelled the sign-in. Please try again when you're ready.";
     } else if (/redirect|bad_oauth_state|state/i.test(text)) {
-      message = "Sign-in couldn't return to Instant Clinic securely. Please start again from this page.";
+      message = "Sign-in couldn't return to InstantClinic securely. Please start again from this page.";
     } else if (/expired|otp_expired/i.test(text)) {
       message = "That link has expired. Request a new one and try again.";
     } else if (/provider|unsupported/i.test(text)) {
@@ -432,7 +432,7 @@ const Auth = () => {
           <span className="grid place-items-center w-10 h-10 rounded-xl bg-primary-foreground/15">
             <Stethoscope className="w-5 h-5" />
           </span>
-          <span className="font-display text-xl font-semibold">Instant Clinic</span>
+          <span className="font-display text-xl font-semibold">InstantClinic</span>
         </Link>
         <div className="relative">
           <h2 className="font-display text-5xl font-semibold leading-tight">
@@ -451,7 +451,7 @@ const Auth = () => {
             <span className="grid place-items-center w-9 h-9 rounded-xl bg-gradient-hero text-primary-foreground">
               <Stethoscope className="w-4 h-4" />
             </span>
-            <span className="font-display text-lg font-semibold">Instant Clinic</span>
+            <span className="font-display text-lg font-semibold">InstantClinic</span>
           </Link>
 
           <h1 className="font-display text-3xl font-semibold mb-2">Sign in or create your account</h1>

@@ -1,3 +1,4 @@
+import { drName } from "@/lib/doctorName";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, Navigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -16,6 +17,7 @@ import Footer from "@/components/site/Footer";
 import LocalBusinessCard from "@/components/site/LocalBusinessCard";
 import { doctorPath } from "@/lib/doctorSlug";
 import { extractPracticeCity as extractCity } from "@/lib/practiceCities";
+import { PAGE_META, landingFor, founderFirst, faqSchema } from "@/lib/seoLanding";
 
 
 const PAGE_SIZE = 12;
@@ -74,6 +76,10 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
   const pageIsValid = !pageParam || (/^\d+$/.test(pageParam) && parsedPage >= 1);
   const page = pageIsValid && parsedPage >= 1 ? parsedPage : 1;
 
+  // Hand-written landing copy (Bhopal, endocrinology); shown on page 1 only.
+  const landingPage = landingFor(mode, slug);
+  const landing = page === 1 ? landingPage : null;
+
   const basePath =
     mode === "specialty" ? `/doctors/specialty/${slug}`
     : mode === "city" ? `/doctors/in/${slug}`
@@ -117,8 +123,8 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
     } else if (mode === "city" && label) {
       list = doctors.filter((d) => slugify(extractCity(d.address) || "") === slug);
     }
-    return searchFilter(list, query);
-  }, [doctors, mode, label, slug, query]);
+    return searchFilter(landingPage ? founderFirst(list) : list, query);
+  }, [doctors, mode, label, slug, query, landingPage]);
 
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -152,10 +158,37 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
     ) as string[];
   }, [filtered, mode]);
 
+  const faqs = useMemo(() => {
+    if (landingPage) return landingPage.faqs;
+    const subject =
+      mode === "specialty" && label
+        ? `a ${label} specialist`
+        : mode === "city" && label
+        ? `a doctor in ${label}`
+        : "a doctor";
+    return [
+      {
+        q: `How do I book ${subject} on InstantClinic?`,
+        a: "Pick a verified doctor, choose an available time slot, and pay securely by UPI. You'll get an instant confirmation and a video-call link (for online consults) or clinic address (for in-person visits).",
+      },
+      {
+        q: "Are the doctors on InstantClinic verified?",
+        a: "Yes. Every doctor submits their medical-council registration number and qualifications, which we review before their profile goes live.",
+      },
+      {
+        q: "Can I consult online or do I need to visit a clinic?",
+        a: "Both. Doctors offer secure video consultations and, where listed, in-clinic visits. You choose what suits you at booking time.",
+      },
+      {
+        q: "Will I get a digital prescription?",
+        a: "Yes. After the consultation, the doctor issues a digital prescription you can download from your patient dashboard and share with any pharmacy.",
+      },
+    ];
+  }, [mode, label, landingPage]);
+
   useEffect(() => {
-    let title = "Doctors Near Me — Find Verified Doctors | Instant Clinic";
-    let description =
-      "Browse doctor profiles across India by specialty or city. Compare the listed consultation fees and check available online or in-clinic appointment slots.";
+    let title: string = PAGE_META.doctors.title;
+    let description: string = PAGE_META.doctors.description;
     let keywords: string[] = [
       "doctor near me",
       "doctors near me",
@@ -171,7 +204,7 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
     const specMeta = mode === "specialty" && slug ? getSpecialtyMeta(slug, label || "") : null;
 
     if (specMeta) {
-      title = `${specMeta.label} Doctors Online — Book Consultation | Instant Clinic`;
+      title = `${specMeta.label} Doctors Online — Book Consultation | InstantClinic`;
       description = specMeta.tagline;
       keywords = [
         `${specMeta.label} doctor`,
@@ -190,7 +223,7 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
         "instant clinic",
       ];
     } else if (mode === "city" && label) {
-      title = `Doctors in ${label} — Online & In-Clinic Appointments | Instant Clinic`;
+      title = `Doctors in ${label} — Online & In-Clinic Appointments | InstantClinic`;
       description = `Browse doctor profiles with practice addresses in ${label}. Compare listed consultation fees and check each doctor’s available online or in-clinic appointment slots.`;
       keywords = [
         `best doctor in ${label}`,
@@ -207,14 +240,20 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
       ];
     }
 
+    if (landingPage) {
+      title = landingPage.title;
+      description = landingPage.description;
+    }
+
     if (page > 1) {
-      title = title.replace(" | Instant Clinic", ` — P${page} | Instant Clinic`);
+      title = title.replace(" | InstantClinic", ` — P${page} | InstantClinic`);
       description = `Page ${page}. ${description}`;
     }
 
     // Empty city/specialty results are not useful landing pages. Keep their own
     // canonical URL while noindexing them until real matching doctors exist.
-    const emptyFilter = !loading && (mode === "specialty" || mode === "city") && filtered.length === 0;
+    // Pages with their own written copy stay indexable even before a doctor matches.
+    const emptyFilter = !loading && !landingPage && (mode === "specialty" || mode === "city") && filtered.length === 0;
     const canonical = pageUrl(page);
 
     // Search/filter URLs, empty location/specialty pages and invalid pages should not index.
@@ -241,7 +280,7 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
           "@type": "Physician",
           "@id": `${SITE}/d/${d.id}`,
           url: `${SITE}/d/${d.id}`,
-          name: `Dr. ${d.full_name}`,
+          name: `${drName(d.full_name)}`,
           ...(d.specialty ? { medicalSpecialty: d.specialty } : {}),
           ...(d.photo_url ? { image: d.photo_url } : {}),
           ...(d.address
@@ -276,7 +315,7 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
       "@context": "https://schema.org",
       "@type": "MedicalWebPage",
       url: baseCanonical,
-      name: `${specMeta.label} Doctors on Instant Clinic`,
+      name: `${specMeta.label} Doctors on InstantClinic`,
       description: specMeta.tagline,
       inLanguage: "en-IN",
       about: {
@@ -301,7 +340,7 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
       "@type": "MedicalService",
       name: `Online ${specMeta.label} Consultation`,
       serviceType: `${specMeta.label} tele-consultation`,
-      provider: { "@type": "Organization", name: "Instant Clinic", url: SITE },
+      provider: { "@type": "Organization", name: "InstantClinic", url: SITE },
       areaServed: { "@type": "Country", name: "India" },
       availableChannel: {
         "@type": "ServiceChannel",
@@ -313,27 +352,13 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
         : {}),
     } : null;
 
-    // FAQ schema only on page 1 to avoid duplicate-content signals across paginated pages.
-    const faqPage = page === 1 ? {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      mainEntity: [
-        { "@type": "Question", name: `How do I book ${subject} on Instant Clinic?`, acceptedAnswer: { "@type": "Answer", text: "Pick a verified doctor, choose an available time slot, and pay securely by UPI. You'll get an instant confirmation and a video-call link (for online consults) or clinic address (for in-person visits)." } },
-        { "@type": "Question", name: "Are the doctors on Instant Clinic verified?", acceptedAnswer: { "@type": "Answer", text: "Yes. Every doctor on Instant Clinic submits their medical-council registration number and qualifications, which are reviewed before their profile goes live." } },
-        { "@type": "Question", name: "Can I consult online or do I need to visit a clinic?", acceptedAnswer: { "@type": "Answer", text: "Both. Doctors offer secure video consultations and, where listed, in-clinic visits. You choose what suits you at booking time." } },
-        { "@type": "Question", name: "Will I get a digital prescription?", acceptedAnswer: { "@type": "Answer", text: "Yes. After the consultation, the doctor issues a digital prescription you can download from your patient dashboard and share with any pharmacy." } },
-        ...(specMeta && specMeta.conditions.length ? [{
-          "@type": "Question",
-          name: `What conditions does a ${specMeta.label} treat online?`,
-          acceptedAnswer: { "@type": "Answer", text: `${specMeta.label}s on Instant Clinic commonly consult for ${specMeta.conditions.join(", ")}.` },
-        }] : []),
-      ],
-    } : null;
+    // FAQ schema mirrors the questions shown on the page; page 1 only.
+    const faqPage = page === 1 ? faqSchema(faqs) : null;
 
     // Pick a hero image for og:image — first doctor photo if any, else site logo.
     const ogImage =
       paginated.find((d) => d.photo_url)?.photo_url ||
-      `${SITE}/logo.png`;
+      `${SITE}/og-image.jpg`;
 
     applySeo({
       title,
@@ -345,7 +370,7 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
       image: ogImage,
       type: specMeta ? "profile" : "website",
       keywords,
-      siteName: "Instant Clinic",
+      siteName: "InstantClinic",
       locale: "en_IN",
       twitterSite: "@instantclinic",
       jsonLd: [
@@ -367,10 +392,10 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
         distribution: "global",
         coverage: "Worldwide",
         "revisit-after": "3 days",
-        author: "Instant Clinic",
-        publisher: "Instant Clinic",
+        author: "InstantClinic",
+        publisher: "InstantClinic",
         "DC.language": "en-IN",
-        "DC.publisher": "Instant Clinic",
+        "DC.publisher": "InstantClinic",
         "DC.subject": specMeta ? specMeta.label : "Online doctor consultation",
         "DC.type": "Service",
         ...(specMeta
@@ -392,32 +417,7 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
   }, [mode, label, slug, filtered.length, loading, page, totalPages, pageOutOfRange, query]);
 
 
-  const faqs = useMemo(() => {
-    const subject =
-      mode === "specialty" && label
-        ? `a ${label} specialist`
-        : mode === "city" && label
-        ? `a doctor in ${label}`
-        : "a doctor";
-    return [
-      {
-        q: `How do I book ${subject} on Instant Clinic?`,
-        a: "Pick a verified doctor, choose an available time slot, and pay securely by UPI. You'll get an instant confirmation and a video-call link (for online consults) or clinic address (for in-person visits).",
-      },
-      {
-        q: "Are the doctors on Instant Clinic verified?",
-        a: "Yes. Every doctor submits their medical-council registration number and qualifications, which we review before their profile goes live.",
-      },
-      {
-        q: "Can I consult online or do I need to visit a clinic?",
-        a: "Both. Doctors offer secure video consultations and, where listed, in-clinic visits. You choose what suits you at booking time.",
-      },
-      {
-        q: "Will I get a digital prescription?",
-        a: "Yes. After the consultation, the doctor issues a digital prescription you can download from your patient dashboard and share with any pharmacy.",
-      },
-    ];
-  }, [mode, label]);
+
 
   // Redirect /page/1 → base (canonical form). Also redirect invalid page tokens.
   if (pageParam && (!pageIsValid || parsedPage === 1)) {
@@ -443,11 +443,14 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
 
           <h1 className="font-display text-3xl lg:text-5xl font-semibold tracking-tight">
             {mode === "all" && "Find a doctor near you — verified doctors across India"}
-            {mode === "specialty" && label && `${label} doctors near you — online & in-clinic`}
-            {mode === "city" && label && `Doctors in ${label} — book online or in-clinic`}
+            {landing && landing.h1}
+            {!landing && mode === "specialty" && label && `${label} doctors near you — online & in-clinic`}
+            {!landing && mode === "city" && label && `Doctors in ${label} — book online or in-clinic`}
           </h1>
-          <p className="text-muted-foreground mt-3 max-w-2xl">
-            {mode === "specialty" && label
+          <p className={`text-muted-foreground mt-3 ${landing ? "max-w-3xl leading-relaxed" : "max-w-2xl"}`}>
+            {landing
+              ? landing.intro
+              : mode === "specialty" && label
               ? `Browse ${label} doctor profiles across India, compare listed fees and check available video or in-clinic appointment slots.`
               : mode === "city" && label
               ? `Browse doctor profiles in ${label}, compare consultation fees and check each doctor’s listed availability for online or in-clinic appointments.`
@@ -496,11 +499,11 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
                     <Card className="p-5 h-full hover:shadow-elegant transition-shadow">
                       <div className="flex gap-3">
                         <Avatar className="w-14 h-14 ring-2 ring-border">
-                          {d.photo_url && <AvatarImage src={d.photo_url} alt={`Dr. ${d.full_name}`} className="object-cover" />}
+                          {d.photo_url && <AvatarImage src={d.photo_url} alt={`${drName(d.full_name)}`} className="object-cover" />}
                           <AvatarFallback className="bg-gradient-hero text-primary-foreground"><Stethoscope className="w-5 h-5" /></AvatarFallback>
                         </Avatar>
                         <div className="min-w-0 flex-1">
-                          <h2 className="font-semibold truncate">Dr. {d.full_name}</h2>
+                          <h2 className="font-semibold truncate">{drName(d.full_name)}</h2>
                           {d.specialty && <p className="text-sm text-primary truncate">{d.specialty}</p>}
                           {d.address && (
                             <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1 truncate">
@@ -540,9 +543,11 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
                     <p className="text-muted-foreground">
                       {pageOutOfRange
                         ? `Page ${page} is out of range. There are only ${totalPages} page${totalPages === 1 ? "" : "s"} of results.`
-                        : "No verified doctors yet for this filter. Check back soon — new doctors join Instant Clinic every week."}
+                        : landing
+                        ? "Is page ke liye abhi koi verified doctor listed nahi hai. Aap baaki doctors dekh sakte hain."
+                        : "No verified doctors are listed for this filter yet."}
                     </p>
-                    <Link to={basePath} className="inline-block mt-4">
+                    <Link to={pageOutOfRange ? basePath : "/doctors"} className="inline-block mt-4">
                       <Button variant="hero">
                         {pageOutOfRange ? "Back to page 1" : "Browse all doctors"} <ArrowRight className="w-4 h-4" />
                       </Button>
@@ -583,8 +588,50 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
                 </nav>
               )}
 
-              {page === 1 && (
-                <>
+            </>
+          )}
+
+          {landing && (
+            <div className="mt-14 space-y-10">
+              {landing.sections.map((sec) => (
+                <section key={sec.heading}>
+                  <h2 className="font-display text-2xl font-semibold mb-3">{sec.heading}</h2>
+                  {sec.body && <p className="text-muted-foreground max-w-3xl">{sec.body}</p>}
+                  {sec.items && (sec.ordered ? (
+                    <ol className="mt-3 list-decimal pl-5 space-y-1.5 text-muted-foreground">
+                      {sec.items.map((it) => <li key={it}>{it}</li>)}
+                    </ol>
+                  ) : (
+                    <ul className="mt-3 list-disc pl-5 space-y-1.5 text-muted-foreground">
+                      {sec.items.map((it) => <li key={it}>{it}</li>)}
+                    </ul>
+                  ))}
+                  {sec.dynamicLinks === "specialties" && crossLinkSpecialties.length > 0 && (
+                    <ul className="mt-4 flex flex-wrap gap-2">
+                      {crossLinkSpecialties.map((sp) => (
+                        <li key={sp}>
+                          <Link to={`/doctors/specialty/${slugify(sp)}`}>
+                            <Badge variant="secondary" className="text-sm py-1.5 px-3 hover:bg-primary hover:text-primary-foreground transition-colors">
+                              {sp} doctors
+                            </Badge>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {sec.link && (
+                    <Link to={sec.link.to} className="mt-3 inline-flex items-center gap-1 font-medium text-primary underline underline-offset-4">
+                      {sec.link.label} <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  )}
+                  {sec.note && <p className="mt-3 text-sm text-muted-foreground italic">{sec.note}</p>}
+                </section>
+              ))}
+            </div>
+          )}
+
+          {!loading && page === 1 && (
+            <>
               {/* Cross-link: specialty page → cities where this specialty is available */}
               {mode === "specialty" && label && crossLinkCities.length > 0 && (
                 <section className="mt-14">
@@ -604,7 +651,7 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
               )}
 
               {/* Cross-link: city page → specialties available in this city */}
-              {mode === "city" && label && crossLinkSpecialties.length > 0 && (
+              {mode === "city" && label && !landing && crossLinkSpecialties.length > 0 && (
                 <section className="mt-14">
                   <h2 className="font-display text-2xl font-semibold mb-4">Specialties available in {label}</h2>
                   <ul className="flex flex-wrap gap-2">
@@ -658,7 +705,10 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
               <section className="mt-14">
                 <LocalBusinessCard />
               </section>
+            </>
+          )}
 
+          {page === 1 && (landing || !loading) && (
               <section className="mt-14">
 
                 <h2 className="font-display text-2xl font-semibold mb-4">Frequently asked questions</h2>
@@ -671,9 +721,6 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
                   ))}
                 </div>
               </section>
-                </>
-              )}
-            </>
           )}
         </div>
       </main>

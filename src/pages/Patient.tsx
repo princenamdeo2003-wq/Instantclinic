@@ -1,3 +1,4 @@
+import { drName } from "@/lib/doctorName";
 import { useEffect, useRef, useState } from "react";
 import { Routes, Route, Navigate, Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useUnreadMessages } from "@/hooks/useUnreadMessages";
@@ -375,7 +376,7 @@ const DoctorsTab = () => {
               </AvatarFallback>
             </Avatar>
             <div className="min-w-0">
-              <h3 className="font-display text-lg font-semibold truncate">Dr. {d.profile?.full_name}</h3>
+              <h3 className="font-display text-lg font-semibold truncate">{drName(d.profile?.full_name)}</h3>
               {d.specialty && <div className="text-sm text-primary mt-0.5 truncate">{d.specialty}</div>}
             </div>
           </div>
@@ -621,7 +622,7 @@ const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm, initialVisitType
   return (
     <DialogContent className="max-w-2xl max-h-[92vh] p-0 overflow-hidden flex flex-col">
       <DialogHeader className="px-6 pt-6 pb-2 space-y-2">
-        <DialogTitle>Book with Dr. {doctor.profile?.full_name}</DialogTitle>
+        <DialogTitle>Book with {drName(doctor.profile?.full_name)}</DialogTitle>
         <div className="flex items-center gap-2 text-xs">
           {[{ n: 1, label: "Appointment" }, { n: 2, label: "Payment" }, { n: 3, label: "Review" }].map((s, i) => (
             <div key={s.n} className="flex items-center gap-2">
@@ -836,7 +837,7 @@ const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm, initialVisitType
             <div className="rounded-xl border divide-y text-sm">
               <div className="flex justify-between gap-3 p-3">
                 <span className="text-muted-foreground">Doctor</span>
-                <span className="font-medium text-right">Dr. {doctor.profile?.full_name}</span>
+                <span className="font-medium text-right">{drName(doctor.profile?.full_name)}</span>
               </div>
               <div className="flex justify-between gap-3 p-3">
                 <span className="text-muted-foreground">Date</span>
@@ -1105,7 +1106,7 @@ const PatientApptCard = ({ a }: { a: any }) => {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-1">
-            <span className="font-semibold">Dr. {a.doctor?.profile?.full_name}</span>
+            <span className="font-semibold">{drName(a.doctor?.profile?.full_name)}</span>
             {a.status === "pending" && <Badge variant="secondary">Awaiting confirmation</Badge>}
             {a.status === "confirmed" && <Badge className="bg-primary text-primary-foreground">Confirmed</Badge>}
             {a.status === "completed" && <Badge variant="outline">Completed</Badge>}
@@ -1136,7 +1137,7 @@ const PatientApptCard = ({ a }: { a: any }) => {
           {a.status === "confirmed" && (() => {
             const digits = waDigits(a.doctor?.whatsapp_phone, a.doctor?.profile?.phone);
             if (!digits) return null;
-            const href = waLink(digits, `Hi Dr. ${a.doctor?.profile?.full_name ?? ""}, I'm ready for my Instant Clinic video consultation.`);
+            const href = waLink(digits, `Hi ${drName(a.doctor?.profile?.full_name ?? "")}, I'm ready for my InstantClinic video consultation.`);
             return (
               <a href={href} target="_blank" rel="noopener noreferrer">
                 <Button size="sm" className="bg-[hsl(142_70%_45%)] text-white hover:bg-[hsl(142_70%_40%)]">
@@ -1153,7 +1154,7 @@ const PatientApptCard = ({ a }: { a: any }) => {
           open={chatOpen}
           onOpenChange={handleChatOpenChange}
           appointmentId={a.id}
-          counterpartName={`Dr. ${a.doctor?.profile?.full_name ?? "Doctor"}`}
+          counterpartName={`${drName(a.doctor?.profile?.full_name ?? "Doctor")}`}
         />
       )}
     </Card>
@@ -1213,7 +1214,7 @@ const PrescriptionsTab = () => {
             <div>
               <div className="flex items-center gap-2">
                 <FileText className="w-4 h-4 text-primary" />
-                <span className="font-semibold">Dr. {rx.doctor?.profile?.full_name}</span>
+                <span className="font-semibold">{drName(rx.doctor?.profile?.full_name)}</span>
               </div>
               <div className="text-xs text-muted-foreground mt-1">
                 Issued {format(new Date(rx.issued_at), "MMM d, yyyy")}
@@ -1333,9 +1334,9 @@ const Patient = () => {
   useEffect(() => {
     import("@/lib/seo").then(({ applySeo }) =>
       applySeo({
-        title: "My health dashboard — Instant Clinic",
+        title: "My health dashboard — InstantClinic",
         description:
-          "View upcoming consultations, prescriptions and medical records, and book verified doctors from your Instant Clinic patient dashboard.",
+          "View upcoming consultations, prescriptions and medical records, and book verified doctors from your InstantClinic patient dashboard.",
         canonical: "https://www.instantclinic.online/patient",
         robots: "noindex, nofollow",
       })

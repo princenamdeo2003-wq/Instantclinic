@@ -1,3 +1,4 @@
+import { drName } from "@/lib/doctorName";
 import NoIndex from "@/components/NoIndex";
 import { useEffect, useState } from "react";
 import { useParams, useLocation, useNavigate, Link } from "react-router-dom";
@@ -12,13 +13,14 @@ import { toast } from "sonner";
 import { applySeo } from "@/lib/seo";
 import { analytics } from "@/lib/analytics";
 import { doctorPath } from "@/lib/doctorSlug";
+import { doctorSeo } from "@/lib/doctorSeo";
 import { SITE_URL, medicalClinicSchema, organizationSchema } from "@/lib/seoHelpers";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import DoctorRecruitCta from "@/components/site/DoctorRecruitCta";
 import DoctorReviews from "@/components/DoctorReviews";
 
 const buildFaqs = (doc: any) => {
-  const name = `Dr. ${doc.full_name ?? doc.profile?.full_name ?? ""}`.trim();
+  const name = `${drName(doc.full_name ?? doc.profile?.full_name ?? "")}`.trim();
   const specialty = doc.specialty || "general medicine";
   const fee = doc.consultation_fee ? `₹${Number(doc.consultation_fee).toLocaleString("en-IN")}` : "the listed consultation fee";
   const address = doc.address || "the clinic address shown on this page";
@@ -26,7 +28,7 @@ const buildFaqs = (doc: any) => {
   return [
     {
       q: `How do I book an appointment with ${name}?`,
-      a: `You can book an online video consultation or an in-clinic visit with ${name} directly on this page using the "Book online consult" or "Book clinic visit" buttons. You'll get an instant confirmation on Instant Clinic.`,
+      a: `You can book an online video consultation or an in-clinic visit with ${name} directly on this page using the "Book online consult" or "Book clinic visit" buttons. You'll get an instant confirmation on InstantClinic.`,
     },
     {
       q: `What is ${name}'s consultation fee?`,
@@ -34,7 +36,7 @@ const buildFaqs = (doc: any) => {
     },
     {
       q: `What is ${name}'s specialty and qualifications?`,
-      a: `${name} specializes in ${specialty}${doc.qualifications ? ` and holds the following qualifications: ${doc.qualifications}` : ""}. ${doc.experience_years ? `With ${doc.experience_years}+ years of experience, ` : ""}${name} is a verified doctor on Instant Clinic${doc.registration_no ? ` (Reg. No. ${doc.registration_no})` : ""}${doc.mci_verified ? " and MCI verified" : ""}.`,
+      a: `${name} specializes in ${specialty}${doc.qualifications ? ` and holds the following qualifications: ${doc.qualifications}` : ""}. ${doc.experience_years ? `With ${doc.experience_years}+ years of experience, ` : ""}${name} is a verified doctor on InstantClinic${doc.registration_no ? ` (Reg. No. ${doc.registration_no})` : ""}${doc.mci_verified ? " and MCI verified" : ""}.`,
     },
     {
       q: `Where is ${name}'s clinic located?`,
@@ -42,13 +44,13 @@ const buildFaqs = (doc: any) => {
     },
     {
       q: `Can I consult ${name} online over video?`,
-      a: `Yes. ${name} offers online video consultations on Instant Clinic. Pick a slot, pay the fee, and join the secure video call from your browser at the booked time — no app install required.`,
+      a: `Yes. ${name} offers online video consultations on InstantClinic. Pick a slot, pay the fee, and join the secure video call from your browser at the booked time — no app install required.`,
     },
     {
       q: `How can I contact ${name} on WhatsApp?`,
       a: doc.whatsapp_phone
         ? `You can chat with ${name} directly on WhatsApp using the "Chat on WhatsApp" button on this profile.`
-        : `${name} can be reached after booking a consultation through Instant Clinic.`,
+        : `${name} can be reached after booking a consultation through InstantClinic.`,
     },
 
   ];
@@ -92,77 +94,13 @@ const DoctorPublic = () => {
         }
         if (doc.full_name) {
 
-          const name = `Dr. ${doc.full_name}`;
-          const specialty = doc.specialty ? `${doc.specialty} · ` : "";
-          const city = (doc.address || "").split(",").map((s: string) => s.trim()).filter(Boolean).slice(-2, -1)[0] || (doc.address || "").split(",").map((s: string) => s.trim()).filter(Boolean).slice(-1)[0] || "";
-          const titleCity = city ? ` in ${city}` : "";
-          const specForTitle = doc.specialty || "General Physician";
-          // Name first, brand always present — matches "<doctor name> Instant Clinic" queries.
-          const baseTitle = `${name} — ${specForTitle} | Instant Clinic`;
-          const titleWithCity = `${name} — ${specForTitle}${titleCity} | Instant Clinic`;
-          const title = titleWithCity.length <= 65 ? titleWithCity : baseTitle;
-          const rawDesc = `${name} is a verified ${specForTitle}${city ? ` in ${city}` : ""} on Instant Clinic. Book an online video or in-clinic appointment with ${name} today.`;
-          const desc = rawDesc.length > 157 ? `${rawDesc.slice(0, 157).trimEnd()}…` : rawDesc;
-          const canonical = `${SITE_URL}${doctorPath(doc.id, doc.full_name)}`;
-          const physician: Record<string, any> = {
-            "@context": "https://schema.org",
-            "@type": "Physician",
-            name,
-            alternateName: [
-              doc.full_name,
-              `${name} Instant Clinic`,
-              doc.specialty ? `${name} ${doc.specialty}` : undefined,
-              city ? `${name} ${city}` : undefined,
-            ].filter(Boolean),
-            url: canonical,
-            image: doc.photo_url || undefined,
-            medicalSpecialty: doc.specialty || undefined,
-            description: doc.bio || undefined,
-            identifier: doc.registration_no || undefined,
-            knowsLanguage: ["English", "Hindi"],
-            sameAs: [doc.instagram_url, doc.facebook_url, doc.youtube_url].filter(Boolean),
-            priceRange: doc.consultation_fee ? `₹${doc.consultation_fee}` : undefined,
-            memberOf: { "@type": "Organization", name: "Instant Clinic", url: SITE_URL },
-            availableService: [
-              {
-                "@type": "MedicalProcedure",
-                name: "Online Video Consultation",
-                procedureType: "https://schema.org/TherapeuticProcedure",
-              },
-              {
-                "@type": "MedicalProcedure",
-                name: "Digital Prescription",
-                procedureType: "https://schema.org/TherapeuticProcedure",
-              },
-            ],
-            makesOffer: doc.consultation_fee
-              ? {
-                  "@type": "Offer",
-                  price: String(doc.consultation_fee),
-                  priceCurrency: "INR",
-                  availability: "https://schema.org/InStock",
-                  url: canonical,
-                  itemOffered: { "@type": "Service", name: "Doctor Consultation" },
-                }
-              : undefined,
-          };
-          if (doc.address || doc.clinic_map_url || city) {
-            physician.address = {
-              "@type": "PostalAddress",
-              streetAddress: doc.address || undefined,
-              addressLocality: city || undefined,
-              addressCountry: "India",
-            };
-            physician.hasMap = doc.clinic_map_url || undefined;
-          }
-
-          if (doc.clinic_visit_hours) physician.openingHours = doc.clinic_visit_hours;
+          const { name, city, title, description: desc, canonical, physician } = doctorSeo(doc);
           // city already computed above
           const keywords = [
             name,
             doc.full_name,
-            `${name} Instant Clinic`,
-            `${doc.full_name} Instant Clinic`,
+            `${name} InstantClinic`,
+            `${doc.full_name} InstantClinic`,
             `${name} doctor`,
             `${name} contact`,
             `${name} reviews`,
@@ -178,7 +116,7 @@ const DoctorPublic = () => {
             doc.qualifications,
             "book doctor appointment",
             "online doctor consultation",
-            "Instant Clinic",
+            "InstantClinic",
           ].filter(Boolean) as string[];
           const faqs = buildFaqs({ ...doc, profile: merged.profile });
           const faqLd = {
@@ -274,29 +212,29 @@ const DoctorPublic = () => {
     <main className="min-h-screen bg-gradient-soft py-12 lg:py-20">
       <div className="container max-w-3xl">
         <Link to="/" className="text-sm text-muted-foreground hover:text-foreground mb-6 inline-block">
-          ← Instant Clinic
+          ← InstantClinic
         </Link>
         <Card className="p-8 lg:p-10">
           <div className="flex items-start gap-5">
             <Avatar className="w-20 h-20 lg:w-24 lg:h-24 ring-2 ring-border shadow-soft shrink-0">
-              {doctor.photo_url && <AvatarImage src={doctor.photo_url} alt={`Dr. ${doctor.profile?.full_name}`} className="object-cover" />}
+              {doctor.photo_url && <AvatarImage src={doctor.photo_url} alt={`${drName(doctor.profile?.full_name)}`} className="object-cover" />}
               <AvatarFallback className="bg-gradient-hero text-primary-foreground">
                 <Stethoscope className="w-7 h-7" />
               </AvatarFallback>
             </Avatar>
             <div className="flex-1 min-w-0">
               <h1 className="font-display text-3xl lg:text-4xl font-semibold tracking-tight">
-                Dr. {doctor.profile?.full_name}
+                {drName(doctor.profile?.full_name)}
                 {doctor.specialty ? ` — ${doctor.specialty}` : ""}
               </h1>
               {doctor.specialty && (
                 <h2 className="text-primary font-medium mt-1 text-base">
-                  {doctor.specialty} consultant on Instant Clinic
+                  {doctor.specialty} consultant on InstantClinic
                 </h2>
               )}
               <p className="text-sm text-muted-foreground mt-1">{doctor.qualifications}</p>
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <Badge className="bg-primary text-primary-foreground">✓ Verified by Instant Clinic</Badge>
+                <Badge className="bg-primary text-primary-foreground">✓ Verified by InstantClinic</Badge>
                 {doctor.mci_verified && (
                   <Badge variant="outline" className="border-primary/30 text-primary">MCI Verified</Badge>
                 )}
@@ -305,15 +243,15 @@ const DoctorPublic = () => {
           </div>
 
           <p className="sr-only">
-            Book an online video or in-clinic consultation with Dr. {doctor.profile?.full_name}
+            Book an online video or in-clinic consultation with {drName(doctor.profile?.full_name)}
             {doctor.specialty ? `, ${doctor.specialty}` : ""}
-            {doctor.address ? ` in ${doctor.address}` : ""}. Verified doctor on Instant Clinic.
+            {doctor.address ? ` in ${doctor.address}` : ""}. Verified doctor on InstantClinic.
           </p>
 
           {doctor.bio && (
             <section className="mt-8">
               <h2 className="text-xs uppercase tracking-widest text-muted-foreground font-semibold mb-2">
-                About Dr. {doctor.profile?.full_name}
+                About {drName(doctor.profile?.full_name)}
               </h2>
               <p className="text-foreground/90 leading-relaxed">{doctor.bio}</p>
             </section>
@@ -341,7 +279,7 @@ const DoctorPublic = () => {
             <div className="mt-4 p-4 rounded-2xl bg-muted/50 space-y-3">
               <div className="flex items-center gap-2">
                 <Building2 className="w-4 h-4 text-primary" />
-                <h2 className="font-semibold text-sm">Visit Dr. {doctor.profile?.full_name}'s clinic in person</h2>
+                <h2 className="font-semibold text-sm">Visit {drName(doctor.profile?.full_name)}'s clinic in person</h2>
               </div>
               {doctor.address && (
                 <div className="flex items-start gap-2">
@@ -367,7 +305,7 @@ const DoctorPublic = () => {
 
           {(doctor.instagram_url || doctor.facebook_url || doctor.youtube_url) && (
             <div className="mt-4 p-4 rounded-2xl bg-muted/50">
-              <h2 className="font-semibold text-sm mb-3">Follow Dr. {doctor.profile?.full_name}</h2>
+              <h2 className="font-semibold text-sm mb-3">Follow {drName(doctor.profile?.full_name)}</h2>
               <div className="flex flex-wrap gap-2">
                 {doctor.instagram_url && (
                   <a href={doctor.instagram_url} target="_blank" rel="noopener noreferrer nofollow">
@@ -415,7 +353,7 @@ const DoctorPublic = () => {
               if (!digits) return null;
               return (
                 <a
-                  href={waLink(digits, `Hi Dr. ${doctor.profile?.full_name ?? ""}, I'd like to book a consultation via Instant Clinic.`)}
+                  href={waLink(digits, `Hi ${drName(doctor.profile?.full_name ?? "")}, I'd like to book a consultation via InstantClinic.`)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex-1 min-w-[200px]"
@@ -434,12 +372,12 @@ const DoctorPublic = () => {
             <div className="flex items-center gap-2 mb-3">
               <HelpCircle className="w-4 h-4 text-primary" />
               <h2 id="faq-heading" className="font-display text-xl font-semibold">
-                FAQs about Dr. {doctor.profile?.full_name}
+                FAQs about {drName(doctor.profile?.full_name)}
               </h2>
             </div>
             <p className="text-sm text-muted-foreground mb-4">
-              Common questions patients ask about consulting Dr. {doctor.profile?.full_name}
-              {doctor.specialty ? ` (${doctor.specialty})` : ""} on Instant Clinic.
+              Common questions patients ask about consulting {drName(doctor.profile?.full_name)}
+              {doctor.specialty ? ` (${doctor.specialty})` : ""} on InstantClinic.
             </p>
             <Accordion type="single" collapsible className="w-full">
               {buildFaqs(doctor).map((f, i) => (

@@ -1,3 +1,4 @@
+import { drName } from "@/lib/doctorName";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
@@ -58,7 +59,7 @@ const HospitalDoctorSubmissionsCard = () => {
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <Stethoscope className="w-4 h-4 text-primary" />
-                <h3 className="font-medium truncate">Dr. {r.full_name}</h3>
+                <h3 className="font-medium truncate">{drName(r.full_name)}</h3>
                 <Badge className={tone[r.status]}>{r.status === "suspended" ? "rejected" : r.status}</Badge>
               </div>
               <p className="text-xs text-muted-foreground mt-1">

@@ -21,9 +21,9 @@ const Blog = () => {
 
   useEffect(() => {
     applySeo({
-      title: "Health Blog | Doctor-Reviewed Articles in India | Instant Clinic",
+      title: "Health Blog — Doctor-Reviewed Articles | InstantClinic",
       description:
-        "Doctor-reviewed health articles on diabetes, PCOS, heart health, mental wellness, skin & child care — practical advice written by verified Indian doctors at Instant Clinic.",
+        "Doctor-reviewed health articles on diabetes, PCOS, heart health, mental wellness, skin and child care — practical advice from verified doctors at InstantClinic.",
       canonical: `${SITE_URL}/blog`,
       keywords: [
         "health blog India",
@@ -31,17 +31,17 @@ const Blog = () => {
         "diabetes blog",
         "PCOS blog",
         "doctor blog",
-        "Instant Clinic blog",
+        "InstantClinic blog",
       ],
       jsonLd: [
         {
           "@context": "https://schema.org",
           "@type": "Blog",
-          name: "Instant Clinic Health Blog",
+          name: "InstantClinic Health Blog",
           url: `${SITE_URL}/blog`,
           publisher: {
             "@type": "Organization",
-            name: "Instant Clinic",
+            name: "InstantClinic",
             url: SITE_URL,
           },
         },
@@ -87,7 +87,7 @@ const Blog = () => {
         <div className="container max-w-5xl text-center">
           <Badge variant="secondary" className="mb-4">Doctor-reviewed · EEAT compliant</Badge>
           <h1 className="font-display text-4xl md:text-6xl font-semibold tracking-tight">
-            Instant Clinic <span className="text-primary">Health Blog</span>
+            InstantClinic <span className="text-primary">Health Blog</span>
           </h1>
           <p className="mt-5 text-lg text-muted-foreground max-w-2xl mx-auto">
             Trusted medical information by healthcare professionals.
@@ -186,7 +186,7 @@ const Blog = () => {
             Need medical advice?
           </h2>
           <p className="mt-3 opacity-90 max-w-2xl mx-auto">
-            Browse doctor profiles and appointment options across India with Instant Clinic.
+            Browse doctor profiles and appointment options across India with InstantClinic.
           </p>
           <div className="mt-6 flex flex-wrap gap-3 justify-center">
             <Button asChild variant="accent" size="lg" className="rounded-full">

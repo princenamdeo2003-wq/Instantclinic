@@ -13,17 +13,17 @@ const Alternatives = () => {
   useEffect(() => {
     const url = `${SITE_URL}/alternatives`;
     applySeo({
-      title: "Instant Clinic vs other doctor apps in India",
+      title: "InstantClinic vs Other Doctor Apps in India — Compare",
       description:
-        "Honest comparisons of Instant Clinic with Practo, Apollo 24|7, Tata 1mg and Justdial — free doctor listings, offline token tracking and WhatsApp consultations.",
+        "Honest comparisons of InstantClinic with Practo, Apollo 24|7, Tata 1mg and Justdial — free doctor listings, offline token tracking and WhatsApp consultations.",
       canonical: url,
       keywords: COMPETITORS.flatMap((c) => c.keywords).slice(0, 20),
       jsonLd: [
         webPageSchema({
-          name: "Instant Clinic vs other doctor booking platforms",
+          name: "InstantClinic vs other doctor booking platforms",
           url,
           description:
-            "Compare Instant Clinic with popular Indian healthcare platforms for doctor discovery, appointments and consultations.",
+            "Compare InstantClinic with popular Indian healthcare platforms for doctor discovery, appointments and consultations.",
         }),
         breadcrumbSchema([
           { name: "Home", url: "/" },
@@ -35,7 +35,7 @@ const Alternatives = () => {
           itemListElement: COMPETITORS.map((c, i) => ({
             "@type": "ListItem",
             position: i + 1,
-            name: `Instant Clinic vs ${c.name}`,
+            name: `InstantClinic vs ${c.name}`,
             url: `${SITE_URL}/alternatives/${c.slug}`,
           })),
         },
@@ -52,18 +52,18 @@ const Alternatives = () => {
             <Link to="/" className="hover:text-foreground">Home</Link> <span aria-hidden>/</span> Comparisons
           </nav>
           <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
-            Instant Clinic compared with other doctor booking platforms
+            InstantClinic compared with other doctor booking platforms
           </h1>
           <p className="mt-4 text-muted-foreground">
             Looking for an alternative to a popular health app? These pages explain, in plain
-            language, how Instant Clinic is different — free verified doctor listings, live token
+            language, how InstantClinic is different — free verified doctor listings, live token
             tracking for offline clinic visits, and video consultations over WhatsApp.
           </p>
 
           <div className="mt-8 grid gap-5 sm:grid-cols-2">
             {COMPETITORS.map((c) => (
               <Card key={c.slug} className="p-5 flex flex-col">
-                <h2 className="text-lg font-semibold">Instant Clinic vs {c.name}</h2>
+                <h2 className="text-lg font-semibold">InstantClinic vs {c.name}</h2>
                 <p className="mt-2 text-sm text-muted-foreground flex-1">{c.about}</p>
                 <Button asChild variant="outline" className="mt-4 self-start">
                   <Link to={`/alternatives/${c.slug}`}>

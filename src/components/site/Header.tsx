@@ -25,10 +25,10 @@ const Header = () => {
   return (
     <header className="fixed top-0 inset-x-0 z-50 backdrop-blur-md bg-background/75 border-b border-border/50">
       <div className="container flex h-18 items-center justify-between py-4">
-        <Link to="/" className="flex items-center gap-2.5 group shrink-0 min-w-0" aria-label="Instant Clinic home">
+        <Link to="/" className="flex items-center gap-2.5 group shrink-0 min-w-0" aria-label="InstantClinic home">
           <img
             src={logo}
-            alt="Instant Clinic logo"
+            alt="InstantClinic logo"
             width={44}
             height={44}
             className="w-11 h-11 shrink-0 rounded-xl object-contain shadow-soft group-hover:shadow-glow transition-smooth"

@@ -1,8 +1,9 @@
 import logo from "@/assets/logo.jpeg";
 import { Link } from "react-router-dom";
 
-const SPECIALTIES = ["General Physician", "Pediatrics", "Dermatology", "Cardiology", "Gynecology", "Psychiatry"];
-const CITIES = ["Mumbai", "Delhi", "Bangalore", "Chennai", "Hyderabad", "Pune"];
+// Only specialties and practice cities that have approved doctors, so no link leads to an empty page.
+const SPECIALTIES = ["Endocrinology", "General Physician", "Internal Medicine", "ENT", "Homeopathy"];
+const CITIES = ["Bhopal", "Satna", "Khandwa", "Pune", "Jeypore"];
 
 const slugify = (s: string) =>
   s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -12,9 +13,9 @@ const Footer = () => (
     <div className="container">
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-10 mb-16">
         <div className="lg:col-span-2">
-          <Link to="/" className="flex items-center gap-2.5" aria-label="Instant Clinic home">
-            <img src={logo} alt="Instant Clinic logo" width={44} height={44} className="w-11 h-11 rounded-xl object-contain bg-background" />
-            <span className="font-display text-xl font-semibold">Instant Clinic</span>
+          <Link to="/" className="flex items-center gap-2.5" aria-label="InstantClinic home">
+            <img src={logo} alt="InstantClinic logo" width={44} height={44} className="w-11 h-11 rounded-xl object-contain bg-background" />
+            <span className="font-display text-xl font-semibold">InstantClinic</span>
           </Link>
           <p className="mt-5 text-background/80 max-w-sm leading-relaxed">
             Browse doctors for online consultations and in-clinic appointments across India. Availability depends on each doctor’s listed schedule.
@@ -82,7 +83,7 @@ const Footer = () => (
       </div>
 
       <div className="pt-8 border-t border-background/20 flex flex-col sm:flex-row gap-4 justify-between text-sm text-background/75">
-        <div>© {new Date().getFullYear()} Instant Clinic. All rights reserved.</div>
+        <div>© {new Date().getFullYear()} InstantClinic. All rights reserved.</div>
         <div className="flex gap-6">
           <Link to="/terms" className="hover:text-background">Terms</Link>
           <Link to="/privacy" className="hover:text-background">Privacy</Link>

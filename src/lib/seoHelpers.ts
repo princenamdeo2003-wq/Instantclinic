@@ -1,4 +1,4 @@
-// Shared SEO constants and builders for Instant Clinic pages.
+// Shared SEO constants and builders for InstantClinic pages.
 // Use alongside applySeo() from "@/lib/seo".
 
 export const SITE_URL = "https://www.instantclinic.online";
@@ -26,10 +26,10 @@ export const createDoctorSeo = ({
   image?: string;
   id?: string;
 }) => ({
-  title: `${name} | ${specialty} in ${city} | Instant Clinic`,
+  title: `${name} | ${specialty} in ${city} | InstantClinic`,
   description:
     description ||
-    `Consult ${name}, experienced ${specialty} doctor in ${city} through Instant Clinic. Book a video consultation or in-clinic visit online.`,
+    `Consult ${name}, experienced ${specialty} doctor in ${city} through InstantClinic. Book a video consultation or in-clinic visit online.`,
   canonical: id
     ? `${SITE_URL}/d/${id}`
     : `${SITE_URL}/doctors/${slugify(name)}`,
@@ -39,7 +39,7 @@ export const createDoctorSeo = ({
     `${name} ${specialty}`,
     `online ${specialty} consultation`,
     `book ${specialty} appointment ${city}`,
-    "Instant Clinic",
+    "InstantClinic",
   ],
 });
 
@@ -47,15 +47,15 @@ export const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
   "@id": `${SITE_URL}/#organization`,
-  name: "Instant Clinic",
-  alternateName: ["InstantClinic", "Instant Clinic India"],
+  name: "InstantClinic",
+  alternateName: ["Instant Clinic", "InstantClinic India"],
   url: SITE_URL,
   logo: {
     "@type": "ImageObject",
     url: `${SITE_URL}/logo.jpeg`,
     width: 1221,
     height: 1371,
-    caption: "Instant Clinic logo",
+    caption: "InstantClinic logo",
   },
   image: `${SITE_URL}/logo.jpeg`,
   areaServed: { "@type": "Country", name: "India" },
@@ -230,7 +230,7 @@ export const medicalClinicSchema = ({
 export const websiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  name: "Instant Clinic",
+  name: "InstantClinic",
   url: SITE_URL,
 };
 
@@ -254,7 +254,7 @@ export const SITE_NAVIGATION: { name: string; path: string }[] = [
 export const siteNavigationSchema = {
   "@context": "https://schema.org",
   "@type": "ItemList",
-  name: "Instant Clinic site navigation",
+  name: "InstantClinic site navigation",
   itemListElement: SITE_NAVIGATION.map((item, i) => ({
     "@type": "SiteNavigationElement",
     position: i + 1,

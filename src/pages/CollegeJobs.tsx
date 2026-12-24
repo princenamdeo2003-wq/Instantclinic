@@ -41,8 +41,8 @@ const CollegeJobs = () => {
     if (loading) return;
     const name = collegeName ?? "Medical College";
     applySeo({
-      title: `${name} Vacancy (JR/SR/MO) | Instant Clinic`,
-      description: `Latest ${name} vacancy notifications for Junior Resident, Senior Resident and Medical Officer posts, updated by Instant Clinic.`,
+      title: `${name} Vacancy (JR/SR/MO) | InstantClinic`,
+      description: `Latest ${name} vacancy notifications for Junior Resident, Senior Resident and Medical Officer posts, updated by InstantClinic.`,
       canonical: `${SITE_URL}/jobs/college/${slug}`,
       keywords: [
         `${name} vacancy`,
@@ -82,7 +82,7 @@ const CollegeJobs = () => {
           <p className="mt-2 text-lg text-muted-foreground">(JR/SR/MO)</p>
           <p className="mt-3 text-sm text-muted-foreground">
             Latest vacancy notifications from {collegeName ?? "this medical college"}, posted and
-            verified by the Instant Clinic team.
+            verified by the InstantClinic team.
           </p>
         </header>
 

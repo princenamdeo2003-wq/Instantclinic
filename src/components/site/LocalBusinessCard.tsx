@@ -2,7 +2,7 @@ import { Card } from "@/components/ui/card";
 import { MapPin, Phone, Mail, Clock, BadgeCheck, ExternalLink } from "lucide-react";
 
 export const CLINIC_NAP = {
-  name: "Instant Clinic",
+  name: "InstantClinic",
   street: "Gandhi Medical College",
   city: "Bhopal",
   region: "Madhya Pradesh",
@@ -26,7 +26,7 @@ const ADDRESS_LINE = [
   .join(", ");
 
 /** Visible NAP (name, address, phone) block — required signal for Google's local pack. */
-const LocalBusinessCard = ({ heading = "Instant Clinic — contact & hours" }: { heading?: string }) => (
+const LocalBusinessCard = ({ heading = "InstantClinic — contact & hours" }: { heading?: string }) => (
   <Card className="p-6">
     <h2 className="font-display text-2xl font-semibold tracking-tight">{heading}</h2>
     <address className="not-italic mt-4 grid gap-3 text-sm">

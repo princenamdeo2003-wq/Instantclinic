@@ -86,7 +86,7 @@ export const DashboardShell = ({
               <span className="grid place-items-center w-9 h-9 rounded-xl bg-gradient-hero text-primary-foreground shadow-soft">
                 <Stethoscope className="w-4 h-4" />
               </span>
-              <span className="font-display text-lg font-semibold tracking-tight hidden sm:inline">Instant Clinic</span>
+              <span className="font-display text-lg font-semibold tracking-tight hidden sm:inline">InstantClinic</span>
             </Link>
             <nav className="hidden md:flex items-center gap-1">
               {nav.map((n) => (

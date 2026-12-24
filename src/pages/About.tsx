@@ -27,13 +27,13 @@ const whyChoose = [
 const About = () => {
   useEffect(() => {
     applySeo({
-      title: "About Instant Clinic | Verified Online Doctors in India",
+      title: "About InstantClinic | Verified Online Doctors in India",
       description:
-        "Founded by Dr. Prince Namdeo (MBBS), Instant Clinic helps patients across India discover doctors and book online or in-clinic appointments, subject to each doctor’s availability.",
+        "Founded by Dr. Prince Namdeo (MBBS), InstantClinic helps patients in India find doctors and book online or in-clinic appointments, as per each doctor’s slots.",
       canonical: `${SITE_URL}/about`,
       keywords: [
-        "about Instant Clinic",
-        "Instant Clinic mission",
+        "about InstantClinic",
+        "InstantClinic mission",
         "telemedicine India",
         "online doctor consultation India",
         "Dr Prince Namdeo",
@@ -44,10 +44,10 @@ const About = () => {
       jsonLd: [
         organizationSchema,
         medicalWebPageSchema({
-          name: "About Instant Clinic",
+          name: "About InstantClinic",
           url: `${SITE_URL}/about`,
           description:
-            "Instant Clinic is a healthcare technology platform founded by Dr. Prince Namdeo (MBBS) to help patients discover doctors and request online or in-clinic appointments.",
+            "InstantClinic is a healthcare technology platform founded by Dr. Prince Namdeo (MBBS) to help patients discover doctors and request online or in-clinic appointments.",
           reviewedBy: { name: "Dr. Prince Namdeo", credentials: "MBBS" },
         }),
         breadcrumbSchema([
@@ -57,11 +57,11 @@ const About = () => {
         {
           "@context": "https://schema.org",
           "@type": "AboutPage",
-          name: "About Instant Clinic",
+          name: "About InstantClinic",
           url: `${SITE_URL}/about`,
           mainEntity: {
             "@type": "Organization",
-            name: "Instant Clinic",
+            name: "InstantClinic",
             url: SITE_URL,
             founder: {
               "@type": "Person",
@@ -69,7 +69,7 @@ const About = () => {
               jobTitle: "Founder",
             },
             description:
-              "Instant Clinic connects patients with verified doctors for online consultations, prescriptions and follow-ups across India.",
+              "InstantClinic connects patients with verified doctors for online consultations, prescriptions and follow-ups across India.",
           },
         },
       ],

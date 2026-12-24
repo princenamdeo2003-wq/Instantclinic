@@ -17,7 +17,7 @@ const connectSteps: { client: string; steps: string[] }[] = [
       "In the chat composer, open the “+” menu and turn on Developer mode.",
       "Click “Add sources”, then “Connect more”.",
       "Give the connector a name and paste the server address above.",
-      "Start a chat and ask ChatGPT to use Instant Clinic.",
+      "Start a chat and ask ChatGPT to use InstantClinic.",
     ],
   },
   {
@@ -26,7 +26,7 @@ const connectSteps: { client: string; steps: string[] }[] = [
       "Open claude.ai/customize/connectors?modal=add-custom-connector.",
       "Give the connector a name and paste the server address above.",
       "Enable the connector from the chat composer.",
-      "Ask Claude to use Instant Clinic.",
+      "Ask Claude to use InstantClinic.",
     ],
   },
 ];
@@ -35,19 +35,19 @@ const refreshSteps: { client: string; steps: string[] }[] = [
   {
     client: "ChatGPT",
     steps: [
-      "Open ChatGPT’s app preferences and pick Instant Clinic under “Enabled apps”.",
+      "Open ChatGPT’s app preferences and pick InstantClinic under “Enabled apps”.",
       "Next to “Information”, click “Refresh”.",
       "If the address changed, paste the latest one from above.",
-      "Start a new chat and ask ChatGPT to use Instant Clinic.",
+      "Start a new chat and ask ChatGPT to use InstantClinic.",
     ],
   },
   {
     client: "Claude",
     steps: [
-      "Open the Connectors page and select the Instant Clinic connector.",
+      "Open the Connectors page and select the InstantClinic connector.",
       "Refresh or update the connector.",
       "If the address changed, paste the latest one from above.",
-      "Ask Claude to use Instant Clinic.",
+      "Ask Claude to use InstantClinic.",
     ],
   },
 ];
@@ -57,9 +57,9 @@ const Connect = () => {
 
   useEffect(() => {
     applySeo({
-      title: "Connect an AI Assistant | Instant Clinic",
+      title: "Connect an AI Assistant | InstantClinic",
       description:
-        "Connect ChatGPT or Claude to Instant Clinic so your AI assistant can look up doctors, specialties and appointments for you.",
+        "Connect ChatGPT or Claude to InstantClinic so your AI assistant can look up doctors, specialties and appointments for you.",
       canonical: `${SITE_URL}/connect`,
     });
   }, []);
@@ -80,10 +80,10 @@ const Connect = () => {
             <span className="text-sm font-medium">Agent integrations</span>
           </div>
           <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
-            Connect an AI assistant to Instant Clinic
+            Connect an AI assistant to InstantClinic
           </h1>
           <p className="mt-3 text-muted-foreground">
-            Add Instant Clinic to ChatGPT or Claude and your assistant can help you find verified
+            Add InstantClinic to ChatGPT or Claude and your assistant can help you find verified
             doctors, browse specialties and check appointment details — right inside your chat.
           </p>
 
@@ -99,7 +99,7 @@ const Connect = () => {
               </Button>
             </div>
             <p className="mt-3 text-xs text-muted-foreground">
-              You’ll be asked to sign in to your Instant Clinic account the first time you connect.
+              You’ll be asked to sign in to your InstantClinic account the first time you connect.
             </p>
           </Card>
 
@@ -122,7 +122,7 @@ const Connect = () => {
             Refresh after we update the app
           </h2>
           <p className="mt-2 text-muted-foreground text-sm">
-            Your assistant remembers what Instant Clinic could do when you first connected. If
+            Your assistant remembers what InstantClinic could do when you first connected. If
             something new is missing, refresh the connection.
           </p>
           <div className="mt-4 grid gap-5 md:grid-cols-2">

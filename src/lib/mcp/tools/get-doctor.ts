@@ -18,7 +18,7 @@ function sb() {
 export default defineTool({
   name: "get_doctor",
   title: "Get doctor profile",
-  description: "Fetch a public approved doctor profile by ID from Instant Clinic.",
+  description: "Fetch a public approved doctor profile by ID from InstantClinic.",
   inputSchema: {
     id: z.string().uuid().describe("Doctor profile UUID (the `id` in search_doctors results)."),
   },

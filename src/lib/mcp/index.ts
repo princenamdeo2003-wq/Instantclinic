@@ -9,10 +9,10 @@ const projectRef = import.meta.env.VITE_SUPABASE_PROJECT_ID ?? "project-ref-unse
 
 export default defineMcp({
   name: "instant-clinic-mcp",
-  title: "Instant Clinic",
+  title: "InstantClinic",
   version: "0.1.0",
   instructions:
-    "Tools for Instant Clinic, an online doctor consultation platform. Use `search_doctors` to find verified doctors by specialty or city, `get_doctor` for a public profile, `list_specialties` to discover what's offered, and `list_blog_posts` / `get_blog_post` for health articles. Callers must sign in to Instant Clinic.",
+    "Tools for InstantClinic, an online doctor consultation platform. Use `search_doctors` to find verified doctors by specialty or city, `get_doctor` for a public profile, `list_specialties` to discover what's offered, and `list_blog_posts` / `get_blog_post` for health articles. Callers must sign in to InstantClinic.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated",

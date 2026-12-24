@@ -84,9 +84,9 @@ export const jobPostingSchema = (j: JobPost) => {
 };
 
 const Jobs = ({
-  pageTitle = "Medical Vacancy (JR/SR/MO) | Instant Clinic",
+  pageTitle = "Medical Vacancy (JR/SR/MO) | InstantClinic",
   pageSubtitle = "(JR/SR/MO)",
-  pageDescription = "Latest medical college vacancies in India for Junior Resident, Senior Resident and Medical Officer posts, updated regularly by Instant Clinic.",
+  pageDescription = "Latest medical college vacancies in India for Junior Resident, Senior Resident and Medical Officer posts, updated regularly by InstantClinic.",
   canonicalPath = "/jobs",
   keywords = [
     "medical vacancy",
@@ -99,7 +99,7 @@ const Jobs = ({
   ],
   initialFilter = "All",
   heading = "Medical Vacancy",
-  intro = "Notifications from medical colleges and hospitals, posted and verified by the Instant Clinic team.",
+  intro = "Notifications from medical colleges and hospitals, posted and verified by the InstantClinic team.",
 }: JobsProps) => {
   const [jobs, setJobs] = useState<JobPost[]>([]);
   const [loading, setLoading] = useState(true);

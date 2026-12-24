@@ -1,3 +1,4 @@
+import { drName } from "@/lib/doctorName";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { format } from "date-fns";
@@ -87,7 +88,7 @@ const BookOffline = () => {
 
   useEffect(() => {
     applySeo({
-      title: "Book Offline Doctor Appointment | Instant Clinic",
+      title: "Book Offline Doctor Appointment | InstantClinic",
       description:
         "Book an in-clinic doctor appointment near you in a few steps — pick a doctor, choose a time slot, confirm and track your live token number.",
       canonical: "https://www.instantclinic.online/book-offline",
@@ -264,7 +265,7 @@ const BookOffline = () => {
                           <AvatarFallback>{(d.full_name ?? "Dr").slice(0, 2)}</AvatarFallback>
                         </Avatar>
                         <div className="min-w-0">
-                          <p className="font-semibold truncate">Dr. {d.full_name}</p>
+                          <p className="font-semibold truncate">{drName(d.full_name)}</p>
                           <p className="text-sm text-muted-foreground truncate">{d.specialty}</p>
                           {d.address && (
                             <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1 truncate">
@@ -293,7 +294,7 @@ const BookOffline = () => {
                 <AvatarFallback>{(doctor.full_name ?? "Dr").slice(0, 2)}</AvatarFallback>
               </Avatar>
               <div className="min-w-0">
-                <p className="font-medium truncate">Dr. {doctor.full_name}</p>
+                <p className="font-medium truncate">{drName(doctor.full_name)}</p>
                 <p className="text-sm text-muted-foreground truncate">{doctor.address}</p>
               </div>
             </Card>
@@ -403,7 +404,7 @@ const BookOffline = () => {
               <div className="flex items-center gap-3">
                 <User className="w-4 h-4 text-muted-foreground" />
                 <div>
-                  <p className="font-medium">Dr. {doctor.full_name}</p>
+                  <p className="font-medium">{drName(doctor.full_name)}</p>
                   <p className="text-sm text-muted-foreground">{doctor.specialty}</p>
                 </div>
               </div>

@@ -1,5 +1,5 @@
 // Name-bearing URLs for doctor profiles so searches like
-// "Dr Ramesh Kumar Instant Clinic" can match the URL itself.
+// "Dr Ramesh Kumar InstantClinic" can match the URL itself.
 
 export const slugifyName = (s: string) =>
   s

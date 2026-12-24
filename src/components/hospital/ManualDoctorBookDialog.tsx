@@ -1,3 +1,4 @@
+import { drName } from "@/lib/doctorName";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -94,7 +95,7 @@ const ManualDoctorBookDialog = ({ submissionId, hospitalId, doctorName, slotMinu
       </DialogTrigger>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Book with Dr. {doctorName}</DialogTitle>
+          <DialogTitle>Book with {drName(doctorName)}</DialogTitle>
         </DialogHeader>
 
         {loading ? (

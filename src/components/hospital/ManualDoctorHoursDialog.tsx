@@ -1,3 +1,4 @@
+import { drName } from "@/lib/doctorName";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -84,7 +85,7 @@ const ManualDoctorHoursDialog = ({ submissionId, hospitalId, doctorName, slotMin
       </DialogTrigger>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Availability — Dr. {doctorName}</DialogTitle>
+          <DialogTitle>Availability — {drName(doctorName)}</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-5">

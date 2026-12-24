@@ -1,28 +1,24 @@
 User-agent: *
 Allow: /
 
-# Public booking entry points — keep these crawlable
-Allow: /book-offline
-Allow: /doctors
-Allow: /doctors/near-me
-
-# Private / utility routes — intentionally not indexed and not in the sitemap
+# Private / utility routes — not indexed and not in the sitemap
+Disallow: /admin
+Disallow: /dashboard
 Disallow: /auth
+Disallow: /checkout
+Disallow: /booking
+Disallow: /patient
+Disallow: /doctor-dashboard
+Disallow: /doctor/
+Disallow: /messages
+Disallow: /profile
+Disallow: /settings
+Disallow: /api/
 Disallow: /reset-password
 Disallow: /onboarding
 Disallow: /unsubscribe
 Disallow: /hospital
-Disallow: /patient
-Disallow: /doctor/
-Disallow: /admin
 Disallow: /call/
-Disallow: /booking-confirmed/
 Disallow: /.lovable/
 
 Sitemap: https://www.instantclinic.online/sitemap.xml
-Sitemap: https://www.instantclinic.online/doctors-sitemap.xml
-Sitemap: https://vrvcngcuxocxtsrckmth.supabase.co/functions/v1/doctors-sitemap
-Sitemap: https://www.instantclinic.online/booking-sitemap.xml
-Sitemap: https://www.instantclinic.online/jobs-sitemap.xml
-Sitemap: https://vrvcngcuxocxtsrckmth.supabase.co/functions/v1/sitemap-index
-Sitemap: https://vrvcngcuxocxtsrckmth.supabase.co/functions/v1/sitemap

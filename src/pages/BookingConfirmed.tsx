@@ -1,3 +1,4 @@
+import { drName } from "@/lib/doctorName";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { format } from "date-fns";
@@ -33,7 +34,7 @@ const BookingConfirmed = () => {
 
   useEffect(() => {
     applySeo({
-      title: "Appointment confirmed | Instant Clinic",
+      title: "Appointment confirmed | InstantClinic",
       description: "Your appointment details and link to start your telemedicine visit.",
       robots: "noindex, nofollow",
     });
@@ -91,7 +92,7 @@ const BookingConfirmed = () => {
   const isOnline = appt?.visit_type !== "clinic";
   const confirmed = appt?.status === "confirmed";
   const callHref = appt?.waDigits
-    ? waLink(appt.waDigits, `Hi Dr. ${appt.doctorName ?? ""}, I'm ready for my Instant Clinic video consultation.`)
+    ? waLink(appt.waDigits, `Hi ${drName(appt.doctorName ?? "")}, I'm ready for my InstantClinic video consultation.`)
     : null;
 
   return (
@@ -118,14 +119,14 @@ const BookingConfirmed = () => {
               <p className="text-sm text-muted-foreground">
                 {confirmed
                   ? "Your appointment is confirmed. You can start the visit at your scheduled time."
-                  : "Dr. " + (appt.doctorName ?? "your doctor") + " will confirm shortly. You'll be notified as soon as it's confirmed."}
+                  : drName(appt.doctorName ?? "your doctor") + " will confirm shortly. You'll be notified as soon as it's confirmed."}
               </p>
             </div>
 
             <Card className="p-5 space-y-3 text-sm">
               <div className="flex items-center justify-between gap-3">
                 <span className="text-muted-foreground">Doctor</span>
-                <span className="font-medium text-right">Dr. {appt.doctorName ?? "—"}{appt.specialty ? ` · ${appt.specialty}` : ""}</span>
+                <span className="font-medium text-right">{drName(appt.doctorName ?? "—")}{appt.specialty ? ` · ${appt.specialty}` : ""}</span>
               </div>
               <div className="flex items-center justify-between gap-3">
                 <span className="text-muted-foreground flex items-center gap-1.5"><Calendar className="w-3.5 h-3.5" /> Date</span>

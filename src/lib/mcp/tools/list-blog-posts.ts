@@ -13,7 +13,7 @@ function sb() {
 export default defineTool({
   name: "list_blog_posts",
   title: "List blog posts",
-  description: "List published Instant Clinic health blog posts (title, slug, excerpt, category).",
+  description: "List published InstantClinic health blog posts (title, slug, excerpt, category).",
   inputSchema: {
     category: z.string().trim().min(1).optional().describe("Optional category filter."),
     limit: z.number().int().min(1).max(50).optional(),

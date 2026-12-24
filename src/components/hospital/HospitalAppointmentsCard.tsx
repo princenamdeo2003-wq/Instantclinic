@@ -1,3 +1,4 @@
+import { drName } from "@/lib/doctorName";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
@@ -64,7 +65,7 @@ const HospitalAppointmentsCard = ({ hospitalId, onCountChange }: Props) => {
           <div className="min-w-0">
             <div className="font-medium truncate flex items-center gap-2">
               <CalendarClock className="w-4 h-4 text-primary shrink-0" />
-              Dr. {r.hospital_doctor_submissions?.full_name}
+              {drName(r.hospital_doctor_submissions?.full_name)}
               <Badge className={tone[r.status]}>{r.status}</Badge>
             </div>
             <div className="text-xs text-muted-foreground mt-1">

@@ -19,7 +19,7 @@ function sb() {
 var search_doctors_default = defineTool({
   name: "search_doctors",
   title: "Search doctors",
-  description: "Search approved doctors on Instant Clinic. Filter by specialty (partial match) and/or city (matched against the doctor's address). Returns basic profile info with a shareable link.",
+  description: "Search approved doctors on InstantClinic. Filter by specialty (partial match) and/or city (matched against the doctor's address). Returns basic profile info with a shareable link.",
   inputSchema: {
     specialty: z.string().trim().min(1).optional().describe("Specialty keyword, e.g. 'cardiologist'."),
     city: z.string().trim().min(1).optional().describe("City name to match against the doctor's address."),
@@ -59,7 +59,7 @@ function sb2() {
 var get_doctor_default = defineTool2({
   name: "get_doctor",
   title: "Get doctor profile",
-  description: "Fetch a public approved doctor profile by ID from Instant Clinic.",
+  description: "Fetch a public approved doctor profile by ID from InstantClinic.",
   inputSchema: {
     id: z2.string().uuid().describe("Doctor profile UUID (the `id` in search_doctors results).")
   },
@@ -89,7 +89,7 @@ function sb3() {
 var list_specialties_default = defineTool3({
   name: "list_specialties",
   title: "List specialties",
-  description: "List distinct medical specialties currently offered by approved doctors on Instant Clinic, with a count per specialty.",
+  description: "List distinct medical specialties currently offered by approved doctors on InstantClinic, with a count per specialty.",
   inputSchema: {},
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async () => {
@@ -125,7 +125,7 @@ function sb4() {
 var list_blog_posts_default = defineTool4({
   name: "list_blog_posts",
   title: "List blog posts",
-  description: "List published Instant Clinic health blog posts (title, slug, excerpt, category).",
+  description: "List published InstantClinic health blog posts (title, slug, excerpt, category).",
   inputSchema: {
     category: z3.string().trim().min(1).optional().describe("Optional category filter."),
     limit: z3.number().int().min(1).max(50).optional()
@@ -161,7 +161,7 @@ function sb5() {
 var get_blog_post_default = defineTool5({
   name: "get_blog_post",
   title: "Get blog post",
-  description: "Fetch the full text of a published Instant Clinic blog post by its URL slug.",
+  description: "Fetch the full text of a published InstantClinic blog post by its URL slug.",
   inputSchema: {
     slug: z4.string().trim().min(1).describe("Blog post slug, e.g. 'pcos-symptoms-in-women'.")
   },
@@ -182,9 +182,9 @@ var get_blog_post_default = defineTool5({
 var projectRef = "vrvcngcuxocxtsrckmth";
 var mcp_default = defineMcp({
   name: "instant-clinic-mcp",
-  title: "Instant Clinic",
+  title: "InstantClinic",
   version: "0.1.0",
-  instructions: "Tools for Instant Clinic, an online doctor consultation platform. Use `search_doctors` to find verified doctors by specialty or city, `get_doctor` for a public profile, `list_specialties` to discover what's offered, and `list_blog_posts` / `get_blog_post` for health articles. Callers must sign in to Instant Clinic.",
+  instructions: "Tools for InstantClinic, an online doctor consultation platform. Use `search_doctors` to find verified doctors by specialty or city, `get_doctor` for a public profile, `list_specialties` to discover what's offered, and `list_blog_posts` / `get_blog_post` for health articles. Callers must sign in to InstantClinic.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated"

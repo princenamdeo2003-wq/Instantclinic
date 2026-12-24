@@ -7,7 +7,7 @@ const NoIndex = () => {
     if (!m) { m = document.createElement("meta"); m.name = "robots"; document.head.appendChild(m); }
     const prev = m.content;
     m.content = "noindex, follow";
-    document.title = "Page not found | Instant Clinic";
+    document.title = "Page not found | InstantClinic";
     return () => { if (m) m.content = prev || "index, follow"; };
   }, []);
   return null;

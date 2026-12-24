@@ -1,3 +1,4 @@
+import { drName } from "@/lib/doctorName";
 import { jsPDF } from "jspdf";
 import { format } from "date-fns";
 
@@ -20,7 +21,7 @@ export type RxData = {
   patientName?: string | null;
 };
 
-const BRAND = "Instant Clinic";
+const BRAND = "InstantClinic";
 const SITE = "www.instantclinic.online";
 
 /** Renders a prescription as a clean A4 PDF and returns it as a Blob. */
@@ -64,7 +65,7 @@ export const buildPrescriptionPdf = (rx: RxData): Blob => {
   doc.setTextColor(20);
   doc.setFontSize(11);
   doc.setFont("helvetica", "bold");
-  doc.text(`Dr. ${rx.doctorName ?? "—"}`, M, y);
+  doc.text(`${drName(rx.doctorName ?? "—")}`, M, y);
   doc.setFont("helvetica", "normal");
   doc.setTextColor(110);
   doc.setFontSize(9.5);
@@ -199,7 +200,7 @@ export const sharePrescriptionPdf = async (rx: RxData): Promise<"shared" | "down
     await nav.share({
       files: [file],
       title: "Prescription",
-      text: `Prescription from Dr. ${rx.doctorName ?? ""} · ${BRAND}`,
+      text: `Prescription from ${drName(rx.doctorName ?? "")} · ${BRAND}`,
     });
     return "shared";
   }

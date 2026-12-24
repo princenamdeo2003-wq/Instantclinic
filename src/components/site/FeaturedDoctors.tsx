@@ -1,3 +1,4 @@
+import { drName } from "@/lib/doctorName";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -241,8 +242,8 @@ const FeaturedDoctors = () => {
                           src={d.photo_url ?? undefined}
                           alt={
                             d.full_name
-                              ? `Profile photo of ${d.full_name}${d.specialty ? `, ${d.specialty} on Instant Clinic` : " on Instant Clinic"}`
-                              : "Verified healthcare professional on Instant Clinic"
+                              ? `Profile photo of ${d.full_name}${d.specialty ? `, ${d.specialty} on InstantClinic` : " on InstantClinic"}`
+                              : "Verified healthcare professional on InstantClinic"
                           }
                         />
                         <AvatarFallback className="bg-gradient-hero text-primary-foreground">
@@ -251,7 +252,7 @@ const FeaturedDoctors = () => {
                       </Avatar>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 min-w-0">
-                          <span className="font-semibold truncate">Dr. {d.full_name ?? "Verified doctor"}</span>
+                          <span className="font-semibold truncate">{drName(d.full_name ?? "Verified doctor")}</span>
                           {d.mci_verified && (
                             <BadgeCheck className="w-4 h-4 shrink-0 text-primary" aria-label="MCI verified doctor" />
                           )}
@@ -356,7 +357,7 @@ const FeaturedDoctors = () => {
               </Link>
             </Button>
             <p className="text-sm text-muted-foreground mt-3">
-              Browse every verified doctor on Instant Clinic by specialty and city.
+              Browse every verified doctor on InstantClinic by specialty and city.
             </p>
           </div>
         )}

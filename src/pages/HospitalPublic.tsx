@@ -1,3 +1,4 @@
+import { drName } from "@/lib/doctorName";
 import NoIndex from "@/components/NoIndex";
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
@@ -73,8 +74,8 @@ const HospitalPublic = () => {
 
         const origin = "https://www.instantclinic.online";
         applySeo({
-          title: `${h.name}${h.city ? ` in ${h.city}` : ""} | Instant Clinic`,
-          description: (h.description || `${h.name} — book appointments with verified doctors${h.city ? ` in ${h.city}` : ""} on Instant Clinic.`).slice(0, 158),
+          title: `${h.name}${h.city ? ` in ${h.city}` : ""} | InstantClinic`,
+          description: (h.description || `${h.name} — book appointments with verified doctors${h.city ? ` in ${h.city}` : ""} on InstantClinic.`).slice(0, 158),
           canonical: `${origin}/h/${h.id}`,
           jsonLd: [
             {
@@ -139,10 +140,10 @@ const HospitalPublic = () => {
               {doctors.map((d) => (
                 <Card key={d.id} className="p-5 flex items-center gap-4">
                   <div className="w-12 h-12 rounded-xl bg-primary/10 grid place-items-center shrink-0 overflow-hidden">
-                    {d.photo_url ? <img src={d.photo_url} alt={`Dr. ${d.name}`} className="w-full h-full object-cover" loading="lazy" /> : <Stethoscope className="w-5 h-5 text-primary" />}
+                    {d.photo_url ? <img src={d.photo_url} alt={`${drName(d.name)}`} className="w-full h-full object-cover" loading="lazy" /> : <Stethoscope className="w-5 h-5 text-primary" />}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h3 className="font-medium truncate">Dr. {d.name}</h3>
+                    <h3 className="font-medium truncate">{drName(d.name)}</h3>
                     <p className="text-xs text-muted-foreground truncate">{[d.specialty, d.manual ? d.qualifications : null, d.experience_years ? `${d.experience_years} yrs` : null].filter(Boolean).join(" · ")}</p>
                   </div>
                   {d.manual ? (
@@ -189,7 +190,7 @@ const HospitalPublic = () => {
           <Card className="p-6 flex flex-wrap items-center justify-between gap-4">
             <div className="inline-flex items-center gap-3">
               <Building2 className="w-5 h-5 text-primary" />
-              <p className="text-sm text-muted-foreground">Own a hospital or clinic? List it on Instant Clinic.</p>
+              <p className="text-sm text-muted-foreground">Own a hospital or clinic? List it on InstantClinic.</p>
             </div>
             <Link to="/hospital"><Button variant="hero" className="rounded-full">Register your facility</Button></Link>
           </Card>

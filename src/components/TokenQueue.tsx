@@ -1,3 +1,4 @@
+import { drName } from "@/lib/doctorName";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -309,7 +310,7 @@ export function PatientTokenTracker({ patientId }: { patientId: string | null })
               {my || "—"}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="font-medium truncate">Dr. {doc?.name ?? "—"}</p>
+              <p className="font-medium truncate">{drName(doc?.name ?? "—")}</p>
               <p className="text-xs text-muted-foreground">
                 {format(new Date(a.scheduled_at), "EEE, MMM d · h:mm a")}
               </p>

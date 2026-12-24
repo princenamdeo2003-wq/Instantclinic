@@ -13,7 +13,7 @@ export type BlogCategory = (typeof BLOG_CATEGORIES)[number];
 
 export const WHATSAPP_NUMBER = "919999999999"; // admin can change later
 export const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-  "Hi Instant Clinic, I'd like to consult a doctor."
+  "Hi InstantClinic, I'd like to consult a doctor."
 )}`;
 
 export type BlogFAQ = { question: string; answer: string };

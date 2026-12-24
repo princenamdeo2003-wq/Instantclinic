@@ -17,9 +17,9 @@ const Onboarding = () => {
 
   useEffect(() => {
     applySeo({
-      title: "Choose your role — Instant Clinic onboarding",
+      title: "Choose your role — InstantClinic onboarding",
       description:
-        "Tell us if you're joining Instant Clinic as a patient seeking online consultations or a verified doctor offering appointments.",
+        "Tell us if you're joining InstantClinic as a patient seeking online consultations or a verified doctor offering appointments.",
       canonical: "https://www.instantclinic.online/onboarding",
       robots: "noindex, follow",
     });
@@ -59,7 +59,7 @@ const Onboarding = () => {
     <div className="min-h-screen grid place-items-center bg-gradient-soft p-6">
       <div className="w-full max-w-3xl">
         <h1 className="font-display text-4xl sm:text-5xl font-semibold text-center tracking-tight mb-3">
-          How will you use Instant Clinic?
+          How will you use InstantClinic?
         </h1>
         <p className="text-center text-muted-foreground mb-12">Choose your role to continue.</p>
 

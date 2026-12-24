@@ -135,11 +135,11 @@ const BlogPostPage = () => {
   useEffect(() => {
     if (!post) return;
     const url = `${SITE_URL}/blog/${post.slug}`;
-    const title = post.meta_title || `${post.title} | Instant Clinic`;
+    const title = post.meta_title || `${post.title} | InstantClinic`;
     const description =
       post.meta_description ||
       post.excerpt ||
-      `${post.title} — doctor-reviewed medical article by ${post.author_name} on Instant Clinic.`;
+      `${post.title} — doctor-reviewed medical article by ${post.author_name} on InstantClinic.`;
     const image = post.featured_image || `${SITE_URL}/og-image.jpg`;
 
     const articleSchema = {
@@ -160,7 +160,7 @@ const BlogPostPage = () => {
       },
       publisher: {
         "@type": "Organization",
-        name: "Instant Clinic",
+        name: "InstantClinic",
         url: SITE_URL,
         logo: { "@type": "ImageObject", url: `${SITE_URL}/logo.jpeg` },
       },
@@ -197,7 +197,7 @@ const BlogPostPage = () => {
       canonical: url,
       image,
       type: "article",
-      keywords: [post.focus_keyword || post.title, post.category, "Instant Clinic", "online doctor consultation India"],
+      keywords: [post.focus_keyword || post.title, post.category, "InstantClinic", "online doctor consultation India"],
       jsonLd: [organizationSchema, articleSchema, crumbs, ...(faqSchema ? [faqSchema] : [])],
     });
   }, [post]);

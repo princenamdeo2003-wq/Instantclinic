@@ -102,9 +102,9 @@ const sections = [
 const Terms = () => {
   useEffect(() => {
     applySeo({
-      title: "Terms & Conditions | Instant Clinic",
+      title: "Terms & Conditions | InstantClinic",
       description:
-        "Instant Clinic terms: medical disclaimer, patient and doctor duties, appointment and payment rules, cancellations, refunds and governing law in India.",
+        "InstantClinic terms: medical disclaimer, patient and doctor duties, appointment and payment rules, cancellations, refunds and governing law in India.",
       canonical: `${SITE_URL}/terms`,
       image: `${SITE_URL}/og-image.jpg`,
       keywords: [

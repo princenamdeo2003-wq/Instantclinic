@@ -1,3 +1,4 @@
+import { drName } from "@/lib/doctorName";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -120,11 +121,11 @@ const DoctorSearch = () => {
                   className="flex items-center gap-3 px-4 py-3 hover:bg-accent transition-colors"
                 >
                   <Avatar className="w-9 h-9">
-                    <AvatarImage src={d.photo_url ?? undefined} alt={`Dr. ${d.full_name ?? "doctor"}`} />
+                    <AvatarImage src={d.photo_url ?? undefined} alt={`${drName(d.full_name ?? "doctor")}`} />
                     <AvatarFallback>{(d.full_name ?? "D").charAt(0)}</AvatarFallback>
                   </Avatar>
                   <span className="min-w-0">
-                    <span className="block text-sm font-medium truncate">Dr. {d.full_name ?? "Doctor"}</span>
+                    <span className="block text-sm font-medium truncate">{drName(d.full_name ?? "Doctor")}</span>
                     <span className="block text-xs text-muted-foreground truncate">
                       {[d.specialty, extractPracticeCity(d.address)].filter(Boolean).join(" · ")}
                     </span>

@@ -1,3 +1,4 @@
+import { drName } from "@/lib/doctorName";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
@@ -92,7 +93,7 @@ const ManualDoctorsCard = ({ hospitalId, onCountChange }: Props) => {
           <h2 className="font-medium">Add a doctor manually</h2>
         </div>
         <p className="text-sm text-muted-foreground">
-          For doctors who are not registered on Instant Clinic. Our admin team reviews each entry before it appears on your public page.
+          For doctors who are not registered on InstantClinic. Our admin team reviews each entry before it appears on your public page.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-2">
@@ -146,7 +147,7 @@ const ManualDoctorsCard = ({ hospitalId, onCountChange }: Props) => {
             <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/60 p-3">
               <div className="min-w-0">
                 <div className="font-medium truncate flex items-center gap-2">
-                  Dr. {r.full_name}
+                  {drName(r.full_name)}
                   <Badge className={tone[r.status]}>{r.status === "suspended" ? "rejected" : r.status}</Badge>
                 </div>
                 <div className="text-xs text-muted-foreground truncate">

@@ -11,7 +11,7 @@ const DoctorRecruitCta = ({ className = "" }: { className?: string }) => (
       <div>
         <h2 className="text-sm font-semibold">Are you a doctor?</h2>
         <p className="text-sm text-muted-foreground">
-          Claim or create your free Instant Clinic profile — free listing, online and clinic bookings, WhatsApp video
+          Claim or create your free InstantClinic profile — free listing, online and clinic bookings, WhatsApp video
           consults.{" "}
           <Link to="/for-doctors" className="text-primary underline underline-offset-2">
             See how it works for doctors
