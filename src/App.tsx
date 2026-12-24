@@ -8,6 +8,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import FloatingConsultButton from "@/components/site/FloatingConsultButton";
+import MobileBottomNav from "@/components/site/MobileBottomNav";
 import DoctorApprovalWatcher from "@/components/DoctorApprovalWatcher";
 import Index from "./pages/Index.tsx";
 import Auth from "./pages/Auth.tsx";
@@ -71,6 +72,7 @@ const App = () => (
       <BrowserRouter>
         <AuthProvider>
           <RouteAnalytics />
+          <div className="pb-[calc(4.75rem+env(safe-area-inset-bottom))] md:pb-0">
           <DoctorApprovalWatcher />
           <Routes>
             <Route path="/" element={<Index />} />
@@ -130,7 +132,9 @@ const App = () => (
             <Route path="/connect" element={<Connect />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </div>
           <FloatingConsultButton />
+          <MobileBottomNav />
 
         </AuthProvider>
       </BrowserRouter>
