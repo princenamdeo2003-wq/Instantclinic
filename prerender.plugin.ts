@@ -15,6 +15,7 @@ import { doctorPath } from "./src/lib/doctorSlug";
 import { doctorSeo } from "./src/lib/doctorSeo";
 import { extractPracticeCity } from "./src/lib/practiceCities";
 import { hospitalSeo, hospitalPath } from "./src/lib/hospitalSeo";
+import { labSeo, labPath, isLabDoctor, doctorToLab } from "./src/lib/labSeo";
 
 /** Publishing rejects builds over 50,000 files; stay far below it. */
 const MAX_PRERENDER_PAGES = Number(process.env.MAX_PRERENDER_PAGES ?? 300);
@@ -135,22 +136,50 @@ const hospitalPage = (h: Doc, docs: Doc[]): Page => {
   };
 };
 
-const fetchHospitals = async (env: Record<string, string>): Promise<{ hospital: Doc; doctors: Doc[] }[]> => {
+const labPage = (h: Doc): Page => {
+  const seo = labSeo(h);
+  const p = labPath(h.id, h.name);
+  const trail = [
+    { name: "Home", path: "/" },
+    { name: "Labs", path: "/labs" },
+    { name: h.name, path: p },
+  ];
+  return {
+    path: p,
+    title: seo.title,
+    description: seo.description,
+    image: h.logo_url || undefined,
+    jsonLd: [JSON.parse(JSON.stringify(seo.schema)), breadcrumbListSchema(trail)],
+    // React hydrates from this record so a failed refetch never replaces the
+    // prerendered lab page with "Lab not found" / noindex.
+    headExtra: `<script type="application/json" id="lab-prerender-data">${JSON.stringify(h).replace(/</g, "\\u003c")}</script>`,
+    body: wrap(
+      `${crumbs(trail.map((x, i) => (i === trail.length - 1 ? { name: x.name } : x)))}<h1 class="font-display text-3xl font-semibold">${esc(h.name)}${h.city ? ` — Diagnostic Lab in ${esc(h.city)}` : ""}</h1><p class="mt-3 text-muted-foreground">${esc(seo.description)}</p>${h.address ? `<p class="mt-4">${esc([h.address, h.city].filter(Boolean).join(", "))}</p>` : ""}${h.description && h.description !== seo.description ? `<p class="mt-4">${esc(h.description)}</p>` : ""}<nav class="mt-8 flex flex-wrap gap-3" aria-label="Related"><a href="/labs">All diagnostic labs</a>${h.city ? `<a href="/doctors/in/${slugifyFilter(h.city)}">Doctors in ${esc(h.city)}</a>` : ""}<a href="/online-consultation">Online consultation</a></nav>`,
+    ),
+  };
+};
+
+const labList = (labs: Doc[]) =>
+  labs.length
+    ? `<ul class="mt-8 space-y-3">${labs.map((l) => `<li><a href="${labPath(l.id, l.name)}" class="font-semibold">${esc(l.name)}</a>${[l.address, l.city].filter(Boolean).length ? ` — ${esc([l.address, l.city].filter(Boolean).join(", "))}` : ""}</li>`).join("")}</ul>`
+    : `<p class="mt-8">Abhi koi laboratory listed nahi hai. Apni lab hai toh <a href="/hospital?kind=lab">free mein register karo</a>.</p>`;
+
+const fetchHospitals = async (env: Record<string, string>): Promise<{ hospitals: { hospital: Doc; doctors: Doc[] }[]; labs: Doc[] }> => {
   const url = env.VITE_SUPABASE_URL;
   const key = env.VITE_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) return [];
+  if (!url || !key) return { hospitals: [], labs: [] };
   const headers = { apikey: key, Authorization: `Bearer ${key}` };
   try {
     const res = await fetch(
       `${url}/rest/v1/hospitals?select=id,name,kind,description,city,address,website,logo_url,instagram_url,facebook_url,youtube_url,status,created_at,updated_at&status=eq.approved`,
       { headers, signal: AbortSignal.timeout(10_000) },
     );
-    if (!res.ok) return [];
+    if (!res.ok) return { hospitals: [], labs: [] };
     const hospitals = (await res.json()) as Doc[];
-    if (!Array.isArray(hospitals)) return [];
+    if (!Array.isArray(hospitals)) return { hospitals: [], labs: [] };
     // Approved doctors linked to each hospital (public rows only).
     const out: { hospital: Doc; doctors: Doc[] }[] = [];
-    for (const h of hospitals) {
+    for (const h of hospitals.filter((x) => x.kind !== "lab")) {
       let docs: Doc[] = [];
       try {
         const hd = await fetch(
@@ -175,9 +204,9 @@ const fetchHospitals = async (env: Record<string, string>): Promise<{ hospital: 
       } catch { /* hospital page still prerenders without its doctor list */ }
       out.push({ hospital: h, doctors: docs });
     }
-    return out;
+    return { hospitals: out, labs: hospitals.filter((x) => x.kind === "lab") };
   } catch {
-    return [];
+    return { hospitals: [], labs: [] };
   }
 };
 
@@ -228,7 +257,13 @@ export const renderPage = (base: string, page: Page): string => {
   return html.replace(/<!--static:start-->[\s\S]*?<!--static:end-->/, () => page.body);
 };
 
-export const buildPages = (docs: Doc[] | null, hospitals: { hospital: Doc; doctors: Doc[] }[] = []): Page[] => {
+export const buildPages = (docs: Doc[] | null, hospitals: { hospital: Doc; doctors: Doc[] }[] = [], facilityLabs: Doc[] = []): Page[] => {
+  // Existing laboratories registered as doctor records join the Labs section.
+  const labs = [...facilityLabs];
+  for (const d of (docs ?? []).filter(isLabDoctor)) {
+    const mapped = doctorToLab(d);
+    if (!labs.some((l) => l.id === mapped.id)) labs.push(mapped);
+  }
   const bhopal = docs && founderFirst(docs.filter((d) => slugifyFilter(extractPracticeCity(d.address) || "") === "bhopal"));
   const endo = docs && founderFirst(docs.filter((d) => slugifyFilter(d.specialty || "") === "endocrinology"));
   const pages: Page[] = [
@@ -243,7 +278,13 @@ export const buildPages = (docs: Doc[] | null, hospitals: { hospital: Doc; docto
     landingPage(BHOPAL_LANDING, bhopal),
     landingPage(ENDOCRINOLOGY_LANDING, endo),
     ...(docs ?? []).filter((d) => d.id && d.full_name).map(profilePage),
+    simplePage({ path: "/labs", title: "Diagnostic Labs Near You — Pathology Labs in India | InstantClinic",
+      description: "InstantClinic par listed diagnostic laboratories dekho — city ke hisaab se lab chuno, address aur details check karo. Apni lab hai? Free mein register karo." },
+      "Labs", "Diagnostic labs near you",
+      "InstantClinic par listed laboratories — apne city ki lab chuno, address aur details dekho. Report ke baad doctor se salah ke liye verified doctors bhi yahin milenge.",
+      labList(labs)),
     ...hospitals.filter((x) => x.hospital.id && x.hospital.name).map((x) => hospitalPage(x.hospital, x.doctors)),
+    ...labs.filter((l) => l.id && l.name).map(labPage),
   ];
   return pages.slice(0, MAX_PRERENDER_PAGES);
 };
@@ -261,9 +302,9 @@ export const prerenderPlugin = (): Plugin => {
       const base = fs.readFileSync(indexFile, "utf8");
       const env = loadEnv(config.mode, config.root, "VITE_");
       const docs = await fetchDoctors(env);
-      const hospitals = await fetchHospitals(env);
+      const { hospitals, labs } = await fetchHospitals(env);
       if (!docs) config.logger.warn("[prerender] doctor list unavailable — pages written without doctor entries");
-      const pages = buildPages(docs, hospitals);
+      const pages = buildPages(docs, hospitals, labs);
       for (const page of pages) {
         const dir = path.join(outDir, ...page.path.split("/").filter(Boolean));
         fs.mkdirSync(dir, { recursive: true });
@@ -279,7 +320,7 @@ export const prerenderPlugin = (): Plugin => {
         if (fs.existsSync(staticFile)) {
           for (const m of fs.readFileSync(staticFile, "utf8").matchAll(/<url><loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?<\/url>/g)) {
             const loc = m[1];
-            if (/\/(d|h)\//.test(loc)) continue; // doctor/hospital URLs rebuilt below
+            if (/\/(d|h|lab)\//.test(loc)) continue; // doctor/hospital/lab URLs rebuilt below
             curated.set(loc, m[2] || today);
           }
         }
@@ -290,9 +331,12 @@ export const prerenderPlugin = (): Plugin => {
         for (const x of hospitals) {
           curated.set(`${SITE}${hospitalPath(x.hospital.id)}`, String(x.hospital.updated_at || today).slice(0, 10));
         }
-        const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<!-- Generated at build: curated pages + every approved doctor/hospital. -->\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...curated.entries()].map(([loc, lastmod]) => `  <url><loc>${loc}</loc><lastmod>${lastmod}</lastmod></url>`).join("\n")}\n</urlset>\n`;
+        for (const l of labs) {
+          if (l.id && l.name) curated.set(`${SITE}${labPath(l.id, l.name)}`, String(l.updated_at || today).slice(0, 10));
+        }
+        const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<!-- Generated at build: curated pages + every approved doctor/hospital/lab. -->\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...curated.entries()].map(([loc, lastmod]) => `  <url><loc>${loc}</loc><lastmod>${lastmod}</lastmod></url>`).join("\n")}\n</urlset>\n`;
         fs.writeFileSync(path.join(outDir, "sitemap.xml"), xml);
-        config.logger.info(`[prerender] sitemap.xml: ${curated.size} URLs (${(docs ?? []).length} doctors, ${hospitals.length} hospitals)`);
+        config.logger.info(`[prerender] sitemap.xml: ${curated.size} URLs (${(docs ?? []).length} doctors, ${hospitals.length} hospitals, ${labs.length} labs)`);
       } catch (e) {
         config.logger.warn(`[prerender] sitemap regeneration failed: ${e}`);
       }
