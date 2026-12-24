@@ -1,5 +1,7 @@
 import { drName } from "@/lib/doctorName";
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { labPath } from "@/lib/labSeo";
 import { DashboardShell } from "@/components/DashboardShell";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -59,7 +61,8 @@ const Hospital = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [hospital, setHospital] = useState<Hospital | null>(null);
-  const [form, setForm] = useState(emptyForm);
+  const [searchParams] = useSearchParams();
+  const [form, setForm] = useState(() => ({ ...emptyForm, kind: searchParams.get("kind") === "lab" ? "lab" : "hospital" }));
 
   const [members, setMembers] = useState<any[]>([]);
   const [manualCount, setManualCount] = useState(0);
@@ -257,6 +260,7 @@ const Hospital = () => {
             <SelectContent>
               <SelectItem value="hospital">Hospital</SelectItem>
               <SelectItem value="clinic">Clinic</SelectItem>
+              <SelectItem value="lab">Diagnostic Lab</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -316,10 +320,10 @@ const Hospital = () => {
 
   if (!hospital) {
     return (
-      <DashboardShell nav={nav} title="Register hospital or clinic">
+      <DashboardShell nav={nav} title="Register hospital, clinic or lab">
         <div className="max-w-3xl space-y-6">
           <div>
-            <h1 className="font-display text-2xl font-semibold tracking-tight">Register your hospital or clinic</h1>
+            <h1 className="font-display text-2xl font-semibold tracking-tight">Register your hospital, clinic or lab</h1>
             <p className="text-muted-foreground text-sm mt-1">
               Tell us about your facility. Our team reviews every registration before it goes live — you can add doctors and social posts right away.
             </p>
@@ -337,7 +341,7 @@ const Hospital = () => {
           <h1 className="font-display text-2xl font-semibold tracking-tight">{hospital.name}</h1>
           <Badge className={statusTone[hospital.status]}>{hospital.status}</Badge>
           {hospital.status === "approved" && (
-            <a href={`/h/${hospital.id}`} className="text-sm text-primary inline-flex items-center gap-1 hover:underline">
+            <a href={hospital.kind === "lab" ? labPath(hospital.id, hospital.name) : `/h/${hospital.id}`} className="text-sm text-primary inline-flex items-center gap-1 hover:underline">
               View public page <ExternalLink className="w-3.5 h-3.5" />
             </a>
           )}
