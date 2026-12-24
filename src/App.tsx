@@ -33,6 +33,8 @@ import Alternatives from "./pages/Alternatives.tsx";
 import CompetitorAlternative from "./pages/CompetitorAlternative.tsx";
 import Hospital from "./pages/Hospital.tsx";
 import HospitalPublic from "./pages/HospitalPublic.tsx";
+import Labs from "./pages/Labs.tsx";
+import LabPublic from "./pages/LabPublic.tsx";
 import BookOffline from "./pages/BookOffline.tsx";
 import OAuthConsent from "./pages/OAuthConsent.tsx";
 import BookingConfirmed from "./pages/BookingConfirmed.tsx";
@@ -83,6 +85,9 @@ const App = () => (
             <Route path="/admin/*" element={<ProtectedRoute requireRole="admin"><Admin /></ProtectedRoute>} />
             <Route path="/hospital" element={<ProtectedRoute><Hospital /></ProtectedRoute>} />
             <Route path="/h/:id" element={<HospitalPublic />} />
+            <Route path="/labs" element={<Labs />} />
+            <Route path="/lab/:id" element={<LabPublic />} />
+            <Route path="/lab/:id/:slug" element={<LabPublic />} />
             <Route path="/d/:id" element={<DoctorPublic />} />
             <Route path="/d/:id/:slug" element={<DoctorPublic />} />
             {/* Legacy doctor URLs → canonical /d/{id}/{slug} */}
