@@ -175,26 +175,20 @@ const BookingConfirmed = () => {
             {isOnline && (
               <Card className="p-5 space-y-3">
                 <h2 className="font-semibold flex items-center gap-2"><Video className="w-4 h-4 text-primary" /> Start your telemedicine visit</h2>
-                {callHref ? (
+                {confirmed ? (
                   <>
-                    <a href={callHref} target="_blank" rel="noopener noreferrer" className="block">
-                      <Button
-                        className="w-full bg-[hsl(142_70%_45%)] text-white hover:bg-[hsl(142_70%_40%)]"
-                        size="lg"
-                        disabled={!confirmed}
-                      >
-                        <Video className="w-4 h-4" /> Start video visit on WhatsApp
+                    <Link to={`/consult/${appt.id}`} className="block">
+                      <Button className="w-full" variant="hero" size="lg">
+                        <Video className="w-4 h-4" /> Join Video Call on InstantClinic
                       </Button>
-                    </a>
+                    </Link>
                     <p className="text-xs text-muted-foreground">
-                      {confirmed
-                        ? "Join at your scheduled time. Keep your reports handy."
-                        : "This link activates as soon as the doctor confirms your appointment."}
+                      Join at your scheduled time from this page or your appointments. The call happens securely inside InstantClinic — no WhatsApp, no number sharing. Keep your reports handy.
                     </p>
                   </>
                 ) : (
                   <p className="text-xs text-muted-foreground">
-                    The doctor will share the video visit link in chat before your appointment time.
+                    The Join Video Call button activates as soon as the doctor confirms your appointment.
                   </p>
                 )}
               </Card>

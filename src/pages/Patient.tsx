@@ -1134,18 +1134,13 @@ const PatientApptCard = ({ a }: { a: any }) => {
               )}
             </Button>
           )}
-          {a.status === "confirmed" && (() => {
-            const digits = waDigits(a.doctor?.whatsapp_phone, a.doctor?.profile?.phone);
-            if (!digits) return null;
-            const href = waLink(digits, `Hi ${drName(a.doctor?.profile?.full_name ?? "")}, I'm ready for my InstantClinic video consultation.`);
-            return (
-              <a href={href} target="_blank" rel="noopener noreferrer">
-                <Button size="sm" className="bg-[hsl(142_70%_45%)] text-white hover:bg-[hsl(142_70%_40%)]">
-                  <Video className="w-4 h-4" /> Video call on WhatsApp
-                </Button>
-              </a>
-            );
-          })()}
+          {a.status === "confirmed" && a.visit_type !== "clinic" && (
+            <Link to={`/consult/${a.id}`}>
+              <Button size="sm" variant="hero">
+                <Video className="w-4 h-4" /> Join Video Call
+              </Button>
+            </Link>
+          )}
 
         </div>
       </div>

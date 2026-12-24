@@ -378,26 +378,13 @@ const AppointmentCard = ({
             {format(new Date(a.scheduled_at), "MMM d, yyyy 'at' h:mm a")}
           </div>
           {a.reason && <div className="text-sm mt-2 text-foreground/80">"{a.reason}"</div>}
-          {a.status === "confirmed" && (() => {
-            const digits = String(a.patient?.profile?.phone ?? "").replace(/[^0-9]/g, "");
-            if (!digits) return (
-              <div className="mt-3 text-xs text-muted-foreground">
-                No WhatsApp number on file for this patient.
-              </div>
-            );
-            const text = encodeURIComponent(
-              `Hi ${a.patient?.profile?.full_name ?? ""}, your InstantClinic video consultation is starting. Please accept the WhatsApp video call.`,
-            );
-            return (
-              <div className="mt-3 flex items-center gap-2 flex-wrap">
-                <a href={`https://wa.me/${digits}?text=${text}`} target="_blank" rel="noopener noreferrer">
-                  <Button size="sm" className="bg-[hsl(142_70%_45%)] text-white hover:bg-[hsl(142_70%_40%)]">
-                    <Video className="w-4 h-4" /> Video call on WhatsApp
-                  </Button>
-                </a>
-              </div>
-            );
-          })()}
+          {a.status === "confirmed" && a.visit_type !== "clinic" && (
+            <div className="mt-3">
+              <Button size="sm" variant="hero" onClick={() => navigate(`/consult/${a.id}`)}>
+                <Video className="w-4 h-4" /> Join Video Call
+              </Button>
+            </div>
+          )}
 
 
           {a.status === "confirmed" && a.patient?.profile?.phone && (() => {
