@@ -20,6 +20,7 @@ import { SITE_URL, medicalClinicSchema, organizationSchema } from "@/lib/seoHelp
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import DoctorRecruitCta from "@/components/site/DoctorRecruitCta";
 import DoctorReviews from "@/components/DoctorReviews";
+import { useAuth } from "@/hooks/useAuth";
 
 const buildFaqs = (doc: any) => {
   const name = `${drName(doc.full_name ?? doc.profile?.full_name ?? "")}`.trim();
@@ -50,9 +51,7 @@ const buildFaqs = (doc: any) => {
     },
     {
       q: `How can I contact ${name} on WhatsApp?`,
-      a: doc.whatsapp_phone
-        ? `You can chat with ${name} directly on WhatsApp using the "Chat on WhatsApp" button on this profile.`
-        : `${name} can be reached after booking a consultation through InstantClinic.`,
+      a: `For privacy, ${name}'s WhatsApp is shared only after the doctor confirms your appointment on InstantClinic. Book a consultation on this page to get started.`,
     },
 
   ];
@@ -94,7 +93,7 @@ const applyDoctorSeo = (doc: any) => {
     { "@type": "ListItem", position: doc.specialty ? 4 : 3, name, item: canonical } ] };
   const clinicLd = (doc.address || doc.clinic_map_url) ? medicalClinicSchema({
     name: `${name} Clinic`, url: canonical, image: doc.photo_url || undefined,
-    telephone: doc.whatsapp_phone || undefined, address: doc.address || undefined,
+    address: doc.address || undefined,
     city: city || undefined, hasMap: doc.clinic_map_url || undefined,
     openingHours: doc.clinic_visit_hours || undefined,
     priceRange: doc.consultation_fee ? "₹₹" : undefined }) : null;
@@ -119,6 +118,8 @@ const DoctorPublic = () => {
   const [fetchFailed, setFetchFailed] = useState(false);
   const [bioOpen, setBioOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("overview");
+  const { user } = useAuth();
+  const [confirmedWa, setConfirmedWa] = useState<string | null>(null);
   const [fav, setFav] = useState(() => { try { return !!id && localStorage.getItem(`fav-doctor-${id}`) === "1"; } catch { return false; } });
 
   useEffect(() => {
@@ -164,6 +165,31 @@ const DoctorPublic = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
+  // Privacy: doctor WhatsApp is visible only to a logged-in patient whose
+  // appointment with this doctor is confirmed by the doctor.
+  useEffect(() => {
+    let cancelled = false;
+    setConfirmedWa(null);
+    if (!user || !id) return;
+    (async () => {
+      const { data: pat } = await supabase.from("patients").select("id").eq("user_id", user.id).maybeSingle();
+      if (!pat || cancelled) return;
+      const { data: appt } = await supabase.from("appointments").select("id")
+        .eq("patient_id", pat.id).eq("doctor_id", id).eq("status", "confirmed")
+        .limit(1).maybeSingle();
+      if (!appt || cancelled) return;
+      const { data: d } = await supabase.from("doctors").select("user_id, whatsapp_phone").eq("id", id).maybeSingle();
+      if (!d || cancelled) return;
+      let phone: string | null = null;
+      if (d.user_id) {
+        const { data: prof } = await supabase.from("profiles").select("phone").eq("user_id", d.user_id).maybeSingle();
+        phone = (prof as any)?.phone ?? null;
+      }
+      if (!cancelled) setConfirmedWa(waDigits((d as any).whatsapp_phone, phone));
+    })();
+    return () => { cancelled = true; };
+  }, [user, id]);
+
   if (loading) {
     return (
       <div className="min-h-screen grid place-items-center bg-gradient-soft">
@@ -200,7 +226,7 @@ const DoctorPublic = () => {
 
   const name = drName(doctor.profile?.full_name);
   const city = doctorSeo(doctor).city;
-  const wa = waDigits(doctor.whatsapp_phone, doctor.profile?.phone);
+  const wa = confirmedWa;
   const inPerson = !!(doctor.address || doctor.clinic_map_url || doctor.clinic_visit_hours);
   const education = String(doctor.qualifications || "").split(/[,;]/).map((x: string) => x.trim()).filter(Boolean);
   const mapUrl = doctor.clinic_map_url || (doctor.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(doctor.address)}` : null);

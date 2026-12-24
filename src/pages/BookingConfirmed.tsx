@@ -91,7 +91,7 @@ const BookingConfirmed = () => {
 
   const isOnline = appt?.visit_type !== "clinic";
   const confirmed = appt?.status === "confirmed";
-  const callHref = appt?.waDigits
+  const callHref = confirmed && appt?.waDigits
     ? waLink(appt.waDigits, `Hi ${drName(appt.doctorName ?? "")}, I'm ready for my InstantClinic video consultation.`)
     : null;
 
