@@ -8,7 +8,8 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Loader2, Stethoscope, MapPin, IndianRupee, ArrowRight, QrCode, Copy, MessageCircle, Clock, Building2, Video, HelpCircle, ExternalLink } from "lucide-react";
+import { Loader2, Stethoscope, MapPin, IndianRupee, MessageCircle, Clock, Building2, Video, HelpCircle, ExternalLink, ArrowLeft, Heart, Share2, ShieldCheck, User, GraduationCap, BadgeCheck, CalendarClock, Sparkles } from "lucide-react";
+import logo from "@/assets/logo.jpeg";
 import { toast } from "sonner";
 import { applySeo } from "@/lib/seo";
 import { analytics } from "@/lib/analytics";
@@ -116,6 +117,9 @@ const DoctorPublic = () => {
   const [doctor, setDoctor] = useState<any>(() => readPrerenderedDoctor(id));
   const [loading, setLoading] = useState(() => !readPrerenderedDoctor(id));
   const [fetchFailed, setFetchFailed] = useState(false);
+  const [bioOpen, setBioOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState("overview");
+  const [fav, setFav] = useState(() => { try { return !!id && localStorage.getItem(`fav-doctor-${id}`) === "1"; } catch { return false; } });
 
   useEffect(() => {
     if (!id) return;
@@ -194,212 +198,197 @@ const DoctorPublic = () => {
     );
   }
 
+  const name = drName(doctor.profile?.full_name);
+  const city = doctorSeo(doctor).city;
+  const wa = waDigits(doctor.whatsapp_phone, doctor.profile?.phone);
+  const inPerson = !!(doctor.address || doctor.clinic_map_url || doctor.clinic_visit_hours);
+  const education = String(doctor.qualifications || "").split(/[,;]/).map((x: string) => x.trim()).filter(Boolean);
+  const mapUrl = doctor.clinic_map_url || (doctor.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(doctor.address)}` : null);
+  const tabs = [["overview","Overview"],["services","Services"],["timings","Timings"],["reviews","Reviews"],["faqs","FAQs"]] as const;
+  const goTab = (t: string) => { setActiveTab(t); document.getElementById(t)?.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  const share = async () => {
+    const url = window.location.href;
+    try { if (navigator.share) { await navigator.share({ title: `${name} — InstantClinic`, url }); return; } throw new Error("no-share"); }
+    catch { try { await navigator.clipboard.writeText(url); toast.success("Profile link copied"); } catch { toast.error("Could not copy link"); } }
+  };
+  const toggleFav = () => { const next = !fav; setFav(next); try { localStorage.setItem(`fav-doctor-${doctor.id}`, next ? "1" : "0"); } catch {} toast.success(next ? "Saved to favourites" : "Removed from favourites"); };
+  const section = "rounded-3xl border border-emerald-100 bg-white p-5 shadow-[0_2px_16px_rgba(6,78,59,0.05)] scroll-mt-32";
+
   return (
-    <main className="min-h-screen bg-gradient-soft py-12 lg:py-20">
-      <div className="container max-w-3xl">
-        <Link to="/" className="text-sm text-muted-foreground hover:text-foreground mb-6 inline-block">
-          ← InstantClinic
-        </Link>
-        <Card className="p-8 lg:p-10">
-          <div className="flex items-start gap-5">
-            <Avatar className="w-20 h-20 lg:w-24 lg:h-24 ring-2 ring-border shadow-soft shrink-0">
-              {doctor.photo_url && <AvatarImage src={doctor.photo_url} alt={`${drName(doctor.profile?.full_name)}`} className="object-cover" />}
-              <AvatarFallback className="bg-gradient-hero text-primary-foreground">
-                <Stethoscope className="w-7 h-7" />
-              </AvatarFallback>
-            </Avatar>
-            <div className="flex-1 min-w-0">
-              <h1 className="font-display text-3xl lg:text-4xl font-semibold tracking-tight">
-                {drName(doctor.profile?.full_name)}
-                {doctor.specialty ? ` — ${doctor.specialty}` : ""}
-              </h1>
-              {doctor.specialty && (
-                <h2 className="text-primary font-medium mt-1 text-base">
-                  {doctor.specialty} consultant on InstantClinic
-                </h2>
-              )}
-              <p className="text-sm text-muted-foreground mt-1">{doctor.qualifications}</p>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <Badge className="bg-primary text-primary-foreground">✓ Verified by InstantClinic</Badge>
-                {doctor.mci_verified && (
-                  <Badge variant="outline" className="border-primary/30 text-primary">MCI Verified</Badge>
-                )}
-              </div>
-            </div>
+    <main className="min-h-screen bg-[#f7fcf9] pb-44 md:pb-32">
+      <div className="mx-auto w-full max-w-5xl px-3 sm:px-6">
+        {/* Top bar like app image */}
+        <div className="flex items-center justify-between py-4">
+          <button onClick={() => navigate(-1)} aria-label="Go back" className="grid h-10 w-10 place-items-center rounded-full hover:bg-emerald-50"><ArrowLeft className="h-6 w-6" /></button>
+          <Link to="/" className="flex items-center gap-2 font-display text-xl sm:text-2xl font-bold tracking-tight">
+            <img src={logo} alt="InstantClinic logo" className="h-9 w-9 rounded-xl object-cover" /> InstantClinic
+          </Link>
+          <div className="flex items-center gap-1">
+            <button onClick={toggleFav} aria-label="Save doctor" aria-pressed={fav} className="grid h-10 w-10 place-items-center rounded-full hover:bg-emerald-50"><Heart className={`h-6 w-6 ${fav ? "fill-red-500 text-red-500" : ""}`} /></button>
+            <button onClick={share} aria-label="Share profile" className="grid h-10 w-10 place-items-center rounded-full hover:bg-emerald-50"><Share2 className="h-6 w-6" /></button>
           </div>
+        </div>
 
-          <p className="sr-only">
-            Book an online video or in-clinic consultation with {drName(doctor.profile?.full_name)}
-            {doctor.specialty ? `, ${doctor.specialty}` : ""}
-            {doctor.address ? ` in ${doctor.address}` : ""}. Verified doctor on InstantClinic.
-          </p>
+        {/* Hero */}
+        <div className="grid grid-cols-[128px_1fr] gap-4 sm:grid-cols-[220px_1fr] md:grid-cols-[280px_1fr] items-start">
+          <div className="relative w-full">
+            <div className="aspect-[4/5] overflow-hidden rounded-[2rem] bg-emerald-50">
+              {doctor.photo_url
+                ? <img src={doctor.photo_url} alt={name} className="h-full w-full object-cover" />
+                : <div className="grid h-full place-items-center bg-gradient-hero text-primary-foreground"><Stethoscope className="h-12 w-12 sm:h-20 sm:w-20" /></div>}
+            </div>
+            {(doctor.mci_verified || doctor.registration_no) && (
+              <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-emerald-800 px-2 py-1 text-[10px] sm:text-xs font-semibold text-white shadow"><ShieldCheck className="h-4 w-4" /> Verified Doctor</span>
+            )}
+          </div>
+          <div className="min-w-0 pt-1 text-left">
+            <h1 className="font-display text-[26px] leading-tight sm:text-4xl lg:text-5xl font-bold tracking-tight">{name}{doctor.specialty ? <span className="sr-only"> — {doctor.specialty}</span> : null}</h1>
+            {doctor.specialty && <span className="mt-3 inline-block rounded-full bg-emerald-100 px-4 py-1.5 text-sm font-semibold text-emerald-900">{doctor.specialty}</span>}
+            {doctor.qualifications && <p className="mt-3 text-[15px] leading-relaxed text-foreground/80">{doctor.qualifications}</p>}
+            <div className="mt-4 flex flex-wrap justify-start gap-x-8 gap-y-3">
+              {doctor.experience_years ? (
+                <div className="flex items-center gap-2 text-left"><User className="h-6 w-6 text-emerald-800" /><div><div className="font-bold leading-none">{doctor.experience_years}+</div><div className="text-xs text-muted-foreground mt-1">Years Experience</div></div></div>
+              ) : null}
+              {doctor.mci_verified ? (
+                <div className="flex items-center gap-2 text-left"><BadgeCheck className="h-6 w-6 text-emerald-800" /><div><div className="font-bold leading-none">MCI</div><div className="text-xs text-muted-foreground mt-1">Verified</div></div></div>
+              ) : null}
+              {city ? (
+                <div className="flex items-center gap-2 text-left"><MapPin className="h-6 w-6 text-emerald-800" /><div><div className="font-bold leading-none">{city}</div><div className="text-xs text-muted-foreground mt-1">Practice City</div></div></div>
+              ) : null}
+            </div>
+            <p className="sr-only">Book an online video or in-clinic consultation with {name}{doctor.specialty ? `, ${doctor.specialty}` : ""}{doctor.address ? ` in ${doctor.address}` : ""}. Verified doctor on InstantClinic.</p>
+          </div>
+        </div>
 
-          {doctor.bio && (
-            <section className="mt-8">
-              <h2 className="text-xs uppercase tracking-widest text-muted-foreground font-semibold mb-2">
-                About {drName(doctor.profile?.full_name)}
-              </h2>
-              <p className="text-foreground/90 leading-relaxed">{doctor.bio}</p>
+        {inPerson && doctor.address && (
+          <div className="mt-5 flex items-start gap-3 rounded-3xl bg-emerald-50/80 p-4">
+            <Building2 className="mt-0.5 h-7 w-7 shrink-0 text-emerald-800" />
+            <div><div className="font-semibold">Clinic Visit Available</div><div className="text-sm text-muted-foreground">{doctor.address}</div></div>
+          </div>
+        )}
+
+        {/* Tabs */}
+        <div className="sticky top-0 z-30 -mx-3 sm:-mx-6 mt-5 bg-[#f7fcf9]/95 px-3 sm:px-6 py-2 backdrop-blur">
+          <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Doctor profile sections">
+            {tabs.map(([key,label]) => (
+              <button key={key} role="tab" aria-selected={activeTab===key} onClick={() => goTab(key)}
+                className={`shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold transition ${activeTab===key ? "bg-emerald-800 text-white" : "bg-emerald-50 text-foreground/80 hover:bg-emerald-100"}`}>{label}</button>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <section id="overview" className={`${section} lg:col-span-2`}>
+            <h2 className="flex items-center gap-2 font-display text-xl font-bold"><User className="h-5 w-5 text-emerald-800" /> About Doctor</h2>
+            {doctor.bio ? (
+              <>
+                <p className={`mt-3 leading-relaxed text-foreground/85 ${bioOpen ? "" : "line-clamp-4"}`}>{doctor.bio}</p>
+                {doctor.bio.length > 280 && <button onClick={() => setBioOpen(!bioOpen)} className="mt-2 font-semibold text-emerald-800">{bioOpen ? "Read less" : "Read more"}</button>}
+              </>
+            ) : <p className="mt-3 text-muted-foreground">{name}{doctor.specialty ? ` is a ${doctor.specialty} doctor` : " is a doctor"} on InstantClinic. Book an online consultation to discuss your health concern.</p>}
+          </section>
+
+          <section id="services" className={`${section} lg:col-span-2`}>
+            <h2 className="flex items-center gap-2 font-display text-xl font-bold"><Sparkles className="h-5 w-5 text-emerald-800" /> Areas of Expertise & Services</h2>
+            <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {doctor.specialty && <div className="rounded-2xl bg-emerald-50 p-4 text-center"><Stethoscope className="mx-auto h-8 w-8 text-emerald-800" /><div className="mt-2 text-sm font-semibold">{doctor.specialty}</div></div>}
+              <div className="rounded-2xl bg-emerald-50 p-4 text-center"><Video className="mx-auto h-8 w-8 text-emerald-800" /><div className="mt-2 text-sm font-semibold">Online Consultation</div></div>
+              {inPerson && <div className="rounded-2xl bg-emerald-50 p-4 text-center"><Building2 className="mx-auto h-8 w-8 text-emerald-800" /><div className="mt-2 text-sm font-semibold">Clinic Visit</div></div>}
+              {doctor.slot_minutes ? <div className="rounded-2xl bg-emerald-50 p-4 text-center"><Clock className="mx-auto h-8 w-8 text-emerald-800" /><div className="mt-2 text-sm font-semibold">{doctor.slot_minutes} min slots</div></div> : null}
+            </div>
+          </section>
+
+          {(education.length > 0) && (
+            <section className={section}>
+              <h2 className="flex items-center gap-2 font-display text-xl font-bold"><GraduationCap className="h-6 w-6 text-emerald-800" /> Education</h2>
+              <ul className="mt-3 space-y-2">{education.map((e: string) => <li key={e} className="flex gap-2 text-[15px]"><span className="font-bold text-emerald-700">✓</span>{e}</li>)}</ul>
             </section>
           )}
 
-          <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="p-4 rounded-2xl bg-muted/50">
-              <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Reg. number</div>
-              <div className="font-semibold">{doctor.registration_no}</div>
-            </div>
-            <div className="p-4 rounded-2xl bg-muted/50">
-              <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Experience</div>
-              <div className="font-semibold">{doctor.experience_years ? `${doctor.experience_years}+ years` : "—"}</div>
-            </div>
-            <div className="p-4 rounded-2xl bg-muted/50">
-              <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Consultation fee</div>
-              <div className="font-semibold flex items-center">
-                <IndianRupee className="w-4 h-4" />
-                {Number(doctor.consultation_fee || 0).toLocaleString("en-IN")}
-              </div>
-            </div>
-          </div>
-
-          {(doctor.address || doctor.clinic_map_url || doctor.clinic_visit_hours) && (
-            <div className="mt-4 p-4 rounded-2xl bg-muted/50 space-y-3">
-              <div className="flex items-center gap-2">
-                <Building2 className="w-4 h-4 text-primary" />
-                <h2 className="font-semibold text-sm">Visit {drName(doctor.profile?.full_name)}'s clinic in person</h2>
-              </div>
-              {doctor.address && (
-                <div className="flex items-start gap-2">
-                  <MapPin className="w-4 h-4 mt-0.5 text-muted-foreground shrink-0" />
-                  <div className="text-sm">{doctor.address}</div>
-                </div>
-              )}
-              {doctor.clinic_visit_hours && (
-                <div className="flex items-start gap-2">
-                  <Clock className="w-4 h-4 mt-0.5 text-muted-foreground shrink-0" />
-                  <div className="text-sm">{doctor.clinic_visit_hours}</div>
-                </div>
-              )}
-              {doctor.clinic_map_url && (
-                <a href={doctor.clinic_map_url} target="_blank" rel="noopener noreferrer">
-                  <Button variant="soft" size="sm" className="rounded-full">
-                    <MapPin className="w-4 h-4" /> Open in Google Maps
-                  </Button>
-                </a>
-              )}
-            </div>
+          {(doctor.registration_no || doctor.mci_verified) && (
+            <section className={section}>
+              <h2 className="flex items-center gap-2 font-display text-xl font-bold"><BadgeCheck className="h-6 w-6 text-emerald-800" /> Registration</h2>
+              {doctor.mci_verified && <p className="mt-3 text-[15px]">MCI Verified</p>}
+              {doctor.registration_no && <span className="mt-3 inline-flex items-center gap-2 rounded-full bg-emerald-100 px-4 py-2 font-bold text-emerald-900"><ShieldCheck className="h-5 w-5" /> {doctor.registration_no}</span>}
+            </section>
           )}
 
-          {(doctor.instagram_url || doctor.facebook_url || doctor.youtube_url) && (
-            <div className="mt-4 p-4 rounded-2xl bg-muted/50">
-              <h2 className="font-semibold text-sm mb-3">Follow {drName(doctor.profile?.full_name)}</h2>
-              <div className="flex flex-wrap gap-2">
-                {doctor.instagram_url && (
-                  <a href={doctor.instagram_url} target="_blank" rel="noopener noreferrer nofollow">
-                    <Button variant="outline" size="sm" className="rounded-full">
-                      <ExternalLink className="w-4 h-4" /> Instagram
-                    </Button>
-                  </a>
-                )}
-                {doctor.facebook_url && (
-                  <a href={doctor.facebook_url} target="_blank" rel="noopener noreferrer nofollow">
-                    <Button variant="outline" size="sm" className="rounded-full">
-                      <ExternalLink className="w-4 h-4" /> Facebook
-                    </Button>
-                  </a>
-                )}
-                {doctor.youtube_url && (
-                  <a href={doctor.youtube_url} target="_blank" rel="noopener noreferrer nofollow">
-                    <Button variant="outline" size="sm" className="rounded-full">
-                      <ExternalLink className="w-4 h-4" /> YouTube
-                    </Button>
-                  </a>
-                )}
+          <section className={`${section} lg:col-span-2`}>
+            <h2 className="flex items-center gap-2 font-display text-xl font-bold"><IndianRupee className="h-6 w-6 text-emerald-800" /> Consultation</h2>
+            <div className="mt-4 grid grid-cols-2 gap-4">
+              <div><div className="text-sm text-muted-foreground">Consultation Fee</div><div className="mt-1 text-3xl font-bold">₹ {Number(doctor.consultation_fee || 0).toLocaleString("en-IN")}</div></div>
+              <div><div className="text-sm text-muted-foreground">Consultation Modes</div>
+                <div className="mt-2 flex flex-wrap gap-4 text-sm font-medium"><span className="flex items-center gap-1.5"><Video className="h-5 w-5 text-emerald-800" /> Online Consult</span>{inPerson && <span className="flex items-center gap-1.5"><Building2 className="h-5 w-5 text-emerald-800" /> Clinic Visit</span>}</div>
               </div>
             </div>
-          )}
-
-
-
-
-          <div className="mt-10 flex flex-wrap gap-3">
-            <Link to={`/patient/doctors?doctor=${doctor.id}`} className="flex-1 min-w-[200px]">
-              <Button variant="hero" size="lg" className="w-full rounded-full">
-                <Video className="w-4 h-4" /> Book online consult
-              </Button>
-            </Link>
-            {(doctor.address || doctor.clinic_map_url || doctor.clinic_visit_hours) && (
-              <Link to={`/patient/doctors?doctor=${doctor.id}&visit=clinic`} className="flex-1 min-w-[200px]">
-                <Button variant="soft" size="lg" className="w-full rounded-full">
-                  <Building2 className="w-4 h-4" /> Book clinic visit
-                </Button>
-              </Link>
-            )}
-            {(() => {
-              const digits = waDigits(doctor.whatsapp_phone, doctor.profile?.phone);
-              if (!digits) return null;
-              return (
-                <a
-                  href={waLink(digits, `Hi ${drName(doctor.profile?.full_name ?? "")}, I'd like to book a consultation via InstantClinic.`)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 min-w-[200px]"
-                >
-                  <Button size="lg" className="w-full rounded-full bg-[hsl(142_70%_45%)] text-white hover:bg-[hsl(142_70%_40%)]">
-                    <MessageCircle className="w-4 h-4" /> Chat on WhatsApp
-                  </Button>
-                </a>
-              );
-            })()}
-          </div>
-
-          <DoctorReviews doctorId={doctor.id} doctorName={doctor.profile?.full_name ?? undefined} />
-
-          <section className="mt-10" aria-labelledby="faq-heading">
-            <div className="flex items-center gap-2 mb-3">
-              <HelpCircle className="w-4 h-4 text-primary" />
-              <h2 id="faq-heading" className="font-display text-xl font-semibold">
-                FAQs about {drName(doctor.profile?.full_name)}
-              </h2>
-            </div>
-            <p className="text-sm text-muted-foreground mb-4">
-              Common questions patients ask about consulting {drName(doctor.profile?.full_name)}
-              {doctor.specialty ? ` (${doctor.specialty})` : ""} on InstantClinic.
-            </p>
-            <Accordion type="single" collapsible className="w-full">
-              {buildFaqs(doctor).map((f, i) => (
-                <AccordionItem key={i} value={`faq-${i}`}>
-                  <AccordionTrigger className="text-left">
-                    <h3 className="text-sm font-medium">{f.q}</h3>
-                  </AccordionTrigger>
-                  <AccordionContent className="text-sm text-foreground/90 leading-relaxed">
-                    {f.a}
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
           </section>
-        </Card>
 
-        <nav className="mt-8 flex flex-wrap gap-3 text-sm" aria-label="Related doctors">
-          {doctor.specialty && (
-            <Link to={`/doctors/specialty/${slugifyFilter(doctor.specialty)}`} className="text-primary hover:underline">
-              More {doctor.specialty} doctors
-            </Link>
+          {inPerson && (
+            <section id="timings" className={`${section} lg:col-span-2`}>
+              <h2 className="flex items-center gap-2 font-display text-xl font-bold"><MapPin className="h-6 w-6 text-emerald-800" /> Clinic Details (In-person Visit)</h2>
+              {doctor.address && <p className="mt-3 leading-relaxed">{doctor.address}</p>}
+              {doctor.clinic_visit_hours && <p className="mt-3 flex items-start gap-2"><CalendarClock className="mt-0.5 h-5 w-5 shrink-0 text-emerald-800" /><span><span className="font-semibold">Consultation Timings</span><br />{doctor.clinic_visit_hours}</span></p>}
+              {mapUrl && <a href={mapUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-4 py-2 text-sm font-semibold shadow-sm hover:bg-emerald-50"><MapPin className="h-4 w-4 text-emerald-800" /> View on Map</a>}
+            </section>
           )}
-          {doctorSeo(doctor).city && (
-            <Link to={`/doctors/in/${slugifyFilter(doctorSeo(doctor).city)}`} className="text-primary hover:underline">
-              Doctors in {doctorSeo(doctor).city}
-            </Link>
-          )}
+          {!inPerson && <section id="timings" className={`${section} lg:col-span-2`}><h2 className="font-display text-xl font-bold">Timings</h2><p className="mt-2 text-muted-foreground">Online consultation slots are shown while booking.</p></section>}
+        </div>
+
+        {(doctor.instagram_url || doctor.facebook_url || doctor.youtube_url) && (
+          <div className={`${section} mt-4`}>
+            <h2 className="font-semibold">Follow {name}</h2>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {doctor.instagram_url && <a href={doctor.instagram_url} target="_blank" rel="noopener noreferrer nofollow"><Button variant="outline" size="sm" className="rounded-full"><ExternalLink className="w-4 h-4" /> Instagram</Button></a>}
+              {doctor.facebook_url && <a href={doctor.facebook_url} target="_blank" rel="noopener noreferrer nofollow"><Button variant="outline" size="sm" className="rounded-full"><ExternalLink className="w-4 h-4" /> Facebook</Button></a>}
+              {doctor.youtube_url && <a href={doctor.youtube_url} target="_blank" rel="noopener noreferrer nofollow"><Button variant="outline" size="sm" className="rounded-full"><ExternalLink className="w-4 h-4" /> YouTube</Button></a>}
+            </div>
+          </div>
+        )}
+
+        <div id="reviews" className="scroll-mt-32 [&>section]:mt-4 [&>section]:rounded-3xl [&>section]:border [&>section]:border-emerald-100 [&>section]:bg-white [&>section]:p-5">
+          <DoctorReviews doctorId={doctor.id} doctorName={doctor.profile?.full_name ?? undefined} />
+        </div>
+
+        <section id="faqs" className={`${section} mt-4`} aria-labelledby="faq-heading">
+          <div className="flex items-center gap-2"><HelpCircle className="h-5 w-5 text-emerald-800" /><h2 id="faq-heading" className="font-display text-xl font-bold">FAQs about {name}</h2></div>
+          <Accordion type="single" collapsible className="mt-2 w-full">
+            {buildFaqs(doctor).map((f, i) => (
+              <AccordionItem key={i} value={`faq-${i}`}>
+                <AccordionTrigger className="text-left"><h3 className="text-sm font-medium">{f.q}</h3></AccordionTrigger>
+                <AccordionContent className="text-sm leading-relaxed text-foreground/90">{f.a}</AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </section>
+
+        <nav className="mt-6 flex flex-wrap gap-3 text-sm" aria-label="Related doctors">
+          {doctor.specialty && <Link to={`/doctors/specialty/${slugifyFilter(doctor.specialty)}`} className="text-primary hover:underline">More {doctor.specialty} doctors</Link>}
+          {city && <Link to={`/doctors/in/${slugifyFilter(city)}`} className="text-primary hover:underline">Doctors in {city}</Link>}
           <Link to="/doctors" className="text-primary hover:underline">All verified doctors</Link>
           <Link to="/online-consultation" className="text-primary hover:underline">Online consultation</Link>
         </nav>
-
         <DoctorRecruitCta className="mt-8" />
+        <p className="mt-6 text-center text-xs text-muted-foreground">Sign in or sign up as a patient to book a video consultation.</p>
+      </div>
 
-        <p className="text-center text-xs text-muted-foreground mt-6">
-          Sign in or sign up as a patient to book a video consultation.
-        </p>
+      {/* Sticky action bar above mobile bottom nav */}
+      <div className="fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 md:bottom-4">
+        <div className="mx-auto flex max-w-3xl items-stretch gap-2 px-3 sm:px-6">
+          {wa && (
+            <a href={waLink(wa, `Hi ${name}, I'd like to book a consultation via InstantClinic.`)} target="_blank" rel="noopener noreferrer"
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-full border border-emerald-200 bg-white px-2 py-3 text-[13px] sm:text-sm font-semibold shadow-lg">
+              <MessageCircle className="h-5 w-5 shrink-0 text-emerald-700" /><span className="hidden sm:inline">Chat on WhatsApp</span><span className="sm:hidden">WhatsApp</span>
+            </a>
+          )}
+          <Link to={`/patient/doctors?doctor=${doctor.id}`} className="flex-[1.4]">
+            <span className="flex h-full items-center justify-center gap-2 rounded-full bg-emerald-800 px-3 py-3 text-[13px] sm:text-base font-bold text-white shadow-lg hover:bg-emerald-900"><Video className="h-5 w-5 shrink-0" /> Book Online Consult</span>
+          </Link>
+          {inPerson && (
+            <Link to={`/patient/doctors?doctor=${doctor.id}&visit=clinic`} className="flex-1">
+              <span className="flex h-full items-center justify-center gap-1.5 rounded-full border border-emerald-200 bg-white px-2 py-3 text-[13px] sm:text-sm font-semibold shadow-lg"><Building2 className="h-5 w-5 shrink-0 text-emerald-800" /><span className="hidden sm:inline">Book Clinic Visit</span><span className="sm:hidden">Clinic Visit</span></span>
+            </Link>
+          )}
+        </div>
       </div>
     </main>
   );
