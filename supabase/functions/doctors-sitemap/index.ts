@@ -52,6 +52,18 @@ Deno.serve(async () => {
     );
   }
 
+
+  const { data: hospitals } = await admin
+    .from("hospitals")
+    .select("id, updated_at")
+    .eq("status", "approved");
+  for (const h of hospitals ?? []) {
+    const lastmod = (h.updated_at ?? today).toString().slice(0, 10);
+    entries.push(
+      `<url><loc>${SITE}/h/${h.id}</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>`,
+    );
+  }
+
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${entries.join("\n")}
