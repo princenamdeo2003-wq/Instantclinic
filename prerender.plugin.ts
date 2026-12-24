@@ -14,12 +14,13 @@ import { drName } from "./src/lib/doctorName";
 import { doctorPath } from "./src/lib/doctorSlug";
 import { doctorSeo } from "./src/lib/doctorSeo";
 import { extractPracticeCity } from "./src/lib/practiceCities";
+import { hospitalSeo, hospitalPath } from "./src/lib/hospitalSeo";
 
 /** Publishing rejects builds over 50,000 files; stay far below it. */
 const MAX_PRERENDER_PAGES = Number(process.env.MAX_PRERENDER_PAGES ?? 300);
 
 type Doc = Record<string, any>;
-type Page = { path: string; title: string; description: string; jsonLd: object[]; body: string; headExtra?: string };
+type Page = { path: string; title: string; description: string; jsonLd: object[]; body: string; headExtra?: string; image?: string };
 
 const esc = (s: unknown) =>
   String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -96,15 +97,88 @@ const profilePage = (d: Doc): Page => {
     // The React profile hydrates from this copy of the same public-doctors
     // record, so a slow/failed refetch can never replace the prerendered
     // profile with a "Doctor not found" / noindex page for crawlers.
+    image: d.photo_url || undefined,
     headExtra: `<script type="application/json" id="doctor-prerender-data">${JSON.stringify(d).replace(/</g, "\\u003c")}</script>`,
     body: wrap(
       `${crumbs(trail.map((t, i) => (i === trail.length - 1 ? { name: t.name } : t)))}<h1 class="font-display text-3xl font-semibold">${esc(seo.name)}${d.specialty ? ` — ${esc(d.specialty)}` : ""}</h1><p class="mt-3 text-muted-foreground">${esc(seo.description)}</p><ul class="mt-4 space-y-1">${[
         d.qualifications && `Qualifications: ${d.qualifications}`,
         d.address && `Practice address: ${d.address}`,
         fee && `Consultation fee: ${fee}`,
-      ].filter(Boolean).map((t) => `<li>${esc(t)}</li>`).join("")}</ul>${d.bio ? `<p class="mt-4">${esc(d.bio)}</p>` : ""}`,
+      ].filter(Boolean).map((t) => `<li>${esc(t)}</li>`).join("")}</ul>${d.bio ? `<p class="mt-4">${esc(d.bio)}</p>` : `<p class="mt-4">${esc(seo.name)}${d.qualifications ? ` (${esc(d.qualifications)})` : ""} is a verified ${d.specialty ? `${esc(d.specialty)} doctor` : "doctor"}${seo.city ? ` in ${esc(seo.city)}` : ""} on InstantClinic. Book an online video consultation or an in-clinic visit from this profile.</p>`}<nav class="mt-8 flex flex-wrap gap-3" aria-label="Related doctors">${d.specialty ? `<a href="/doctors/specialty/${specSlug}">More ${esc(d.specialty)} doctors</a>` : ""}${seo.city ? `<a href="/doctors/in/${slugifyFilter(seo.city)}">Doctors in ${esc(seo.city)}</a>` : ""}<a href="/doctors">All verified doctors</a><a href="/online-consultation">Online consultation</a></nav>`,
     ),
   };
+};
+
+const hospitalPage = (h: Doc, docs: Doc[]): Page => {
+  const seo = hospitalSeo(h, docs);
+  const p = hospitalPath(h.id);
+  const trail = [
+    { name: "Home", path: "/" },
+    { name: "Doctors", path: "/doctors" },
+    ...(h.city ? [{ name: `Doctors in ${h.city}`, path: `/doctors/in/${slugifyFilter(h.city)}` }] : []),
+    { name: h.name, path: p },
+  ];
+  const specLinks = seo.specialties.map((sp) =>
+    `<li><a href="/doctors/specialty/${slugifyFilter(sp)}">${esc(sp)} doctors</a></li>`).join("");
+  return {
+    path: p,
+    title: seo.title,
+    description: seo.description,
+    image: h.logo_url || undefined,
+    jsonLd: [JSON.parse(JSON.stringify(seo.schema)), breadcrumbListSchema(trail)],
+    // React hydrates from this record so a failed refetch never replaces the
+    // prerendered hospital page with "Facility not found" / noindex.
+    headExtra: `<script type="application/json" id="hospital-prerender-data">${JSON.stringify({ hospital: h, doctors: docs }).replace(/</g, "\\u003c")}</script>`,
+    body: wrap(
+      `${crumbs(trail.map((t, i) => (i === trail.length - 1 ? { name: t.name } : t)))}<h1 class="font-display text-3xl font-semibold">${esc(h.name)}${h.city ? ` — ${esc(seo.kindLabel)} in ${esc(h.city)}` : ""}</h1><p class="mt-3 text-muted-foreground">${esc(seo.description)}</p>${h.address ? `<p class="mt-4">${esc([h.address, h.city].filter(Boolean).join(", "))}</p>` : ""}${h.description && h.description !== seo.description ? `<p class="mt-4">${esc(h.description)}</p>` : ""}${docs.length ? `<h2 class="font-display text-2xl font-semibold mt-10 mb-3">Doctors at ${esc(h.name)}</h2>${doctorList(docs)}` : ""}${specLinks ? `<h2 class="font-display text-2xl font-semibold mt-10 mb-3">Specialties</h2><ul class="flex flex-wrap gap-3">${specLinks}</ul>` : ""}<nav class="mt-8 flex flex-wrap gap-3" aria-label="Related">${h.city ? `<a href="/doctors/in/${slugifyFilter(h.city)}">Doctors in ${esc(h.city)}</a>` : ""}<a href="/doctors">All verified doctors</a><a href="/online-consultation">Online consultation</a></nav>`,
+    ),
+  };
+};
+
+const fetchHospitals = async (env: Record<string, string>): Promise<{ hospital: Doc; doctors: Doc[] }[]> => {
+  const url = env.VITE_SUPABASE_URL;
+  const key = env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key) return [];
+  const headers = { apikey: key, Authorization: `Bearer ${key}` };
+  try {
+    const res = await fetch(
+      `${url}/rest/v1/hospitals?select=id,name,kind,description,city,address,website,logo_url,instagram_url,facebook_url,youtube_url,status,created_at,updated_at&status=eq.approved`,
+      { headers, signal: AbortSignal.timeout(10_000) },
+    );
+    if (!res.ok) return [];
+    const hospitals = (await res.json()) as Doc[];
+    if (!Array.isArray(hospitals)) return [];
+    // Approved doctors linked to each hospital (public rows only).
+    const out: { hospital: Doc; doctors: Doc[] }[] = [];
+    for (const h of hospitals) {
+      let docs: Doc[] = [];
+      try {
+        const hd = await fetch(
+          `${url}/rest/v1/hospital_doctors?select=doctors(id,specialty,qualifications,consultation_fee,address,status,user_id)&hospital_id=eq.${h.id}`,
+          { headers, signal: AbortSignal.timeout(10_000) },
+        );
+        if (hd.ok) {
+          const rows = (await hd.json()) as Doc[];
+          docs = rows.map((r) => r.doctors).filter((d) => d && d.status === "approved");
+          const ids = docs.map((d) => d.user_id).filter(Boolean);
+          if (ids.length) {
+            const pr = await fetch(
+              `${url}/rest/v1/profiles?select=user_id,full_name&user_id=in.(${ids.join(",")})`,
+              { headers, signal: AbortSignal.timeout(10_000) },
+            );
+            if (pr.ok) {
+              const names = new Map(((await pr.json()) as Doc[]).map((x) => [x.user_id, x.full_name]));
+              docs = docs.map((d) => ({ ...d, full_name: names.get(d.user_id) || "" })).filter((d) => d.full_name);
+            }
+          }
+        }
+      } catch { /* hospital page still prerenders without its doctor list */ }
+      out.push({ hospital: h, doctors: docs });
+    }
+    return out;
+  } catch {
+    return [];
+  }
 };
 
 const simplePage = (meta: { path: string; title: string; description: string }, crumb: string, h1: string, intro: string, extra = ""): Page => ({
@@ -143,6 +217,7 @@ export const renderPage = (base: string, page: Page): string => {
     .replace(/(<meta (?:property="og:title"|name="twitter:title") content=")[^"]*"/g, `$1${attr(page.title)}"`)
     .replace(/(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")[^"]*"/g, `$1${attr(page.description)}"`)
     .replace(/(<meta property="og:url" content=")[^"]*"/, `$1${url}"`)
+    .replace(/(<meta (?:property="og:image"|name="twitter:image") content=")[^"]*"/g, page.image ? `$1${attr(page.image)}"` : "$&")
     .replace(/(<link rel="canonical" href=")[^"]*"/, `$1${url}"`)
     // The homepage's Organization/WebSite data belongs to the homepage only.
     .replace(/\s*<script type="application\/ld\+json" data-seo-jsonld="1">[\s\S]*?<\/script>/g, "");
@@ -153,7 +228,7 @@ export const renderPage = (base: string, page: Page): string => {
   return html.replace(/<!--static:start-->[\s\S]*?<!--static:end-->/, () => page.body);
 };
 
-export const buildPages = (docs: Doc[] | null): Page[] => {
+export const buildPages = (docs: Doc[] | null, hospitals: { hospital: Doc; doctors: Doc[] }[] = []): Page[] => {
   const bhopal = docs && founderFirst(docs.filter((d) => slugifyFilter(extractPracticeCity(d.address) || "") === "bhopal"));
   const endo = docs && founderFirst(docs.filter((d) => slugifyFilter(d.specialty || "") === "endocrinology"));
   const pages: Page[] = [
@@ -168,6 +243,7 @@ export const buildPages = (docs: Doc[] | null): Page[] => {
     landingPage(BHOPAL_LANDING, bhopal),
     landingPage(ENDOCRINOLOGY_LANDING, endo),
     ...(docs ?? []).filter((d) => d.id && d.full_name).map(profilePage),
+    ...hospitals.filter((x) => x.hospital.id && x.hospital.name).map((x) => hospitalPage(x.hospital, x.doctors)),
   ];
   return pages.slice(0, MAX_PRERENDER_PAGES);
 };
@@ -183,13 +259,42 @@ export const prerenderPlugin = (): Plugin => {
       const indexFile = path.join(outDir, "index.html");
       if (!fs.existsSync(indexFile)) return;
       const base = fs.readFileSync(indexFile, "utf8");
-      const docs = await fetchDoctors(loadEnv(config.mode, config.root, "VITE_"));
+      const env = loadEnv(config.mode, config.root, "VITE_");
+      const docs = await fetchDoctors(env);
+      const hospitals = await fetchHospitals(env);
       if (!docs) config.logger.warn("[prerender] doctor list unavailable — pages written without doctor entries");
-      const pages = buildPages(docs);
+      const pages = buildPages(docs, hospitals);
       for (const page of pages) {
         const dir = path.join(outDir, ...page.path.split("/").filter(Boolean));
         fs.mkdirSync(dir, { recursive: true });
         fs.writeFileSync(path.join(dir, "index.html"), renderPage(base, page));
+      }
+      // Regenerate dist/sitemap.xml: keep the curated static entries, drop
+      // stale doctor/hospital URLs, and list EVERY approved doctor and
+      // hospital so new listings are indexable without a manual sitemap edit.
+      try {
+        const today = new Date().toISOString().slice(0, 10);
+        const curated = new Map<string, string>();
+        const staticFile = path.join(config.root, "public", "sitemap.xml");
+        if (fs.existsSync(staticFile)) {
+          for (const m of fs.readFileSync(staticFile, "utf8").matchAll(/<url><loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?<\/url>/g)) {
+            const loc = m[1];
+            if (/\/(d|h)\//.test(loc)) continue; // doctor/hospital URLs rebuilt below
+            curated.set(loc, m[2] || today);
+          }
+        }
+        for (const page of pages) if (!curated.has(`${SITE}${page.path}`)) curated.set(`${SITE}${page.path}`, today);
+        for (const d of docs ?? []) {
+          if (d.id && d.full_name) curated.set(`${SITE}${doctorPath(d.id, d.full_name)}`, String(d.updated_at || today).slice(0, 10));
+        }
+        for (const x of hospitals) {
+          curated.set(`${SITE}${hospitalPath(x.hospital.id)}`, String(x.hospital.updated_at || today).slice(0, 10));
+        }
+        const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<!-- Generated at build: curated pages + every approved doctor/hospital. -->\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...curated.entries()].map(([loc, lastmod]) => `  <url><loc>${loc}</loc><lastmod>${lastmod}</lastmod></url>`).join("\n")}\n</urlset>\n`;
+        fs.writeFileSync(path.join(outDir, "sitemap.xml"), xml);
+        config.logger.info(`[prerender] sitemap.xml: ${curated.size} URLs (${(docs ?? []).length} doctors, ${hospitals.length} hospitals)`);
+      } catch (e) {
+        config.logger.warn(`[prerender] sitemap regeneration failed: ${e}`);
       }
       config.logger.info(`[prerender] wrote ${pages.length} static pages`);
     },
