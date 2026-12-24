@@ -22,6 +22,7 @@ export const doctorSeo = (doc: any) => {
     "@type": "Physician",
     "@id": `${canonical}#physician`,
     name,
+    alternateName: name.replace(/^Dr\.?\s+/i, "") !== name ? name.replace(/^Dr\.?\s+/i, "") : undefined,
     url: canonical,
     image: doc.photo_url || undefined,
     medicalSpecialty: doc.specialty || undefined,

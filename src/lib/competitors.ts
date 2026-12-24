@@ -33,6 +33,9 @@ export const COMPETITORS: Competitor[] = [
       { label: "Small-city coverage", them: "Strongest in metro cities", us: "Built for tier-2 and tier-3 cities like Satna and Bhopal" },
       { label: "Offline queue", them: "Clinic appointment booking", us: "Live token number tracking for offline visits" },
       { label: "Consultation", them: "In-app video consultation", us: "Video consultation over WhatsApp — nothing new to install" },
+      { label: "Language", them: "English-first app experience", us: "Hindi-friendly — baat apni bhasha mein" },
+      { label: "Hospitals & labs", them: "Doctor discovery and booking focus", us: "Doctors, hospitals and diagnostic labs listed together" },
+      { label: "Doctor fee", them: "Platform-set consultation pricing", us: "Doctor sets their own consultation fee" },
     ],
     faqs: [
       { q: "Is InstantClinic a good Practo alternative in India?", a: "Yes. InstantClinic lets patients find verified doctors and book online or offline appointments for free, and lets doctors and clinics list themselves without a paid subscription." },
