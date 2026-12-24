@@ -10,6 +10,7 @@ import { ProtectedRoute } from "@/components/ProtectedRoute";
 import FloatingConsultButton from "@/components/site/FloatingConsultButton";
 import MobileBottomNav from "@/components/site/MobileBottomNav";
 import DoctorApprovalWatcher from "@/components/DoctorApprovalWatcher";
+import ConsultJoinWatcher from "@/components/ConsultJoinWatcher";
 import Index from "./pages/Index.tsx";
 import Auth from "./pages/Auth.tsx";
 import ResetPassword from "./pages/ResetPassword.tsx";
@@ -39,6 +40,7 @@ import LabPublic from "./pages/LabPublic.tsx";
 import BookOffline from "./pages/BookOffline.tsx";
 import OAuthConsent from "./pages/OAuthConsent.tsx";
 import BookingConfirmed from "./pages/BookingConfirmed.tsx";
+import ConsultRoom from "./pages/ConsultRoom.tsx";
 import Jobs from "./pages/Jobs.tsx";
 import MedicalVacancy from "./pages/MedicalVacancy.tsx";
 import CollegeJobs from "./pages/CollegeJobs.tsx";
@@ -74,6 +76,7 @@ const App = () => (
           <RouteAnalytics />
           <div className="pb-[calc(4.75rem+env(safe-area-inset-bottom))] md:pb-0">
           <DoctorApprovalWatcher />
+          <ConsultJoinWatcher />
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
@@ -84,6 +87,7 @@ const App = () => (
             <Route path="/doctor/*" element={<ProtectedRoute requireRole="doctor"><Doctor /></ProtectedRoute>} />
             <Route path="/patient/*" element={<ProtectedRoute requireRole="patient"><Patient /></ProtectedRoute>} />
             <Route path="/booking-confirmed/:id" element={<ProtectedRoute><BookingConfirmed /></ProtectedRoute>} />
+            <Route path="/consult/:appointmentId" element={<ProtectedRoute><ConsultRoom /></ProtectedRoute>} />
             <Route path="/admin/*" element={<ProtectedRoute requireRole="admin"><Admin /></ProtectedRoute>} />
             <Route path="/hospital" element={<ProtectedRoute><Hospital /></ProtectedRoute>} />
             <Route path="/h/:id" element={<HospitalPublic />} />
