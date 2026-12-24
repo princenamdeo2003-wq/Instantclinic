@@ -56,140 +56,125 @@ const buildFaqs = (doc: any) => {
   ];
 };
 
+const mergeDoctor = (doc: any) => ({ ...doc, profile: { full_name: doc.full_name, phone: null } });
+
+/** Doctor record embedded by prerender.plugin.ts in the static HTML. */
+const readPrerenderedDoctor = (id?: string) => {
+  if (!id || typeof document === "undefined") return null;
+  try {
+    const el = document.getElementById("doctor-prerender-data");
+    if (!el?.textContent) return null;
+    const doc = JSON.parse(el.textContent);
+    if (!doc?.full_name || String(doc.id) !== String(id)) return null;
+    return mergeDoctor(doc);
+  } catch { return null; }
+};
+
+const applyDoctorSeo = (doc: any) => {
+  if (!doc?.full_name) return;
+  const { name, city, title, description: desc, canonical, physician } = doctorSeo(doc);
+  const keywords = [
+    name, doc.full_name, `${name} InstantClinic`, `${doc.full_name} InstantClinic`,
+    `${name} doctor`, `${name} contact`, `${name} reviews`, `${name} clinic address`,
+    `${name} book appointment online`, `${name} appointment`, `${name} online consultation`,
+    doc.specialty, doc.specialty && `${doc.specialty} doctor`, doc.specialty && `best ${doc.specialty}`,
+    city && `${doc.specialty ?? "doctor"} in ${city}`, city && `${name} ${city}`,
+    doc.qualifications, "book doctor appointment", "online doctor consultation", "InstantClinic",
+  ].filter(Boolean) as string[];
+  const faqs = buildFaqs(mergeDoctor(doc));
+  const faqLd = { "@context": "https://schema.org", "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) };
+  const breadcrumbLd = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+    { "@type": "ListItem", position: 2, name: "Doctors", item: `${SITE_URL}/doctors` },
+    ...(doc.specialty ? [{ "@type": "ListItem", position: 3, name: `${doc.specialty} doctors`,
+      item: `${SITE_URL}/doctors/specialty/${doc.specialty.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}` }] : []),
+    { "@type": "ListItem", position: doc.specialty ? 4 : 3, name, item: canonical } ] };
+  const clinicLd = (doc.address || doc.clinic_map_url) ? medicalClinicSchema({
+    name: `${name} Clinic`, url: canonical, image: doc.photo_url || undefined,
+    telephone: doc.whatsapp_phone || undefined, address: doc.address || undefined,
+    city: city || undefined, hasMap: doc.clinic_map_url || undefined,
+    openingHours: doc.clinic_visit_hours || undefined,
+    priceRange: doc.consultation_fee ? "₹₹" : undefined }) : null;
+  physician["@id"] = `${canonical}#physician`;
+  const medWebPage = { "@context": "https://schema.org", "@type": "MedicalWebPage", "@id": canonical,
+    name: title, url: canonical, description: desc, inLanguage: "en-IN",
+    mainEntity: { "@id": `${canonical}#physician` },
+    audience: { "@type": "MedicalAudience", audienceType: "Patient" },
+    about: doc.specialty ? { "@type": "MedicalSpecialty", name: doc.specialty } : undefined };
+  applySeo({ title, description: desc, canonical, image: doc.photo_url || undefined, type: "profile",
+    keywords, jsonLd: [organizationSchema, medWebPage, physician, ...(clinicLd ? [clinicLd] : []), faqLd, breadcrumbLd] });
+};
+
 const DoctorPublic = () => {
   const { id } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(true);
-  const [doctor, setDoctor] = useState<any>(null);
-
+  // Hydrate from the prerendered record so the first React render already
+  // shows the real profile (and its SEO) instead of a spinner/not-found.
+  const [doctor, setDoctor] = useState<any>(() => readPrerenderedDoctor(id));
+  const [loading, setLoading] = useState(() => !readPrerenderedDoctor(id));
+  const [fetchFailed, setFetchFailed] = useState(false);
 
   useEffect(() => {
     if (!id) return;
+    const prerendered = readPrerenderedDoctor(id);
+    if (prerendered) {
+      setDoctor(prerendered);
+      setLoading(false);
+      applyDoctorSeo(prerendered);
+    } else {
+      setDoctor((prev: any) => (prev && String(prev.id) === String(id) ? prev : null));
+      setLoading(true);
+    }
+    setFetchFailed(false);
+    let cancelled = false;
     (async () => {
       const { data, error } = await supabase.functions.invoke("public-doctors", {
         body: { doctorId: id },
       });
-
-      if (!error && (data as { doctor?: any })?.doctor) {
-        const doc = (data as { doctor: any }).doctor;
-        const merged = {
-          ...doc,
-          profile: {
-            full_name: doc.full_name,
-            phone: null,
-          },
-        };
-        setDoctor(merged);
+      if (cancelled) return;
+      const doc = !error ? (data as { doctor?: any })?.doctor : null;
+      if (doc) {
+        setDoctor(mergeDoctor(doc));
         analytics.doctorViewed({
           doctor_id: doc.id,
           doctor_name: doc.full_name,
           specialty: doc.specialty || undefined,
           value: doc.consultation_fee ? Number(doc.consultation_fee) : undefined,
         });
-        // Old/short URLs settle on the canonical name-bearing path.
         const wanted = doctorPath(doc.id, doc.full_name);
         if (doc.full_name && location.pathname !== wanted) {
           navigate(`${wanted}${location.search}`, { replace: true });
         }
-        if (doc.full_name) {
-
-          const { name, city, title, description: desc, canonical, physician } = doctorSeo(doc);
-          // city already computed above
-          const keywords = [
-            name,
-            doc.full_name,
-            `${name} InstantClinic`,
-            `${doc.full_name} InstantClinic`,
-            `${name} doctor`,
-            `${name} contact`,
-            `${name} reviews`,
-            `${name} clinic address`,
-            `${name} book appointment online`,
-            `${name} appointment`,
-            `${name} online consultation`,
-            doc.specialty,
-            doc.specialty && `${doc.specialty} doctor`,
-            doc.specialty && `best ${doc.specialty}`,
-            city && `${doc.specialty ?? "doctor"} in ${city}`,
-            city && `${name} ${city}`,
-            doc.qualifications,
-            "book doctor appointment",
-            "online doctor consultation",
-            "InstantClinic",
-          ].filter(Boolean) as string[];
-          const faqs = buildFaqs({ ...doc, profile: merged.profile });
-          const faqLd = {
-            "@context": "https://schema.org",
-            "@type": "FAQPage",
-            mainEntity: faqs.map((f) => ({
-              "@type": "Question",
-              name: f.q,
-              acceptedAnswer: { "@type": "Answer", text: f.a },
-            })),
-          };
-          const breadcrumbLd = {
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
-              { "@type": "ListItem", position: 2, name: "Doctors", item: `${SITE_URL}/doctors` },
-              ...(doc.specialty
-                ? [{
-                    "@type": "ListItem",
-                    position: 3,
-                    name: `${doc.specialty} doctors`,
-                    item: `${SITE_URL}/doctors/specialty/${doc.specialty.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`,
-                  }]
-                : []),
-              { "@type": "ListItem", position: doc.specialty ? 4 : 3, name, item: canonical },
-            ],
-          };
-          const clinicLd = (doc.address || doc.clinic_map_url)
-            ? medicalClinicSchema({
-                name: `${name} Clinic`,
-                url: canonical,
-                image: doc.photo_url || undefined,
-                telephone: doc.whatsapp_phone || undefined,
-                address: doc.address || undefined,
-                city: city || undefined,
-                hasMap: doc.clinic_map_url || undefined,
-                openingHours: doc.clinic_visit_hours || undefined,
-                priceRange: doc.consultation_fee ? "₹₹" : undefined,
-              })
-            : null;
-          physician["@id"] = `${canonical}#physician`;
-          const medWebPage = {
-            "@context": "https://schema.org",
-            "@type": "MedicalWebPage",
-            "@id": canonical,
-            name: title,
-            url: canonical,
-            description: desc,
-            inLanguage: "en-IN",
-            mainEntity: { "@id": `${canonical}#physician` },
-            audience: { "@type": "MedicalAudience", audienceType: "Patient" },
-            about: doc.specialty ? { "@type": "MedicalSpecialty", name: doc.specialty } : undefined,
-          };
-          applySeo({
-            title,
-            description: desc,
-            canonical,
-            image: doc.photo_url || undefined,
-            type: "profile",
-            keywords,
-            jsonLd: [organizationSchema, medWebPage, physician, ...(clinicLd ? [clinicLd] : []), faqLd, breadcrumbLd],
-          });
-        }
+        applyDoctorSeo(doc);
+      } else if (error && !prerendered) {
+        // Transient failure, not proof the doctor is gone: no noindex.
+        setFetchFailed(true);
       }
+      // On error/empty with prerendered data, keep showing that profile.
       setLoading(false);
     })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   if (loading) {
     return (
       <div className="min-h-screen grid place-items-center bg-gradient-soft">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!doctor && fetchFailed) {
+    return (
+      <div className="min-h-screen grid place-items-center bg-gradient-soft p-6">
+        <Card className="p-8 max-w-md text-center">
+          <h1 className="font-display text-2xl font-semibold mb-2">Profile temporarily unavailable</h1>
+          <p className="text-muted-foreground text-sm mb-6">Please try again in a moment.</p>
+          <Button variant="hero" onClick={() => window.location.reload()}>Retry</Button>
+        </Card>
       </div>
     );
   }
