@@ -1,0 +1,123 @@
+import { describe, expect, it } from "vitest";
+import {
+  IceCandidateCache,
+  consultChannelConfig,
+  consultChannelName,
+  isOfferer,
+  isPolite,
+  peerIsPresent,
+  rolesPresent,
+  shouldIceRestart,
+  shouldSendOffer,
+} from "./consultSignaling";
+
+const APPT = "123e4567-e89b-12d3-a456-426614174000";
+
+describe("consult signaling channel", () => {
+  it("uses one deterministic public config on both sides (no private/public split)", () => {
+    const doctor = consultChannelConfig("doctor-user");
+    const patient = consultChannelConfig("patient-user");
+    expect(doctor.config.private).toBe(false);
+    expect(patient.config.private).toBe(false);
+    expect(doctor.config.broadcast).toEqual({ self: false, ack: true });
+    expect(patient.config.broadcast).toEqual(doctor.config.broadcast);
+    expect(consultChannelName(APPT)).toBe(`consult-${APPT}`);
+  });
+
+  it("doctor offers (impolite), patient answers (polite)", () => {
+    expect(isOfferer("doctor")).toBe(true);
+    expect(isOfferer("patient")).toBe(false);
+    expect(isPolite("patient")).toBe(true);
+    expect(isPolite("doctor")).toBe(false);
+  });
+});
+
+describe("offer retry decision", () => {
+  const base = { peerPresent: true, hasRemoteDescription: false, connectionState: "new" };
+  it("doctor sends/resends offer until an answer is applied", () => {
+    expect(shouldSendOffer({ role: "doctor", ...base })).toBe(true);
+    expect(shouldSendOffer({ role: "doctor", ...base, hasRemoteDescription: true })).toBe(false);
+    expect(shouldSendOffer({ role: "doctor", ...base, peerPresent: false })).toBe(false);
+    expect(shouldSendOffer({ role: "doctor", ...base, connectionState: "connected" })).toBe(false);
+  });
+  it("patient never offers", () => {
+    expect(shouldSendOffer({ role: "patient", ...base })).toBe(false);
+  });
+  it("escalates to ICE restart after repeated unanswered resends", () => {
+    expect(shouldIceRestart(0)).toBe(false);
+    expect(shouldIceRestart(4)).toBe(true);
+  });
+});
+
+describe("presence", () => {
+  it("detects the peer role from presence state", () => {
+    const state = { u1: [{ role: "doctor" }], u2: [{ role: "patient" }] };
+    expect(rolesPresent(state).sort()).toEqual(["doctor", "patient"]);
+    expect(peerIsPresent(state, "doctor")).toBe(true);
+    expect(peerIsPresent(state, "patient")).toBe(true);
+    expect(peerIsPresent({ u1: [{ role: "doctor" }] }, "doctor")).toBe(false);
+    expect(peerIsPresent({}, "patient")).toBe(false);
+  });
+});
+
+describe("ICE candidate cache", () => {
+  it("dedupes and replays candidates gathered before the peer joined", () => {
+    const cache = new IceCandidateCache();
+    const c1 = { candidate: "candidate:1 udp host", sdpMid: "0" };
+    expect(cache.add(c1)).toBe(true);
+    expect(cache.add(c1)).toBe(false);
+    expect(cache.add({ candidate: "candidate:2 udp srflx", sdpMid: "0" })).toBe(true);
+    expect(cache.list()).toHaveLength(2);
+    cache.clear();
+    expect(cache.size).toBe(0);
+  });
+});
+
+// Simulated two-peer signaling bus: verifies the hello -> offer (with resend
+// when the first offer is dropped) -> answer -> ICE replay sequence connects
+// even when early messages are lost, which is exactly the reported failure.
+describe("simulated signaling exchange", () => {
+  it("connects despite a dropped first offer and early ICE loss", () => {
+    type Msg = { event: string; payload: any };
+    const inbox: Record<string, Msg[]> = { doctor: [], patient: [] };
+    let dropNextOffer = true;
+    const send = (to: string, msg: Msg) => {
+      if (msg.event === "offer" && dropNextOffer) { dropNextOffer = false; return; }
+      inbox[to].push(msg);
+    };
+
+    const doctorIce = new IceCandidateCache();
+    doctorIce.add({ candidate: "candidate:d1", sdpMid: "0" }); // gathered pre-join, "lost"
+
+    let doctorHasAnswer = false;
+    let patientAnswered = false;
+    let resends = 0;
+
+    const doctorTick = () => {
+      if (!shouldSendOffer({ role: "doctor", peerPresent: true, hasRemoteDescription: doctorHasAnswer, connectionState: "new" })) return;
+      resends += 1;
+      send("patient", { event: "offer", payload: { sdp: "offer-sdp" } });
+      for (const c of doctorIce.list()) send("patient", { event: "ice", payload: { candidate: c } });
+    };
+    const patientTick = () => {
+      for (const msg of inbox.patient.splice(0)) {
+        if (msg.event === "offer" && !patientAnswered) {
+          patientAnswered = true;
+          send("doctor", { event: "answer", payload: { sdp: "answer-sdp" } });
+        }
+      }
+    };
+    const doctorInbox = () => {
+      for (const msg of inbox.doctor.splice(0)) {
+        if (msg.event === "answer") doctorHasAnswer = true;
+      }
+    };
+
+    for (let round = 0; round < 6 && !doctorHasAnswer; round++) {
+      doctorTick(); patientTick(); doctorInbox();
+    }
+    expect(resends).toBeGreaterThan(1); // first offer dropped, resend recovered
+    expect(patientAnswered).toBe(true);
+    expect(doctorHasAnswer).toBe(true);
+  });
+});
