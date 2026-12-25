@@ -149,11 +149,40 @@ describe("plain SDP serialization (both joined, Connection: new)", () => {
     expect(peerPresentByUser({ me: [{}], other: [{}] }, "me")).toBe(true);
     expect(peerPresentByUser({ me: [{}] }, "me")).toBe(false);
   });
-  it("patient fallback-offers after 6s with no offer seen", () => {
+  it("patient fallback-offers after 15s with no offer seen (6s caused glare)", () => {
     const base = { peerPresent: true, hasRemoteDescription: false, offerSeen: false, connectionState: "new" };
     expect(shouldFallbackOffer({ ...base, peerPresentForMs: 3000 })).toBe(false);
-    expect(shouldFallbackOffer({ ...base, peerPresentForMs: 6000 })).toBe(true);
-    expect(shouldFallbackOffer({ ...base, peerPresentForMs: 9000, offerSeen: true })).toBe(false);
-    expect(shouldFallbackOffer({ ...base, peerPresentForMs: 9000, hasRemoteDescription: true })).toBe(false);
+    expect(shouldFallbackOffer({ ...base, peerPresentForMs: 15000 })).toBe(true);
+    expect(shouldFallbackOffer({ ...base, peerPresentForMs: 6000 })).toBe(false);
+    expect(shouldFallbackOffer({ ...base, peerPresentForMs: 16000, offerSeen: true })).toBe(false);
+    expect(shouldFallbackOffer({ ...base, peerPresentForMs: 16000, hasRemoteDescription: true })).toBe(false);
+  });
+});
+
+import { buildIceServers, chooseVideoBitrate, shouldResendOffer, MAX_OFFER_SENDS } from "./consultSignaling";
+
+describe("rural low-network", () => {
+  it("multiple STUN by default, TURN only from env", () => {
+    expect(buildIceServers()).toHaveLength(1);
+    expect((buildIceServers()[0].urls as string[]).length).toBeGreaterThanOrEqual(3);
+    const withTurn = buildIceServers({ urls: "turn:relay.example:3478, turns:relay.example:5349", username: "u", credential: "c" });
+    expect(withTurn).toHaveLength(2);
+    expect(withTurn[1].username).toBe("u");
+  });
+  it("offer resend stops on ICE checking / answer / cap, with backoff", () => {
+    const base = { sends: 1, msSinceLastSend: 99999, hasRemoteDescription: false, iceState: "new", connectionState: "new", peerPresent: true };
+    expect(shouldResendOffer(base)).toBe(true);
+    expect(shouldResendOffer({ ...base, iceState: "checking" })).toBe(false);
+    expect(shouldResendOffer({ ...base, hasRemoteDescription: true })).toBe(false);
+    expect(shouldResendOffer({ ...base, sends: MAX_OFFER_SENDS })).toBe(false);
+    expect(shouldResendOffer({ ...base, sends: 3, msSinceLastSend: 1000 })).toBe(false);
+    expect(shouldResendOffer({ ...base, sends: 0, msSinceLastSend: 0 })).toBe(true);
+  });
+  it("bitrate ladder drops to audio-only on bad network", () => {
+    expect(chooseVideoBitrate(0, 100)).toBe(250_000);
+    expect(chooseVideoBitrate(0.08, 100)).toBe(150_000);
+    expect(chooseVideoBitrate(0.2, 100)).toBe(80_000);
+    expect(chooseVideoBitrate(0.4, 100)).toBe(0);
+    expect(chooseVideoBitrate(0, 2000)).toBe(0);
   });
 });

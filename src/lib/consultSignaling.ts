@@ -37,9 +37,10 @@ export const consultChannelConfig = (userId: string) => ({
 export const isPolite = (role: ConsultRole) => role === "patient";
 export const isOfferer = (role: ConsultRole) => role === "doctor";
 
-export const HELLO_INTERVAL_MS = 3000;
-export const OFFER_RETRY_MS = 3000;
+export const HELLO_INTERVAL_MS = 10000;
+export const OFFER_RETRY_MS = 4000;
 export const MAX_OFFER_RESENDS_BEFORE_ICE_RESTART = 4;
+export const MAX_OFFER_SENDS = 6; // hard cap: screenshot showed Offer up54 spam
 
 /** Doctor should (re)send the offer while no answer has been applied. */
 export function shouldSendOffer(opts: {
@@ -70,7 +71,7 @@ export class IceCandidateCache {
 
   add(candidate: RTCIceCandidateInit): boolean {
     const key = candidate.candidate ?? "";
-    if (!key || this.seen.has(key)) return false;
+    if (!key || this.seen.has(key) || this.items.length >= 24) return false;
     this.seen.add(key);
     this.items.push(candidate);
     return true;
@@ -132,7 +133,7 @@ export function isValidDescription(v: unknown): v is PlainDescription {
 /** Deterministic polite side by user-id comparison (perfect negotiation). */
 export const isPolitePeer = (myUserId: string, peerUserId: string) => myUserId < peerUserId;
 
-export const FALLBACK_OFFER_MS = 6000;
+export const FALLBACK_OFFER_MS = 15000; // only if doctor offer truly never arrives; 6s caused glare
 export const RECREATE_PC_MS = 18000;
 
 /** Non-primary side offers if peer present but no offer/remote desc seen. */
@@ -151,3 +152,71 @@ export function shouldFallbackOffer(opts: {
 /** Peer = any presence key that is not me (role labels may collide). */
 export const peerPresentByUser = (state: Record<string, unknown[]>, myUserId: string) =>
   Object.keys(state).some((k) => k && k !== myUserId);
+
+// --- Rural low-network optimization (2026-12-25) ---
+// Screenshot: Offer up54, ICE up45/down100, Answer down0, ICE checking stuck.
+// Causes: hello every 3s re-triggered offers, watchdog resent offer+full ICE
+// replay every 3s forever, patient fallback offer at 6s created glare while
+// doctor offer was in flight. Fixes below: hard caps, backoff, stop once
+// ICE is checking/connected or an answer/remote description exists, batched
+// deduped ICE, low-bitrate media, env-configurable TURN.
+
+export interface TurnEnv { urls?: string; username?: string; credential?: string }
+
+/** Multiple public STUN + optional TURN from env (VITE_TURN_*). No hardcoded
+ *  third-party TURN credentials: anonymous free TURN relays are unreliable /
+ *  abuse-prone. Free tiers needing an account: Metered (openrelay) ~20GB/mo,
+ *  Cloudflare Realtime TURN (free allowance, needs CF account + API token to
+ *  mint credentials server-side). Set VITE_TURN_URLS (comma separated),
+ *  VITE_TURN_USERNAME, VITE_TURN_CREDENTIAL in Lovable env to enable. */
+export function buildIceServers(turn?: TurnEnv): RTCIceServer[] {
+  const servers: RTCIceServer[] = [
+    { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302", "stun:stun.cloudflare.com:3478"] },
+  ];
+  const urls = (turn?.urls ?? "").split(",").map((u) => u.trim()).filter(Boolean);
+  if (urls.length) servers.push({ urls, username: turn?.username, credential: turn?.credential });
+  return servers;
+}
+
+export const PC_CONFIG = (turn?: TurnEnv): RTCConfiguration => ({
+  iceServers: buildIceServers(turn),
+  bundlePolicy: "max-bundle",
+  rtcpMuxPolicy: "require",
+  iceCandidatePoolSize: 4,
+  iceTransportPolicy: "all",
+});
+
+/** Start small for rural networks; sender cap keeps uplink usable on 3G/weak 4G. */
+export const LOW_BW_MEDIA: MediaStreamConstraints = {
+  audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+  video: {
+    width: { ideal: 320, max: 640 },
+    height: { ideal: 240, max: 480 },
+    frameRate: { ideal: 15, max: 20 },
+    facingMode: "user",
+  },
+};
+
+export const VIDEO_BITRATE_LADDER = [250_000, 150_000, 80_000, 0] as const; // 0 = audio-only
+export const AUDIO_MAX_BITRATE = 32_000;
+
+/** Pick sender bitrate from loss/RTT; 0 means drop video, keep audio (priority). */
+export function chooseVideoBitrate(lossRatio: number, rttMs: number): number {
+  if (lossRatio > 0.25 || rttMs > 1200) return 0;
+  if (lossRatio > 0.12 || rttMs > 700) return 80_000;
+  if (lossRatio > 0.05 || rttMs > 400) return 150_000;
+  return 250_000;
+}
+
+/** Offer resend gate: stop on answer, ICE checking/connected, or cap. */
+export function shouldResendOffer(opts: {
+  sends: number; msSinceLastSend: number; hasRemoteDescription: boolean;
+  iceState: string; connectionState: string; peerPresent: boolean;
+}): boolean {
+  if (!opts.peerPresent || opts.hasRemoteDescription) return false;
+  if (["checking", "connected", "completed"].includes(opts.iceState)) return false;
+  if (["connected", "closed", "connecting"].includes(opts.connectionState)) return false;
+  if (opts.sends >= MAX_OFFER_SENDS) return false;
+  const backoff = Math.min(2000 * 2 ** Math.max(0, opts.sends - 1), 15000);
+  return opts.sends === 0 || opts.msSinceLastSend >= backoff;
+}
