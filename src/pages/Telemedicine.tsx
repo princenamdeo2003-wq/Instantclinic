@@ -42,7 +42,7 @@ const STEPS = [
   {
     icon: Video,
     title: "Consult by video or chat",
-    body: "Join from your browser or WhatsApp — no app download. Follow-up messaging with the same doctor is included.",
+    body: "Join securely inside InstantClinic from your browser — no app download. Follow-up messaging with the same doctor is included.",
   },
   {
     icon: FileText,
@@ -65,7 +65,7 @@ const SPECIALTIES = [
 const faqs = [
   {
     q: "How do I consult an online doctor in India?",
-    a: "Open the list of verified doctors, choose a doctor and time slot, pay the fee shown by UPI, then join the video or chat consultation from your browser or WhatsApp. You receive a PDF prescription afterwards.",
+    a: "Open the list of verified doctors, choose a doctor and time slot, pay the fee shown by UPI, then join the secure in-site video consultation from your browser. You receive a PDF prescription afterwards.",
   },
   {
     q: "When can I book an online consultation?",

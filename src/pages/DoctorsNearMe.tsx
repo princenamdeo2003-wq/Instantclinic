@@ -54,7 +54,7 @@ const faqs = [
   },
   {
     q: "Can I book an online consultation with a doctor near me?",
-    a: "Absolutely. Most doctors on InstantClinic offer secure video consultations. Choose a slot, pay by UPI, and join the call via WhatsApp or the browser link.",
+    a: "Absolutely. Most doctors on InstantClinic offer secure video consultations. Choose a slot, pay by UPI, and join the secure in-site video call from your browser.",
   },
   {
     q: "Do you show patient reviews for each doctor?",

@@ -228,7 +228,7 @@ const ProfileTab = () => {
             <div className="space-y-2">
               <Label htmlFor="whatsapp_phone">WhatsApp number (with country code)</Label>
               <Input id="whatsapp_phone" name="whatsapp_phone" type="tel" defaultValue={doctor?.whatsapp_phone ?? ""} placeholder="919876543210" maxLength={20} />
-              <p className="text-xs text-muted-foreground">Patients are connected to this number for WhatsApp video calls and chat. Leave blank to use your profile phone.</p>
+              <p className="text-xs text-muted-foreground">This number is shared only after you confirm an appointment, for WhatsApp chat. Video calls happen securely inside InstantClinic. Leave blank to use your profile phone.</p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="space-y-2">

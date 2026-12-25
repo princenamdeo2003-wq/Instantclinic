@@ -47,8 +47,8 @@ const STEPS = [
   },
   {
     icon: Video,
-    title: "Consult by video or WhatsApp",
-    body: "Join your online consultation from any browser or WhatsApp — no app download needed. Follow-up chat with the same doctor is included.",
+    title: "Consult by secure in-site video",
+    body: "Join your online consultation securely inside InstantClinic from any browser — no app download needed. Follow-up chat with the same doctor is included.",
   },
   {
     icon: FileText,
@@ -72,7 +72,7 @@ const faqs = [
   ...GEO_FAQS,
   {
     q: "How to consult a doctor online?",
-    a: "On InstantClinic: choose a verified doctor, pick an available date and time, pay the fee shown on the profile by UPI, and join the video or WhatsApp consultation from your browser. You receive a digital prescription as a PDF after the consultation.",
+    a: "On InstantClinic: choose a verified doctor, pick an available date and time, pay the fee shown on the profile by UPI, and join the secure in-site video consultation from your browser. You receive a digital prescription as a PDF after the consultation.",
   },
   {
     q: "How does an online doctor consultation work?",
@@ -92,7 +92,7 @@ const faqs = [
   },
   {
     q: "Do I need to download an app for online consultation?",
-    a: "No. InstantClinic works in your browser and over WhatsApp — book, pay, consult and download your prescription without installing anything.",
+    a: "No. InstantClinic works in your browser — book, pay, consult by secure in-site video and download your prescription without installing anything.",
   },
   {
     q: "Can I consult a specialist like a dermatologist or gynecologist online?",
@@ -218,7 +218,7 @@ const OnlineConsultation = () => {
           </h1>
           <p className="text-muted-foreground mt-4 max-w-2xl text-lg">
             Compare verified doctors, consultation fees and available appointment times in India.
-            Prepare your symptoms and medical records, then consult by video or WhatsApp.
+            Prepare your symptoms and medical records, then consult by secure in-site video.
             Your doctor will advise whether online care is suitable and whether you need a prescription or an in-person visit.
           </p>
 

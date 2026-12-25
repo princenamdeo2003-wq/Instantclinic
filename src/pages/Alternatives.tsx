@@ -15,7 +15,7 @@ const Alternatives = () => {
     applySeo({
       title: "InstantClinic vs Other Doctor Apps in India — Compare",
       description:
-        "Honest comparisons of InstantClinic with Practo, Apollo 24|7, Tata 1mg and Justdial — free doctor listings, offline token tracking and WhatsApp consultations.",
+        "Honest comparisons of InstantClinic with Practo, Apollo 24|7, Tata 1mg and Justdial — free doctor listings, offline token tracking and secure in-site video consultations.",
       canonical: url,
       keywords: COMPETITORS.flatMap((c) => c.keywords).slice(0, 20),
       jsonLd: [
@@ -57,7 +57,7 @@ const Alternatives = () => {
           <p className="mt-4 text-muted-foreground">
             Looking for an alternative to a popular health app? These pages explain, in plain
             language, how InstantClinic is different — free verified doctor listings, live token
-            tracking for offline clinic visits, and video consultations over WhatsApp.
+            tracking for offline clinic visits, and secure in-site video consultations.
           </p>
 
           <div className="mt-8 grid gap-5 sm:grid-cols-2">

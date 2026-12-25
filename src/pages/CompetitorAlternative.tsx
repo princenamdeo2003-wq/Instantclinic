@@ -19,7 +19,7 @@ const CompetitorAlternative = ({ fixedSlug }: { fixedSlug?: string }) => {
     const url = c.slug === "practo" ? `${SITE_URL}/practo-alternative` : `${SITE_URL}/alternatives/${c.slug}`;
     applySeo({
       title: c.slug === "practo" ? "Practo Alternative in India — Online Doctor Consultation | InstantClinic" : `${c.name} alternative in India — InstantClinic`,
-      description: `Looking for a ${c.name} alternative? Compare InstantClinic: free verified doctor listings, offline token tracking and WhatsApp video consultations.`,
+      description: `Looking for a ${c.name} alternative? Compare InstantClinic: free verified doctor listings, offline token tracking and secure in-site video consultations.`,
       canonical: url,
       keywords: c.keywords,
       type: "article",

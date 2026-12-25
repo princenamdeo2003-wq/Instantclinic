@@ -30,8 +30,8 @@ const benefits = [
   },
   {
     icon: Video,
-    title: "Video consults over WhatsApp",
-    body: "Patients join your consultation through your registered WhatsApp number — no new app for them to learn.",
+    title: "Secure in-site video consults",
+    body: "Patients join your consultation securely inside InstantClinic — no new app for them to learn, and your number stays private.",
   },
   {
     icon: FileText,
@@ -81,7 +81,7 @@ const faqs = [
   },
   {
     q: "How do patients join the video consultation?",
-    a: "Video consultations run through your registered WhatsApp number using a secure call link, so patients do not need to install any extra software.",
+    a: "Video consultations run securely inside InstantClinic in the browser, so patients do not need to install any extra software and your number is not shared.",
   },
   {
     q: "Can a hospital or clinic add doctors on their behalf?",
@@ -111,7 +111,7 @@ const ForDoctors = () => {
           name: "For Doctors — Join InstantClinic",
           url: `${SITE_URL}/for-doctors`,
           description:
-            "Information for doctors in India about joining InstantClinic: free listing, online and offline appointments, WhatsApp video consults and digital prescriptions.",
+            "Information for doctors in India about joining InstantClinic: free listing, online and offline appointments, secure in-site video consults and digital prescriptions.",
           reviewedBy: { name: "Dr. Prince Namdeo", credentials: "MBBS" },
         }),
         breadcrumbSchema([
@@ -158,7 +158,7 @@ const ForDoctors = () => {
           </h1>
           <p className="text-lg text-muted-foreground leading-relaxed max-w-3xl mx-auto">
             InstantClinic gives verified doctors a free, SEO-optimised profile, online and in-clinic appointment
-            booking, WhatsApp video consultations, PDF prescriptions and a real-time token queue — with no monthly
+            booking, secure in-site video consultations, PDF prescriptions and a real-time token queue — with no monthly
             subscription.
           </p>
           <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
@@ -233,7 +233,7 @@ const ForDoctors = () => {
             {[
               { icon: CalendarClock, text: "Slot-based online and offline appointment booking" },
               { icon: MessageSquare, text: "In-app chat with patients and unread message alerts" },
-              { icon: Video, text: "One-tap WhatsApp video call links for each appointment" },
+              { icon: Video, text: "Secure in-site video call for each appointment — no app download" },
               { icon: FileText, text: "Prescription writer with shareable PDF download" },
               { icon: ListOrdered, text: "Live token queue for walk-in clinic patients" },
               { icon: ShieldCheck, text: "Verified badge with registration number and experience" },
