@@ -16,6 +16,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { MapPin, Stethoscope, ArrowRight, Search, X, BadgeCheck, Info } from "lucide-react";
 import { doctorPath } from "@/lib/doctorSlug";
+import { hasValidRegistrationNo, isVerifiedDoctor } from "@/lib/doctorVerification";
 
 type DoctorRow = {
   id: string;
@@ -181,10 +182,10 @@ const FeaturedDoctors = () => {
         <div className="max-w-2xl mb-8">
           <div className="text-sm font-medium text-primary uppercase tracking-wider mb-3">Our network</div>
           <h2 className="font-display text-3xl md:text-5xl font-semibold tracking-tight">
-            Meet our verified doctors
+            Meet our doctors
           </h2>
           <p className="text-muted-foreground mt-4 text-lg">
-            Licensed specialists ready to consult with you online or at their clinic.
+            Doctors ready to consult with you online or at their clinic. Profiles with verified registration carry a badge.
           </p>
         </div>
 
@@ -243,7 +244,7 @@ const FeaturedDoctors = () => {
                           alt={
                             d.full_name
                               ? `Profile photo of ${d.full_name}${d.specialty ? `, ${d.specialty} on InstantClinic` : " on InstantClinic"}`
-                              : "Verified healthcare professional on InstantClinic"
+                              : "Healthcare professional on InstantClinic"
                           }
                         />
                         <AvatarFallback className="bg-gradient-hero text-primary-foreground">
@@ -252,9 +253,9 @@ const FeaturedDoctors = () => {
                       </Avatar>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 min-w-0">
-                          <span className="font-semibold truncate">{drName(d.full_name ?? "Verified doctor")}</span>
-                          {d.mci_verified && (
-                            <BadgeCheck className="w-4 h-4 shrink-0 text-primary" aria-label="MCI verified doctor" />
+                          <span className="font-semibold truncate">{drName(d.full_name ?? "Doctor")}</span>
+                          {isVerifiedDoctor(d) && (
+                            <BadgeCheck className="w-4 h-4 shrink-0 text-primary" aria-label="Verified doctor" />
                           )}
                         </div>
                         {d.specialty && (
@@ -262,14 +263,14 @@ const FeaturedDoctors = () => {
                         )}
                         <div className="text-xs text-muted-foreground truncate">{d.qualifications}</div>
                         <div className="flex flex-wrap items-center gap-1.5 mt-2">
-                          {d.mci_verified && (
+                          {isVerifiedDoctor(d) && (
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <button
                                   type="button"
                                   className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium cursor-help"
                                 >
-                                  <BadgeCheck className="w-3 h-3" /> MCI verified
+                                  <BadgeCheck className="w-3 h-3" /> Verified
                                   <Info className="w-2.5 h-2.5 opacity-70" />
                                 </button>
                               </TooltipTrigger>
@@ -285,12 +286,12 @@ const FeaturedDoctors = () => {
                             </span>
                           ) : null}
                         </div>
-                        {d.mci_verified && (
+                        {isVerifiedDoctor(d) && (
                           <div className="text-[11px] text-muted-foreground mt-1 leading-snug">
                             Registration verified with the medical council
                           </div>
                         )}
-                        {d.registration_no && (
+                        {hasValidRegistrationNo(d.registration_no) && (
                           <div className="text-[11px] text-muted-foreground mt-1 truncate">
                             Reg. No: {d.registration_no}
                           </div>
@@ -357,7 +358,7 @@ const FeaturedDoctors = () => {
               </Link>
             </Button>
             <p className="text-sm text-muted-foreground mt-3">
-              Browse every verified doctor on InstantClinic by specialty and city.
+              Browse doctors on InstantClinic by specialty and city.
             </p>
           </div>
         )}

@@ -49,7 +49,7 @@ const ConditionsTreated = () => (
           Conditions you can consult a doctor online for
         </h2>
         <p className="text-muted-foreground leading-relaxed">
-          From a sudden fever to long-term diabetes care, verified doctors on InstantClinic advise on most common
+          From a sudden fever to long-term diabetes care, doctors on InstantClinic — with registration details on their profiles — advise on most common
           health problems over video or chat, and refer you for an in-clinic visit when an examination is needed.
         </p>
       </div>

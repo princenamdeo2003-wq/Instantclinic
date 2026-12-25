@@ -78,10 +78,10 @@ const DoctorSearch = () => {
     <section aria-labelledby="doctor-search-heading" className="container -mt-8 lg:-mt-12 relative z-10">
       <div className="rounded-2xl border border-border/70 bg-card/95 backdrop-blur shadow-elevated p-5 sm:p-6">
         <h2 id="doctor-search-heading" className="font-display text-xl sm:text-2xl font-semibold">
-          Search verified doctors
+          Search doctors
         </h2>
         <p className="text-sm text-muted-foreground mt-1">
-          Find a doctor by name, specialty or city and book in seconds.
+          Find a doctor by name, specialty or city — registration details on every profile, verified badge shown where registration is checked.
         </p>
 
         <div ref={boxRef} className="relative mt-4">

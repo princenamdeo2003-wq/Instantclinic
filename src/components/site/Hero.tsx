@@ -29,7 +29,7 @@ const Hero = () => {
   }, [paused]);
 
   return (
-    <section className="relative pt-28 pb-20 lg:pt-36 lg:pb-32 overflow-hidden bg-background">
+    <section className="relative pt-32 pb-20 lg:pt-36 lg:pb-32 overflow-hidden bg-background">
       {/* subtle editorial backdrop */}
       <div className="pointer-events-none absolute inset-0 bg-gradient-soft opacity-60" />
       <div className="pointer-events-none absolute -top-40 -left-24 w-[520px] h-[520px] rounded-full bg-primary-glow/10 blur-3xl" />

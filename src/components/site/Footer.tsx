@@ -36,6 +36,12 @@ const Footer = () => (
               instantclinic@instantclinic.online
             </a>
           </p>
+          <p className="mt-4 text-sm font-semibold text-red-300">
+            Medical emergency? Call{" "}
+            <a href="tel:112" className="underline hover:text-red-200">112</a>
+            {" "}or go to the nearest hospital. InstantClinic is not for emergencies.
+            <span className="block font-normal text-background/80">आपातकाल में तुरंत 112 पर कॉल करें या नज़दीकी अस्पताल जाएँ।</span>
+          </p>
           <div className="mt-4 inline-flex flex-col gap-0.5 rounded-xl border border-background/25 bg-background/10 px-3.5 py-2.5">
             <span className="text-[11px] uppercase tracking-[0.14em] text-background/70">MSME Registered</span>
             <span className="text-sm font-medium">Reg. No. UDYAM-MP-40-0034929</span>
@@ -86,6 +92,8 @@ const Footer = () => (
             <li><Link to="/jobs" className="text-background/80 hover:text-background transition-smooth text-sm">Medical vacancy</Link></li>
             <li><Link to="/privacy" className="text-background/80 hover:text-background transition-smooth text-sm">Privacy</Link></li>
             <li><Link to="/online-consultation" className="text-background/80 hover:text-background transition-smooth text-sm">FAQ</Link></li>
+            <li><Link to="/grievance" className="text-background/80 hover:text-background transition-smooth text-sm">Grievance redressal</Link></li>
+            <li><Link to="/terms" className="text-background/80 hover:text-background transition-smooth text-sm">Terms &amp; conditions</Link></li>
             <li><Link to="/health-assistant" className="text-background/80 hover:text-background transition-smooth text-sm">AI Health Assistant</Link></li>
             <li><Link to="/connect" className="text-background/80 hover:text-background transition-smooth text-sm">Connect AI assistant</Link></li>
             <li><Link to="/doctors/in/bhopal" className="text-background/80 hover:text-background transition-smooth text-sm">Online doctor in Bhopal</Link></li>
@@ -102,6 +110,8 @@ const Footer = () => (
         <div className="flex gap-6">
           <Link to="/terms" className="hover:text-background">Terms</Link>
           <Link to="/privacy" className="hover:text-background">Privacy</Link>
+          <Link to="/grievance" className="hover:text-background">Grievance</Link>
+          <a href="tel:112" className="font-semibold text-red-300 hover:text-red-200">Emergency: 112</a>
         </div>
       </div>
     </div>

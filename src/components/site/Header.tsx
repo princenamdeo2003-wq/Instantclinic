@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Menu, LayoutDashboard, Bell, MessageCircle } from "lucide-react";
+import { Menu, LayoutDashboard, Bell, MessageCircle, PhoneCall } from "lucide-react";
 import logo from "@/assets/logo.jpeg";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -25,6 +25,14 @@ const Header = () => {
 
   return (
     <header className="fixed top-0 inset-x-0 z-50 backdrop-blur-md bg-background/75 border-b border-border/50">
+      <a
+        href="tel:112"
+        className="flex items-center justify-center gap-1.5 bg-red-600 px-3 py-1 text-center text-[11px] font-semibold leading-tight text-white hover:bg-red-700"
+        aria-label="Medical emergency? Call 112. InstantClinic is not for emergencies."
+      >
+        <PhoneCall className="h-3 w-3 shrink-0" aria-hidden="true" />
+        <span>Emergency? Call 112 — InstantClinic is not for emergencies · आपातकाल में 112 पर कॉल करें</span>
+      </a>
       <div className="container flex h-18 items-center justify-between py-4">
         <Link to="/" className="flex items-center gap-2.5 group shrink-0 min-w-0" aria-label="InstantClinic home">
           <img
