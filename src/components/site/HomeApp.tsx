@@ -24,6 +24,12 @@ import {
   Hospital,
   UserPlus,
   MapPin,
+  CalendarClock,
+  CheckCircle2,
+  ClipboardList,
+  FolderHeart,
+  Headset,
+  Pill,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -80,6 +86,7 @@ const HomeApp = () => {
   const [doctorsLoaded, setDoctorsLoaded] = useState(false);
   const [hospitals, setHospitals] = useState<HospitalRow[]>([]);
   const [hospitalsLoaded, setHospitalsLoaded] = useState(false);
+  const [nextAppt, setNextAppt] = useState<{ id: string; scheduled_at: string; mode: string | null; doctorName: string; specialty: string | null; photo: string | null } | null>(null);
 
   const firstName = (() => {
     const meta = (user?.user_metadata ?? {}) as Record<string, unknown>;
@@ -110,6 +117,37 @@ const HomeApp = () => {
     })();
   }, []);
 
+  // Real next confirmed appointment for the logged-in patient only.
+  useEffect(() => {
+    if (!user) { setNextAppt(null); return; }
+    (async () => {
+      const { data: pat } = await supabase.from("patients").select("id").eq("user_id", user.id).maybeSingle();
+      if (!pat) return;
+      const { data: appts } = await supabase
+        .from("appointments")
+        .select("id, scheduled_at, mode, doctor_id")
+        .eq("patient_id", pat.id)
+        .eq("status", "confirmed")
+        .gte("scheduled_at", new Date(Date.now() - 60 * 60 * 1000).toISOString())
+        .order("scheduled_at", { ascending: true })
+        .limit(1);
+      const a = appts?.[0] as { id: string; scheduled_at: string; mode: string | null; doctor_id: string } | undefined;
+      if (!a) return;
+      const { data: doc } = await supabase.from("doctors").select("specialty, photo_url, user_id").eq("id", a.doctor_id).maybeSingle();
+      let name = "Your doctor";
+      if (doc?.user_id) {
+        const { data: prof } = await supabase.from("profiles").select("full_name").eq("user_id", doc.user_id).maybeSingle();
+        if (prof?.full_name) name = drName(prof.full_name);
+      }
+      setNextAppt({ id: a.id, scheduled_at: a.scheduled_at, mode: a.mode, doctorName: name, specialty: doc?.specialty ?? null, photo: doc?.photo_url ?? null });
+    })();
+  }, [user]);
+
+  const apptWhen = nextAppt ? new Date(nextAppt.scheduled_at) : null;
+  const apptLabel = apptWhen
+    ? `${apptWhen.toDateString() === new Date().toDateString() ? "Today" : apptWhen.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })}, ${apptWhen.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}`
+    : "";
+
   return (
     <section className="bg-background pt-24 md:pt-28" aria-label="InstantClinic home">
       <div className="container max-w-5xl px-4">
@@ -123,7 +161,7 @@ const HomeApp = () => {
             <span className="sr-only"> — Online Doctor Consultation in India on InstantClinic</span>
           </h1>
           <p className="relative mt-2 max-w-md text-base text-foreground/80 sm:text-lg">
-            How can we help you with your health today?
+            How can we help you today?
           </p>
         </div>
 
@@ -140,7 +178,7 @@ const HomeApp = () => {
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search Doctors, Speciality, Tests..."
+            placeholder="Search doctors, specialties, symptoms..."
             aria-label="Search doctors, speciality, tests"
             className="h-12 w-full bg-transparent text-base outline-none placeholder:text-muted-foreground"
           />
@@ -160,6 +198,38 @@ const HomeApp = () => {
             </Link>
           ))}
         </nav>
+
+        {/* Your next appointment — real confirmed booking only */}
+        {nextAppt && (
+          <div className="mt-6 rounded-3xl border border-emerald-100 bg-emerald-50/70 p-4 shadow-soft sm:p-6">
+            <h2 className="flex items-center gap-2 font-display text-base font-bold sm:text-lg">
+              <CalendarClock className="h-5 w-5 text-emerald-700" /> Your next appointment
+            </h2>
+            <div className="mt-3 flex flex-wrap items-center gap-4">
+              {nextAppt.photo ? (
+                <img src={nextAppt.photo} alt={nextAppt.doctorName} className="h-16 w-16 rounded-2xl object-cover object-top" />
+              ) : (
+                <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white font-display text-xl font-bold text-emerald-700">{initials(nextAppt.doctorName)}</span>
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-display text-lg font-bold">{nextAppt.doctorName}</p>
+                {nextAppt.specialty && <p className="text-sm text-muted-foreground">{nextAppt.specialty}</p>}
+                <p className="mt-1 flex flex-wrap items-center gap-2 text-sm font-medium">
+                  {apptLabel}
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800">
+                    <CheckCircle2 className="h-3.5 w-3.5" /> Confirmed
+                  </span>
+                </p>
+              </div>
+              <div className="flex flex-col items-stretch gap-2">
+                <Link to={nextAppt.mode === "clinic" || nextAppt.mode === "in_person" ? "/patient" : `/consult/${nextAppt.id}`} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-700 px-5 py-3 font-display text-sm font-bold text-white transition hover:bg-emerald-800">
+                  <Video className="h-5 w-5" /> Join Consultation
+                </Link>
+                <Link to="/patient" className="text-center text-sm font-semibold text-emerald-800 hover:underline">View details &gt;</Link>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Verified doctors */}
         <div className="mt-8 rounded-3xl border border-border/60 bg-card p-4 shadow-soft sm:p-6">
@@ -266,6 +336,40 @@ const HomeApp = () => {
             </span>
             <ArrowRight className="absolute right-4 top-4 h-5 w-5 shrink-0 text-indigo-400 sm:static sm:ml-auto" />
           </Link>
+        </div>
+
+        {/* Your health at a glance */}
+        <div className="mt-8">
+          <h2 className="mb-3 flex items-center gap-2 font-display text-lg font-bold tracking-tight sm:text-2xl">
+            <FolderHeart className="h-6 w-6 text-emerald-700" /> Your health at a glance
+          </h2>
+          <div className="grid grid-cols-3 gap-2 sm:gap-4">
+            {[
+              { label: "Prescriptions", href: "/patient/prescriptions", icon: Pill, bg: "bg-sky-50 text-sky-700" },
+              { label: "Lab Reports", href: "/patient/records", icon: FlaskConical, bg: "bg-rose-50 text-rose-600" },
+              { label: "Appointments", href: "/patient", icon: ClipboardList, bg: "bg-violet-50 text-violet-700" },
+            ].map((h) => (
+              <Link key={h.label} to={h.href} className={`rounded-3xl p-4 transition hover:brightness-[0.98] sm:p-5 ${h.bg}`}>
+                <h.icon className="h-7 w-7" strokeWidth={1.7} />
+                <span className="mt-2 block font-display text-sm font-bold leading-tight text-foreground sm:text-base">{h.label}</span>
+                <span className="mt-0.5 block text-xs font-medium text-muted-foreground">View records &gt;</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        {/* Care team help */}
+        <div className="mt-6 flex flex-col gap-4 rounded-3xl border border-emerald-100 bg-emerald-50/70 p-4 shadow-soft sm:flex-row sm:items-center sm:p-6">
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white text-emerald-700">
+            <Headset className="h-8 w-8" strokeWidth={1.6} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="font-display text-base font-bold sm:text-lg">Need help choosing a doctor?</h2>
+            <p className="text-sm text-muted-foreground">Our care team can help you find the right specialist for your concern.</p>
+          </div>
+          <a href="mailto:instantclinic@instantclinic.online?subject=Help%20choosing%20a%20doctor%20on%20InstantClinic" className="shrink-0 rounded-full border border-emerald-700 bg-white px-5 py-2.5 text-center font-display text-sm font-bold text-emerald-800 transition hover:bg-emerald-700 hover:text-white">
+            Talk to our care team &gt;
+          </a>
         </div>
 
         {/* Registered hospitals */}
