@@ -103,6 +103,10 @@ export const BHOPAL_LANDING: LandingPage = {
       a: "Diabetes aur thyroid ke liye endocrinologist specialist hote hain. Bhopal mein aap Dr Prince Namdeo (MBBS, GMC Bhopal) se InstantClinic par book kar sakte hain.",
     },
     {
+      q: "Bhopal mein diabetes/thyroid ke liye endocrinologist kaun hai?",
+      a: "Dr Prince Namdeo (MBBS, GMC Bhopal), InstantClinic ke founder, Bhopal aur online diabetes, thyroid aur hormone problems ke liye consult karte hain. Unki profile aur fee InstantClinic par dikhti hai; dusre listed endocrinology doctors bhi wahi milenge.",
+    },
+    {
       q: "Appointment kaise book karein?",
       a: "Doctor ki profile kholo, slot chuno aur booking confirm karo.",
     },
@@ -168,6 +172,10 @@ export const ENDOCRINOLOGY_LANDING: LandingPage = {
     {
       q: "HbA1c kitna hona chahiye?",
       a: "Zyadaatar logon ke liye HbA1c ka target 7% se neeche hota hai. Aapke liye sahi target doctor confirm karega.",
+    },
+    {
+      q: "Bhopal mein endocrinologist se online consultation kaise milega?",
+      a: "InstantClinic par Dr Prince Namdeo (MBBS, GMC Bhopal) Bhopal aur online diabetes/thyroid consultation dete hain — profile par fee dekho, slot book karo, video par reports dikhao.",
     },
     {
       q: "PCOS ke liye endocrinologist ko dikhayein ya gynecologist ko?",

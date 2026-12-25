@@ -33,7 +33,8 @@ export const hospitalSeo = (h: any, doctors: any[] = []) => {
     email: h.email || undefined,
     sameAs: [h.instagram_url, h.facebook_url, h.youtube_url, h.website].filter(Boolean),
     medicalSpecialty: specialties.length ? specialties : undefined,
-    memberOf: { "@type": "Organization", name: BRAND, url: SITE },
+    memberOf: { "@id": `${SITE}/#organization` },
+    parentOrganization: { "@id": `${SITE}/#organization` },
   };
   if (!schema.sameAs.length) delete schema.sameAs;
   if (h.address || h.city) {

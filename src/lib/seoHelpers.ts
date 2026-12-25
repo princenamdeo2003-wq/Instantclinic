@@ -2,6 +2,7 @@
 // Use alongside applySeo() from "@/lib/seo".
 
 export const SITE_URL = "https://www.instantclinic.online";
+import { ENTITY_FACTS, founderSchema } from "./geoContent";
 
 const slugify = (s: string) =>
   s
@@ -76,6 +77,10 @@ export const organizationSchema = {
     "Psychiatric",
   ],
   email: "instantclinic@instantclinic.online",
+  telephone: "+917067837309",
+  founder: founderSchema,
+  knowsAbout: ["Online doctor consultation", "Telemedicine in India", "Endocrinology", "Diabetes care", "Thyroid care", "Doctor discovery", "Diagnostic labs"],
+  knowsLanguage: ["hi", "en"],
   contactPoint: {
     "@type": "ContactPoint",
     contactType: "customer support",
@@ -84,10 +89,7 @@ export const organizationSchema = {
     areaServed: "IN",
   },
 
-  sameAs: [
-    "https://www.instantclinic.online",
-    "https://instantclinic.online",
-  ],
+  sameAs: [ENTITY_FACTS.instagram],
   availableService: [
     {
       "@type": "MedicalProcedure",

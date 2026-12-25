@@ -30,7 +30,10 @@ export const doctorSeo = (doc: any) => {
     identifier: doc.registration_no || undefined,
     sameAs: [doc.instagram_url, doc.facebook_url, doc.youtube_url].filter(Boolean),
     priceRange: doc.consultation_fee ? `₹${doc.consultation_fee}` : undefined,
-    memberOf: { "@type": "Organization", name: BRAND, url: SITE },
+    memberOf: { "@id": `${SITE}/#organization` },
+    worksFor: { "@id": `${SITE}/#organization` },
+    isAcceptingNewPatients: true,
+    areaServed: { "@type": "Country", name: "India" },
   };
   if (!physician.sameAs.length) delete physician.sameAs;
   if (doc.address) {
