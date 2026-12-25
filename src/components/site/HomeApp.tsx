@@ -23,12 +23,21 @@ import {
   Building2,
   Hospital,
   UserPlus,
+  MapPin,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { drName } from "@/lib/doctorName";
 import { doctorPath } from "@/lib/doctorSlug";
 import { isLabDoctor } from "@/lib/labSeo";
+
+type HospitalRow = {
+  id: string;
+  name: string;
+  kind: string;
+  city: string | null;
+  logo_url: string | null;
+};
 
 type DoctorRow = {
   id: string;
@@ -69,6 +78,8 @@ const HomeApp = () => {
   const [query, setQuery] = useState("");
   const [doctors, setDoctors] = useState<DoctorRow[]>([]);
   const [doctorsLoaded, setDoctorsLoaded] = useState(false);
+  const [hospitals, setHospitals] = useState<HospitalRow[]>([]);
+  const [hospitalsLoaded, setHospitalsLoaded] = useState(false);
 
   const firstName = (() => {
     const meta = (user?.user_metadata ?? {}) as Record<string, unknown>;
@@ -85,6 +96,17 @@ const HomeApp = () => {
       list.sort((a, b) => Number(/prince namdeo/i.test(b.full_name ?? "")) - Number(/prince namdeo/i.test(a.full_name ?? "")));
       setDoctors(list.slice(0, 10));
       setDoctorsLoaded(true);
+    })();
+    (async () => {
+      const { data } = await supabase
+        .from("hospitals")
+        .select("id, name, kind, city, logo_url")
+        .eq("status", "approved")
+        .neq("kind", "lab")
+        .order("created_at", { ascending: false })
+        .limit(10);
+      setHospitals((data ?? []) as HospitalRow[]);
+      setHospitalsLoaded(true);
     })();
   }, []);
 
@@ -246,25 +268,58 @@ const HomeApp = () => {
           </Link>
         </div>
 
-        {/* Quick access */}
-        <div className="mt-8 pb-4">
-          <h2 className="mb-3 font-display text-lg font-bold tracking-tight sm:text-2xl">Quick Access</h2>
-          <div className="grid grid-cols-3 gap-2 sm:gap-4">
-            {[
-              { label: "Find Doctors", href: "/doctors", icon: UserRoundSearch },
-              { label: "Health Articles", href: "/blog", icon: BookOpen },
-              { label: "Government Jobs", href: "/jobs", icon: Briefcase },
-            ].map((q) => (
-              <Link
-                key={q.label}
-                to={q.href}
-                className="flex items-center justify-center gap-2 rounded-full bg-emerald-50 px-2 py-3 text-center text-xs font-semibold text-emerald-900 transition hover:bg-emerald-100 sm:text-sm"
-              >
-                <q.icon className="h-4 w-4 shrink-0 text-emerald-700" />
-                {q.label}
-              </Link>
-            ))}
+        {/* Registered hospitals */}
+        <div className="mt-8 rounded-3xl border border-border/60 bg-card p-4 shadow-soft sm:p-6">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h2 className="font-display text-lg font-bold tracking-tight sm:text-2xl">
+              Our Registered Hospitals on <span className="text-emerald-700">InstantClinic</span>
+            </h2>
+            <a href="#hospitals" className="flex shrink-0 items-center gap-1 text-sm font-semibold text-emerald-700 hover:underline">
+              See More <ArrowRight className="h-4 w-4" />
+            </a>
           </div>
+          {hospitals.length === 0 && hospitalsLoaded ? (
+            <p className="py-6 text-center text-sm text-muted-foreground">
+              Hospitals and clinics registered on InstantClinic will appear here.{" "}
+              <Link to="/hospital?kind=hospital" className="font-semibold text-emerald-700 hover:underline">Register your hospital</Link>
+            </p>
+          ) : hospitals.length === 0 ? (
+            <div className="flex gap-3 overflow-hidden" aria-hidden="true">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="h-44 w-36 shrink-0 animate-pulse rounded-2xl bg-muted sm:w-44" />
+              ))}
+            </div>
+          ) : (
+            <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {hospitals.map((h, i) => (
+                <Link
+                  key={h.id}
+                  to={`/h/${h.id}`}
+                  className="w-36 shrink-0 snap-start rounded-2xl border border-border/50 bg-background p-2.5 text-center shadow-sm transition hover:shadow-md sm:w-44"
+                >
+                  <span className={`relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-xl ${CARD_BG[i % CARD_BG.length]}`}>
+                    {h.logo_url ? (
+                      <img src={h.logo_url} alt={`${h.name} logo on InstantClinic`} loading="lazy" className="h-full w-full object-cover" />
+                    ) : (
+                      <span className="flex flex-col items-center gap-1 text-emerald-700/70">
+                        <Hospital className="h-10 w-10" strokeWidth={1.5} />
+                        <span className="font-display text-lg font-bold">{initials(h.name)}</span>
+                      </span>
+                    )}
+                  </span>
+                  <span className="mt-2 block text-sm font-bold leading-tight line-clamp-2">{h.name}</span>
+                  <span className="mt-1.5 inline-block max-w-full truncate rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold capitalize text-emerald-700">
+                    {h.kind}
+                  </span>
+                  {h.city && (
+                    <span className="mt-1 flex items-center justify-center gap-1 text-[11px] font-medium text-muted-foreground">
+                      <MapPin className="h-3 w-3" /> {h.city}
+                    </span>
+                  )}
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Register grid */}
@@ -282,6 +337,27 @@ const HomeApp = () => {
                   <r.icon className="h-7 w-7" strokeWidth={1.7} />
                 </span>
                 <span className="text-[11px] font-medium leading-tight sm:text-sm">{r.label}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        {/* Quick access */}
+        <div className="mt-8 pb-4">
+          <h2 className="mb-3 font-display text-lg font-bold tracking-tight sm:text-2xl">Quick Access</h2>
+          <div className="grid grid-cols-3 gap-2 sm:gap-4">
+            {[
+              { label: "Find Doctors", href: "/doctors", icon: UserRoundSearch },
+              { label: "Health Articles", href: "/blog", icon: BookOpen },
+              { label: "Government Jobs", href: "/jobs", icon: Briefcase },
+            ].map((q) => (
+              <Link
+                key={q.label}
+                to={q.href}
+                className="flex items-center justify-center gap-2 rounded-full bg-emerald-50 px-2 py-3 text-center text-xs font-semibold text-emerald-900 transition hover:bg-emerald-100 sm:text-sm"
+              >
+                <q.icon className="h-4 w-4 shrink-0 text-emerald-700" />
+                {q.label}
               </Link>
             ))}
           </div>
