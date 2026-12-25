@@ -32,7 +32,7 @@ export const PAGE_META = {
     path: "/",
     title: "Online Doctor Consultation — Verified Doctors, Hindi Mein Baat Karo | InstantClinic",
     description:
-      "Verified doctors se online consultation book karo. Hindi mein baat, fee pehle clear, WhatsApp/video consult. Bhopal samet poore India ke doctors.",
+      "Verified doctors se online consultation book karo. Hindi mein baat, fee pehle clear, secure in-site video consult. Bhopal samet poore India ke doctors.",
   },
   doctors: {
     path: "/doctors",
@@ -42,9 +42,9 @@ export const PAGE_META = {
   },
   onlineConsultation: {
     path: "/online-consultation",
-    title: "Online Doctor Consultation India — WhatsApp/Video, Fee Clear | InstantClinic",
+    title: "Online Doctor Consultation India — Secure Video, Fee Clear | InstantClinic",
     description:
-      "Ghar baithe verified doctor se WhatsApp ya video par consultation. Report dikhao, digital prescription pao. Fee booking se pehle saaf dikhti hai.",
+      "Ghar baithe verified doctor se secure in-site video par consultation. Report dikhao, digital prescription pao. Fee booking se pehle saaf dikhti hai.",
   },
   forDoctors: {
     path: "/for-doctors",
@@ -75,7 +75,7 @@ export const BHOPAL_LANDING: LandingPage = {
       items: [
         "Doctor chuno — profile par fee aur qualification dekho.",
         "Slot book karo.",
-        "Video ya WhatsApp par doctor se baat karo.",
+        "Secure in-site video par doctor se baat karo.",
         "Digital prescription pao.",
       ],
     },

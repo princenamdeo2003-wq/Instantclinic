@@ -32,7 +32,7 @@ export const COMPETITORS: Competitor[] = [
       { label: "Listing cost for doctors", them: "Paid plans and subscriptions for better visibility", us: "Free verified profile for doctors and clinics" },
       { label: "Small-city coverage", them: "Strongest in metro cities", us: "Built for tier-2 and tier-3 cities like Satna and Bhopal" },
       { label: "Offline queue", them: "Clinic appointment booking", us: "Live token number tracking for offline visits" },
-      { label: "Consultation", them: "In-app video consultation", us: "Video consultation over WhatsApp — nothing new to install" },
+      { label: "Consultation", them: "In-app video consultation", us: "Secure in-site video consultation — nothing new to install" },
       { label: "Language", them: "English-first app experience", us: "Hindi-friendly — baat apni bhasha mein" },
       { label: "Hospitals & labs", them: "Doctor discovery and booking focus", us: "Doctors, hospitals and diagnostic labs listed together" },
       { label: "Doctor fee", them: "Platform-set consultation pricing", us: "Doctor sets their own consultation fee" },
@@ -82,7 +82,7 @@ export const COMPETITORS: Competitor[] = [
       { label: "Clinic visits", them: "Not the main focus", us: "Offline booking with live token tracking" },
     ],
     faqs: [
-      { q: "Can I consult a doctor on InstantClinic instead of Tata 1mg?", a: "Yes. You can search verified doctors by specialty or city and start a video consultation over WhatsApp, or book an offline visit." },
+      { q: "Can I consult a doctor on InstantClinic instead of Tata 1mg?", a: "Yes. You can search verified doctors by specialty or city and start a secure in-site video consultation, or book an offline visit." },
     ],
   },
   {
