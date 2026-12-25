@@ -3,8 +3,8 @@ import { BadgeCheck, FileCheck2, Lock, ShieldCheck } from "lucide-react";
 const POINTS = [
   {
     icon: BadgeCheck,
-    title: "Every doctor is manually verified",
-    body: "We check each doctor's medical registration number, qualification and clinic details before the profile goes live. Registration number and years of experience are shown openly on every profile.",
+    title: "Registration details on every profile",
+    body: "Each doctor profile shows the medical registration number, qualification and years of experience the doctor provided. Where we have checked the registration, a verified badge is shown on the profile — look for the badge before you book.",
   },
   {
     icon: ShieldCheck,
@@ -29,7 +29,7 @@ const TrustSignals = () => (
       <div className="max-w-2xl mb-10">
         <span className="text-sm font-semibold text-primary uppercase tracking-widest">Why patients trust us</span>
         <h2 id="trust-heading" className="font-display text-3xl lg:text-4xl font-semibold tracking-tight mt-3">
-          Verified doctors, transparent fees, private care
+          Doctors with registration details, transparent fees, private care
         </h2>
       </div>
       <div className="grid gap-6 sm:grid-cols-2">

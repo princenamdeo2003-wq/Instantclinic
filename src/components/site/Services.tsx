@@ -1,7 +1,7 @@
 import { Activity, Brain, Pill, HeartPulse, Baby, Stethoscope } from "lucide-react";
 
 const services = [
-  { icon: Stethoscope, title: "Everyday illness", desc: "Fever, cough, cold, infections and rashes — consult a verified doctor by video or chat.", tint: "bg-primary/10 text-primary" },
+  { icon: Stethoscope, title: "Everyday illness", desc: "Fever, cough, cold, infections and rashes — consult a doctor by video or chat — registration details on every profile.", tint: "bg-primary/10 text-primary" },
   { icon: Pill, title: "Digital prescriptions", desc: "Get a PDF prescription after your consultation to show at any medical store.", tint: "bg-accent/15 text-accent" },
   { icon: Brain, title: "Mental health", desc: "Talk privately with registered doctors about stress, sleep and anxiety.", tint: "bg-primary-glow/15 text-primary" },
   { icon: HeartPulse, title: "Chronic care", desc: "Follow-ups for diabetes, blood pressure, thyroid and more.", tint: "bg-primary/10 text-primary" },

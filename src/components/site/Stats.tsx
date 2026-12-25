@@ -49,7 +49,7 @@ const Stats = () => {
               Real patients. Real doctors. Real care.
             </h3>
             <p className="mt-2 text-sm text-primary-foreground">
-              Book a verified doctor and get treated — from anywhere in India.
+              Book a doctor with registration details on their profile and get treated — from anywhere in India.
             </p>
           </div>
           <div className="flex flex-wrap justify-center gap-3">

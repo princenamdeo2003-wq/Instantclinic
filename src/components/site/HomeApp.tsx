@@ -35,6 +35,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { drName } from "@/lib/doctorName";
 import { doctorPath } from "@/lib/doctorSlug";
+import { isVerifiedDoctor } from "@/lib/doctorVerification";
 import { isLabDoctor } from "@/lib/labSeo";
 
 type HospitalRow = {
@@ -53,6 +54,8 @@ type DoctorRow = {
   photo_url: string | null;
   consultation_fee: number | null;
   mci_verified?: boolean | null;
+  registration_no?: string | null;
+  verification_status?: string | null;
 };
 
 const QUICK_TILES = [
@@ -125,13 +128,13 @@ const HomeApp = () => {
       if (!pat) return;
       const { data: appts } = await supabase
         .from("appointments")
-        .select("id, scheduled_at, visit_type, doctor_id")
+        .select("id, scheduled_at, mode, doctor_id")
         .eq("patient_id", pat.id)
         .eq("status", "confirmed")
         .gte("scheduled_at", new Date(Date.now() - 60 * 60 * 1000).toISOString())
         .order("scheduled_at", { ascending: true })
         .limit(1);
-      const a = appts?.[0];
+      const a = appts?.[0] as { id: string; scheduled_at: string; mode: string | null; doctor_id: string } | undefined;
       if (!a) return;
       const { data: doc } = await supabase.from("doctors").select("specialty, photo_url, user_id").eq("id", a.doctor_id).maybeSingle();
       let name = "Your doctor";
@@ -139,7 +142,7 @@ const HomeApp = () => {
         const { data: prof } = await supabase.from("profiles").select("full_name").eq("user_id", doc.user_id).maybeSingle();
         if (prof?.full_name) name = drName(prof.full_name);
       }
-      setNextAppt({ id: a.id, scheduled_at: a.scheduled_at, mode: a.visit_type, doctorName: name, specialty: doc?.specialty ?? null, photo: doc?.photo_url ?? null });
+      setNextAppt({ id: a.id, scheduled_at: a.scheduled_at, mode: a.mode, doctorName: name, specialty: doc?.specialty ?? null, photo: doc?.photo_url ?? null });
     })();
   }, [user]);
 
@@ -149,7 +152,7 @@ const HomeApp = () => {
     : "";
 
   return (
-    <section className="bg-background pt-24 md:pt-28" aria-label="InstantClinic home">
+    <section className="bg-background pt-32" aria-label="InstantClinic home">
       <div className="container max-w-5xl px-4">
         {/* Greeting */}
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-100/70 px-5 py-6 sm:px-8 sm:py-8">
@@ -231,11 +234,11 @@ const HomeApp = () => {
           </div>
         )}
 
-        {/* Verified doctors */}
+        {/* Doctors */}
         <div className="mt-8 rounded-3xl border border-border/60 bg-card p-4 shadow-soft sm:p-6">
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2 className="font-display text-lg font-bold tracking-tight sm:text-2xl">
-              Our Verified Doctors on <span className="text-emerald-700">InstantClinic</span>
+              Our Doctors on <span className="text-emerald-700">InstantClinic</span>
             </h2>
             <Link to="/doctors" className="flex shrink-0 items-center gap-1 text-sm font-semibold text-emerald-700 hover:underline">
               See More <ArrowRight className="h-4 w-4" />
@@ -243,7 +246,7 @@ const HomeApp = () => {
           </div>
           {doctors.length === 0 && doctorsLoaded ? (
             <p className="py-6 text-center text-sm text-muted-foreground">
-              <Link to="/doctors" className="font-semibold text-emerald-700 hover:underline">Browse verified doctors</Link> by specialty and city.
+              <Link to="/doctors" className="font-semibold text-emerald-700 hover:underline">Browse doctors</Link> by specialty and city.
             </p>
           ) : doctors.length === 0 ? (
             <div className="flex gap-3 overflow-hidden" aria-hidden="true">
@@ -264,11 +267,7 @@ const HomeApp = () => {
                       <img
                         src={d.photo_url}
                         alt={`Profile photo of ${drName(d.full_name ?? "doctor")}${d.specialty ? `, ${d.specialty}` : ""} on InstantClinic`}
-                        loading={i < 2 ? "eager" : "lazy"}
-                        fetchPriority={i === 0 ? "high" : "auto"}
-                        decoding="async"
-                        width={160}
-                        height={120}
+                        loading="lazy"
                         className="aspect-[4/3] w-full object-cover object-top"
                       />
                     ) : (
@@ -276,11 +275,11 @@ const HomeApp = () => {
                         {initials(d.full_name ?? "Doctor")}
                       </span>
                     )}
-                    {d.mci_verified && (
+                    {isVerifiedDoctor(d) && (
                       <BadgeCheck className="absolute right-1.5 top-1.5 h-5 w-5 rounded-full bg-white text-emerald-600" aria-label="Verified doctor" />
                     )}
                   </span>
-                  <span className="mt-2 block truncate text-sm font-bold">{drName(d.full_name ?? "Verified doctor")}</span>
+                  <span className="mt-2 block truncate text-sm font-bold">{drName(d.full_name ?? "Doctor")}</span>
                   {d.qualifications && <span className="block truncate text-[11px] text-muted-foreground">{d.qualifications}</span>}
                   {d.specialty && (
                     <span className="mt-1.5 inline-block max-w-full truncate rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
