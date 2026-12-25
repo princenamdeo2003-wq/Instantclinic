@@ -8,7 +8,7 @@ import { faqSchema } from "@/lib/seoLanding";
 import { Heart, Shield, Clock, Users, Stethoscope, Award, CheckCircle2, Sparkles } from "lucide-react";
 
 const offerings = [
-  { icon: Stethoscope, title: "Online video and audio consultations with verified doctors" },
+  { icon: Stethoscope, title: "Online video and audio consultations with doctors — registration details on profiles" },
   { icon: Clock, title: "Secure appointment booking and scheduling" },
   { icon: CheckCircle2, title: "Digital prescriptions (where legally applicable)" },
   { icon: Users, title: "Follow-up consultations" },
@@ -17,7 +17,7 @@ const offerings = [
 ];
 
 const whyChoose = [
-  "Verified and experienced healthcare professionals",
+  "Healthcare professionals with registration details on their profiles (verified badge where registration is checked)",
   "Convenient consultations from home",
   "Reduced waiting time",
   "Affordable healthcare services",
@@ -67,7 +67,7 @@ const About = () => {
             url: SITE_URL,
             founder: founderSchema,
             description:
-              "InstantClinic connects patients with verified doctors for online consultations, prescriptions and follow-ups across India.",
+              "InstantClinic connects patients with doctors — registration details shown on profiles — for online consultations, prescriptions and follow-ups across India.",
           },
         },
         faqSchema(GEO_FAQS),
@@ -95,7 +95,7 @@ const About = () => {
             InstantClinic is a trusted telemedicine platform founded by{" "}
             <span className="font-semibold text-foreground">Dr. Prince Namdeo (MBBS)</span> with a simple
             mission: to make quality healthcare accessible, affordable, and convenient for everyone. We connect
-            patients with qualified, verified doctors through secure online consultations, helping people receive
+            patients with qualified doctors through secure online consultations, helping people receive
             expert medical advice without the need to travel or wait in long queues.
           </p>
           <p className="mt-5 text-muted-foreground leading-relaxed max-w-3xl mx-auto">
@@ -185,8 +185,8 @@ const About = () => {
             <li><strong className="text-foreground">Founder:</strong> {ENTITY_FACTS.founder.name} ({ENTITY_FACTS.founder.credentials}) — {ENTITY_FACTS.founder.role}. <a className="text-primary hover:underline" href={ENTITY_FACTS.founder.profileUrl}>Doctor profile</a></li>
             <li><strong className="text-foreground">MSME Udyam:</strong> {ENTITY_FACTS.udyam}</li>
             <li><strong className="text-foreground">Contact:</strong> {ENTITY_FACTS.email}</li>
-            <li><strong className="text-foreground">For patients:</strong> verified doctors, hospitals and diagnostic labs; fee shown before booking; secure in-site video consultation or in-clinic visit; Hindi and English.</li>
-            <li><strong className="text-foreground">For doctors:</strong> free verified listing; doctors set their own fee.</li>
+            <li><strong className="text-foreground">For patients:</strong> doctors with registration details on profiles, hospitals and diagnostic labs; fee shown before booking; secure in-site video consultation or in-clinic visit; Hindi and English.</li>
+            <li><strong className="text-foreground">For doctors:</strong> free listing; doctors set their own fee.</li>
           </ul>
           <h2 className="font-display text-2xl lg:text-3xl font-semibold tracking-tight mt-12 mb-5">Common questions</h2>
           <div className="space-y-5">

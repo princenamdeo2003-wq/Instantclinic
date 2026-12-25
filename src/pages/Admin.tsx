@@ -19,6 +19,7 @@ import { Loader2, CheckCircle2, Pause, Play, Trash2, MapPin, Stethoscope, Shield
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { useAuth } from "@/hooks/useAuth";
+import { fetchDoctorContacts } from "@/lib/doctorContact";
 
 type AdminRow = {
   user_id: string;
@@ -39,7 +40,7 @@ const Admin = () => {
   const load = async () => {
     setLoading(true);
     const [{ data: docs, error: docErr }, { count: pCount }, { count: aCount }, { data: roleRows, error: roleErr }] = await Promise.all([
-      supabase.from("doctors").select("*").order("created_at", { ascending: false }),
+      supabase.from("doctors").select("id, user_id, registration_no, specialty, experience_years, mci_verified, qualifications, address, status, created_at").order("created_at", { ascending: false }),
       supabase.from("patients").select("*", { count: "exact", head: true }),
       supabase.from("appointments").select("*", { count: "exact", head: true }),
       supabase.from("user_roles").select("user_id, created_at").eq("role", "admin").order("created_at", { ascending: true }),
@@ -63,7 +64,9 @@ const Admin = () => {
       (profs ?? []).forEach((p) => { profilesMap[p.user_id] = p; });
     }
 
-    const list = docsList.map((d) => ({ ...d, profile: profilesMap[d.user_id] }));
+    // WhatsApp is admin-visible via RPC (not directly selectable post-migration).
+    const contacts = await fetchDoctorContacts(docsList.map((d) => d.id));
+    const list = docsList.map((d) => ({ ...d, whatsapp_phone: contacts.get(d.id)?.whatsapp_phone ?? null, profile: profilesMap[d.user_id] }));
     setDoctors(list);
 
     const adminList: AdminRow[] = adminRoleRows.map((r) => ({
@@ -192,6 +195,7 @@ const Admin = () => {
                     {d.mci_verified && <> · <span className="text-primary font-medium">✓ MCI Verified</span></>}
                   </div>
                   <div className="text-sm text-muted-foreground">{d.qualifications}</div>
+                  {d.whatsapp_phone && <div className="text-xs text-muted-foreground mt-1">WhatsApp: {d.whatsapp_phone}</div>}
                   {d.address && (
                     <div className="text-xs text-muted-foreground mt-1 flex items-start gap-1">
                       <MapPin className="w-3 h-3 mt-0.5" /> {d.address}

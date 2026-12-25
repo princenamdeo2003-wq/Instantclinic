@@ -241,7 +241,7 @@ const BlogPostPage = () => {
     <div className="min-h-screen bg-background">
       <Header />
 
-      <article className="pt-28 pb-20">
+      <article className="pt-32 pb-20">
         <div className="container max-w-5xl">
           <Link to="/blog" className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 mb-6">
             <ArrowLeft className="w-4 h-4" /> All articles

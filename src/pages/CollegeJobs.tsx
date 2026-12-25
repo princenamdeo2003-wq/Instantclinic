@@ -66,7 +66,7 @@ const CollegeJobs = () => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <main className="container pt-28 pb-16">
+      <main className="container pt-32 pb-16">
         <Button asChild variant="ghost" size="sm" className="mb-4 -ml-2">
           <Link to="/jobs">
             <ArrowLeft className="w-4 h-4 mr-1" /> All vacancies

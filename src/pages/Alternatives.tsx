@@ -47,7 +47,7 @@ const Alternatives = () => {
     <div className="min-h-screen flex flex-col">
       <Header />
       <main className="flex-1">
-        <section className="container mx-auto px-4 py-12 md:py-16 max-w-4xl">
+        <section className="container mx-auto px-4 pt-32 pb-12 md:pb-16 max-w-4xl">
           <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground mb-4">
             <Link to="/" className="hover:text-foreground">Home</Link> <span aria-hidden>/</span> Comparisons
           </nav>
@@ -56,7 +56,7 @@ const Alternatives = () => {
           </h1>
           <p className="mt-4 text-muted-foreground">
             Looking for an alternative to a popular health app? These pages explain, in plain
-            language, how InstantClinic is different — free verified doctor listings, live token
+            language, how InstantClinic is different — free doctor listings with registration details, live token
             tracking for offline clinic visits, and secure in-site video consultations.
           </p>
 
@@ -77,7 +77,7 @@ const Alternatives = () => {
           <div className="mt-12 rounded-lg border p-6 bg-muted/40">
             <h2 className="text-xl font-semibold">Ready to book?</h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              Find a verified doctor near you and book an online or offline appointment in seconds.
+              Find a doctor near you — registration details on profiles — and book an online or offline appointment in seconds.
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
               <Button asChild><Link to="/doctors">Find a doctor</Link></Button>

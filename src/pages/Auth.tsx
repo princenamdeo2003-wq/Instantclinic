@@ -15,6 +15,14 @@ import {
 import { Stethoscope, Loader2, Smartphone, Mail, KeyRound, ArrowLeft, AlertCircle, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { applySeo } from "@/lib/seo";
+import {
+  CONSENT_VERSION,
+  MARKETING_CONSENT_EN,
+  MARKETING_CONSENT_HI,
+  TERMS_CONSENT_EN,
+  TERMS_CONSENT_HI,
+  recordConsent,
+} from "@/lib/consent";
 
 const emailSchema = z.string().trim().email("Enter a valid email").max(255);
 const passwordSchema = z.string().min(6, "Min 6 characters").max(72);
@@ -48,6 +56,10 @@ const Auth = () => {
   const [searchParams] = useSearchParams();
   const { user, roles, loading } = useAuth();
   const [busy, setBusy] = useState(false);
+  // Terms/privacy/18+ consent gates account creation (sign-up, OTP request
+  // which creates users, and OAuth). Marketing is a separate opt-in.
+  const [agreed, setAgreed] = useState(false);
+  const [marketingOptIn, setMarketingOptIn] = useState(false);
 
   // Same-origin relative return path (used by the OAuth consent flow and by
   // "Register as doctor" style entry points that pass ?redirect=).
@@ -127,7 +139,7 @@ const Auth = () => {
     applySeo({
       title: "Sign in or create account — InstantClinic",
       description:
-        "Sign in to InstantClinic or create a free account to book verified doctors, manage appointments and access available digital prescriptions.",
+        "Sign in to InstantClinic or create a free account to book doctors, manage appointments and access available digital prescriptions.",
       canonical: "https://www.instantclinic.online/auth",
       robots: "noindex, follow",
     });
@@ -164,6 +176,34 @@ const Auth = () => {
   }, [searchParams]);
 
 
+
+  // Record terms/privacy (+ optional marketing) consent once a session
+  // exists. The pending flag is set before sign-up/OTP/OAuth so consent is
+  // captured even when auth redirects away and back. Graceful: if the
+  // patient_consents table is not applied yet, recordConsent keeps a local
+  // copy and never blocks sign-in.
+  useEffect(() => {
+    if (!user) return;
+    try {
+      const raw = window.localStorage.getItem("ic_pending_consent");
+      if (!raw) return;
+      window.localStorage.removeItem("ic_pending_consent");
+      const pending = JSON.parse(raw) as { marketing?: boolean };
+      void recordConsent({ userId: user.id, consentType: "terms_privacy", guardianDeclaration: true });
+      if (pending.marketing) {
+        void recordConsent({ userId: user.id, consentType: "marketing", guardianDeclaration: true });
+      }
+    } catch { /* ignore */ }
+  }, [user]);
+
+  const stashPendingConsent = () => {
+    try {
+      window.localStorage.setItem(
+        "ic_pending_consent",
+        JSON.stringify({ version: CONSENT_VERSION, marketing: marketingOptIn }),
+      );
+    } catch { /* ignore */ }
+  };
 
   useEffect(() => {
     if (loading || !user) return;
@@ -209,6 +249,9 @@ const Auth = () => {
   // ---- Sign up ----
   const submitSignUp = async (name: string, email: string, password: string, phone: string) => {
     clearScope("signup");
+    if (!agreed) {
+      return setAlert({ scope: "signup", message: "Please tick the box confirming you are 18+ (or a guardian) and agree to the Terms & Privacy Policy." });
+    }
     const nv = nameSchema.safeParse(name);
     const ev = emailSchema.safeParse(email);
     const pv = passwordSchema.safeParse(password);
@@ -220,12 +263,13 @@ const Auth = () => {
     if (ph && !ph.success) fe["su-phone"] = ph.error.issues[0].message;
     if (Object.keys(fe).length) return setFieldErrors((p) => ({ ...p, ...fe }));
 
+    stashPendingConsent();
     setBusy(true);
     const { error } = await supabase.auth.signUp({
       email: ev.data!,
       password: pv.data!,
       options: {
-        data: { full_name: nv.data!, ...(ph?.success ? { phone: ph.data } : {}) },
+        data: { full_name: nv.data!, consent_version: CONSENT_VERSION, marketing_opt_in: marketingOptIn, ...(ph?.success ? { phone: ph.data } : {}) },
         emailRedirectTo: returnUrl,
       },
     });
@@ -271,6 +315,10 @@ const Auth = () => {
 
   const handleOAuth = async (provider: "google" | "apple", label: string) => {
     clearScope("oauth");
+    if (!agreed) {
+      return setAlert({ scope: "oauth", message: "Please tick the box confirming you are 18+ (or a guardian) and agree to the Terms & Privacy Policy first." });
+    }
+    stashPendingConsent();
     setBusy(true);
     try {
       const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: returnUrl });
@@ -303,6 +351,9 @@ const Auth = () => {
   // ---- OTP (email) login ----
   const submitRequestOtp = async (email: string, phone: string) => {
     clearScope("otp");
+    if (!agreed) {
+      return setAlert({ scope: "otp", message: "Please tick the box confirming you are 18+ (or a guardian) and agree to the Terms & Privacy Policy." });
+    }
     const ev = emailSchema.safeParse(email);
     const ph = phone ? phoneSchema.safeParse(phone) : null;
     const fe: Record<string, string> = {};
@@ -311,13 +362,14 @@ const Auth = () => {
     if (Object.keys(fe).length) return setFieldErrors((p) => ({ ...p, ...fe }));
     setOtpPhone(ph?.success ? ph.data : "");
 
+    stashPendingConsent();
     setBusy(true);
     const { error } = await supabase.auth.signInWithOtp({
       email: ev.data!,
       options: {
         emailRedirectTo: returnUrl,
         shouldCreateUser: true,
-        data: ph?.success ? { phone: ph.data } : undefined,
+        data: { consent_version: CONSENT_VERSION, marketing_opt_in: marketingOptIn, ...(ph?.success ? { phone: ph.data } : {}) },
       },
     });
     setBusy(false);
@@ -421,6 +473,40 @@ const Auth = () => {
     return submitForgotPassword(forgotEmail);
   };
 
+
+  const ConsentCheckboxes = ({ idPrefix }: { idPrefix: string }) => (
+    <div className="space-y-2.5 rounded-lg border bg-muted/30 p-3">
+      <div className="flex items-start gap-2.5">
+        <input
+          id={`${idPrefix}-agree`}
+          type="checkbox"
+          className="mt-0.5 h-4 w-4 shrink-0 accent-emerald-600"
+          checked={agreed}
+          onChange={(e) => setAgreed(e.target.checked)}
+        />
+        <label htmlFor={`${idPrefix}-agree`} className="text-xs leading-snug cursor-pointer">
+          {TERMS_CONSENT_EN}{" "}
+          <Link to="/terms" className="underline text-primary" target="_blank" rel="noopener noreferrer">Terms</Link>
+          {" · "}
+          <Link to="/privacy" className="underline text-primary" target="_blank" rel="noopener noreferrer">Privacy Policy</Link>
+          <span className="block text-muted-foreground mt-0.5">{TERMS_CONSENT_HI}</span>
+        </label>
+      </div>
+      <div className="flex items-start gap-2.5">
+        <input
+          id={`${idPrefix}-marketing`}
+          type="checkbox"
+          className="mt-0.5 h-4 w-4 shrink-0 accent-emerald-600"
+          checked={marketingOptIn}
+          onChange={(e) => setMarketingOptIn(e.target.checked)}
+        />
+        <label htmlFor={`${idPrefix}-marketing`} className="text-xs leading-snug cursor-pointer">
+          {MARKETING_CONSENT_EN}
+          <span className="block text-muted-foreground mt-0.5">{MARKETING_CONSENT_HI}</span>
+        </label>
+      </div>
+    </div>
+  );
 
   return (
     <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-background">
@@ -534,7 +620,8 @@ const Auth = () => {
                     <FieldError id="otp-email" />
                   </div>
 
-                  <Button type="submit" variant="hero" size="lg" className="w-full" disabled={busy}>
+                  <ConsentCheckboxes idPrefix="otp-consent" />
+                  <Button type="submit" variant="hero" size="lg" className="w-full" disabled={busy || !agreed}>
                     {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : "Send 6-digit code"}
                   </Button>
                   <p className="text-[11px] text-center text-muted-foreground">
@@ -623,7 +710,8 @@ const Auth = () => {
                   <FieldError id="su-password" />
                 </div>
 
-                <Button type="submit" variant="hero" size="lg" className="w-full" disabled={busy}>
+                <ConsentCheckboxes idPrefix="su-consent" />
+                <Button type="submit" variant="hero" size="lg" className="w-full" disabled={busy || !agreed}>
                   {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : "Create account"}
                 </Button>
               </form>
@@ -636,20 +724,25 @@ const Auth = () => {
 
           <div className="space-y-3">
             <FormAlert scope="oauth" />
+            <ConsentCheckboxes idPrefix="oauth-consent" />
 
-            <Button onClick={handleGoogle} variant="outline" size="lg" className="w-full" disabled={busy}>
+            <Button onClick={handleGoogle} variant="outline" size="lg" className="w-full" disabled={busy || !agreed}>
               <svg className="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.99.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
               Continue with Google
             </Button>
 
-            <Button onClick={handleApple} variant="outline" size="lg" className="w-full" disabled={busy}>
+            <Button onClick={handleApple} variant="outline" size="lg" className="w-full" disabled={busy || !agreed}>
               <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.365 1.43c0 1.14-.42 2.2-1.12 3.01-.84.98-2.2 1.74-3.32 1.65a3.6 3.6 0 0 1 1.13-2.9c.79-.87 2.19-1.6 3.31-1.76zM20.7 17.06c-.55 1.28-.82 1.85-1.53 2.98-.99 1.58-2.39 3.55-4.12 3.56-1.54.02-1.93-1-4.02-.99-2.09.01-2.52 1.01-4.06.99-1.73-.02-3.05-1.79-4.04-3.37C.15 15.8-.14 10.6 1.87 7.9c1.19-1.6 3.07-2.53 4.83-2.53 1.8 0 2.93 1 4.42 1 1.44 0 2.32-1 4.4-1 1.57 0 3.24.86 4.42 2.34-3.89 2.13-3.26 7.68 1.06 9.35z"/></svg>
               Continue with Apple
             </Button>
           </div>
 
           <p className="mt-8 text-xs text-center text-muted-foreground">
-            By continuing, you agree to our Terms & Privacy.
+            By continuing, you agree to our{" "}
+            <Link to="/terms" className="underline hover:text-foreground">Terms</Link> &{" "}
+            <Link to="/privacy" className="underline hover:text-foreground">Privacy Policy</Link>.
+            {" "}Concerns? <Link to="/grievance" className="underline hover:text-foreground">Grievance page</Link>.
+            {" "}Emergency? Call <a href="tel:112" className="font-semibold text-red-600 underline">112</a>.
           </p>
         </div>
       </div>

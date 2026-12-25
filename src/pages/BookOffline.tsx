@@ -18,6 +18,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { applySeo } from "@/lib/seo";
+import { ConsentGate, EmergencyReasonWarning, NotForEmergenciesNote } from "@/components/ConsentGate";
+import { EMPTY_CONSENT, consentPayload, isConsentComplete, recordConsent, type ConsentState } from "@/lib/consent";
 
 type DoctorRow = {
   id: string;
@@ -83,6 +85,7 @@ const BookOffline = () => {
   const [reason, setReason] = useState("");
   const [phone, setPhone] = useState("");
   const [notes, setNotes] = useState("");
+  const [consent, setConsent] = useState<ConsentState>(EMPTY_CONSENT);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
 
@@ -173,6 +176,7 @@ const BookOffline = () => {
       return;
     }
     if (!doctor || !selectedSlot) return;
+    if (!isConsentComplete(consent)) { toast.error("Please tick the consent boxes to confirm your booking"); return; }
     setBusy(true);
     const composedReason = [reason, notes, phone ? `Contact: ${phone}` : ""]
       .filter((s) => s && s.trim())
@@ -184,6 +188,7 @@ const BookOffline = () => {
         reason: composedReason || null,
         mode: "book",
         visitType: "clinic",
+        consent: consentPayload(consent),
       },
     });
     setBusy(false);
@@ -196,7 +201,16 @@ const BookOffline = () => {
       toast.error(message);
       return;
     }
-    void data;
+    // Consent is normally recorded server-side; fall back to a local record
+    // if patient_consents is not applied yet. Never block the booking.
+    const newApptId = (data as any)?.appointmentId ?? null;
+    if (!(data as any)?.consentRecorded) {
+      void recordConsent({ userId: user.id, appointmentId: newApptId, consentType: "telemedicine", guardianDeclaration: consent.guardian });
+      void recordConsent({ userId: user.id, appointmentId: newApptId, consentType: "privacy_data", guardianDeclaration: consent.guardian });
+    }
+    if (consent.marketing) {
+      void recordConsent({ userId: user.id, appointmentId: newApptId, consentType: "marketing", guardianDeclaration: consent.guardian });
+    }
     setDone(true);
     setStep(3);
     toast.success("Offline appointment requested");
@@ -209,7 +223,7 @@ const BookOffline = () => {
       <Header />
 
       <section className="border-b border-border/60 bg-gradient-soft">
-        <div className="container py-12 lg:py-16">
+        <div className="container pt-32 pb-12 lg:pb-16">
           <Badge variant="secondary" className="mb-4">
             <Building2 className="w-3.5 h-3.5 mr-1" /> In-clinic visit
           </Badge>
@@ -217,7 +231,7 @@ const BookOffline = () => {
             Book an offline doctor appointment
           </h1>
           <p className="mt-4 text-muted-foreground max-w-2xl">
-            Choose a verified doctor, pick a clinic slot and confirm. You'll get a token number you
+            Choose a doctor (registration details on the profile), pick a clinic slot and confirm. You'll get a token number you
             can track live on the day of your visit.
           </p>
         </div>
@@ -370,6 +384,7 @@ const BookOffline = () => {
                 maxLength={120}
                 placeholder="Fever, follow-up, check-up…"
               />
+              <EmergencyReasonWarning reason={reason} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="bo-phone">Contact number (optional)</Label>
@@ -423,6 +438,14 @@ const BookOffline = () => {
               {reason && <p className="text-sm text-muted-foreground">Reason: {reason}</p>}
             </Card>
 
+            {!done && (
+              <>
+                <EmergencyReasonWarning reason={reason} />
+                <NotForEmergenciesNote />
+                <ConsentGate value={consent} onChange={setConsent} idPrefix="offline-consent" />
+              </>
+            )}
+
             {done ? (
               <Card className="p-6 border-primary/40">
                 <p className="font-medium mb-2">Appointment requested</p>
@@ -444,7 +467,7 @@ const BookOffline = () => {
                 </Link>
               </Card>
             ) : (
-              <Button variant="hero" size="lg" onClick={confirm} disabled={busy || !selectedSlot}>
+              <Button variant="hero" size="lg" onClick={confirm} disabled={busy || !selectedSlot || !isConsentComplete(consent)}>
                 {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : "Confirm appointment"}
               </Button>
             )}

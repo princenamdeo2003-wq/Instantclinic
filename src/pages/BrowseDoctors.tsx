@@ -18,6 +18,7 @@ import LocalBusinessCard from "@/components/site/LocalBusinessCard";
 import { doctorPath } from "@/lib/doctorSlug";
 import { extractPracticeCity as extractCity } from "@/lib/practiceCities";
 import { PAGE_META, landingFor, founderFirst, faqSchema } from "@/lib/seoLanding";
+import { isVerifiedDoctor } from "@/lib/doctorVerification";
 
 
 const PAGE_SIZE = 12;
@@ -169,11 +170,11 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
     return [
       {
         q: `How do I book ${subject} on InstantClinic?`,
-        a: "Pick a verified doctor, choose an available time slot, and pay securely by UPI. You'll get an instant confirmation and a video-call link (for online consults) or clinic address (for in-person visits).",
+        a: "Pick a doctor, choose an available time slot, and pay securely by UPI. You'll get an instant confirmation and a video-call link (for online consults) or clinic address (for in-person visits).",
       },
       {
         q: "Are the doctors on InstantClinic verified?",
-        a: "Yes. Every doctor submits their medical-council registration number and qualifications, which we review before their profile goes live.",
+        a: "Doctors submit their medical-council registration number and qualifications when they join. Profiles whose registration we have verified carry a Verified badge; where verification is still pending, the profile says so instead of showing the badge.",
       },
       {
         q: "Can I consult online or do I need to visit a clinic?",
@@ -427,7 +428,7 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
   return (
     <>
       <Header />
-      <main className="min-h-screen bg-gradient-soft py-12 lg:py-20">
+      <main className="min-h-screen bg-gradient-soft pt-32 pb-12 lg:pb-20">
         <div className="container max-w-5xl">
           <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground mb-4">
             <Link to="/" className="hover:text-foreground">Home</Link>
@@ -442,7 +443,7 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
           </nav>
 
           <h1 className="font-display text-3xl lg:text-5xl font-semibold tracking-tight">
-            {mode === "all" && "Find a doctor near you — verified doctors across India"}
+            {mode === "all" && "Find a doctor near you — doctors across India, registration details on profiles"}
             {landing && landing.h1}
             {!landing && mode === "specialty" && label && `${label} doctors near you — online & in-clinic`}
             {!landing && mode === "city" && label && `Doctors in ${label} — book online or in-clinic`}
@@ -510,13 +511,13 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
                               <MapPin className="w-3 h-3 shrink-0" /> {d.address}
                             </p>
                           )}
-                          {(d.experience_years || d.mci_verified) && (
+                          {(d.experience_years || isVerifiedDoctor(d)) && (
                             <div className="flex items-center gap-2 mt-1">
                               {d.experience_years ? (
                                 <span className="text-xs text-muted-foreground">{d.experience_years}+ yrs</span>
                               ) : null}
-                              {d.mci_verified && (
-                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium">MCI</span>
+                              {isVerifiedDoctor(d) && (
+                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium">Registration verified</span>
                               )}
                             </div>
                           )}
@@ -524,10 +525,7 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
                       </div>
                       <div className="mt-3 flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <Badge variant="secondary">✓ Verified</Badge>
-                          {d.mci_verified && (
-                            <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 border-primary/30 text-primary">MCI</Badge>
-                          )}
+                          {isVerifiedDoctor(d) && <Badge variant="secondary">✓ Verified</Badge>}
                         </div>
                         {d.consultation_fee ? (
                           <span className="text-sm font-semibold flex items-center">
@@ -544,8 +542,8 @@ const BrowseDoctors = ({ mode }: { mode: Mode }) => {
                       {pageOutOfRange
                         ? `Page ${page} is out of range. There are only ${totalPages} page${totalPages === 1 ? "" : "s"} of results.`
                         : landing
-                        ? "Is page ke liye abhi koi verified doctor listed nahi hai. Aap baaki doctors dekh sakte hain."
-                        : "No verified doctors are listed for this filter yet."}
+                        ? "Is page ke liye abhi koi doctor listed nahi hai. Aap baaki doctors dekh sakte hain."
+                        : "No doctors are listed for this filter yet."}
                     </p>
                     <Link to={pageOutOfRange ? basePath : "/doctors"} className="inline-block mt-4">
                       <Button variant="hero">

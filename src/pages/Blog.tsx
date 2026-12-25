@@ -23,7 +23,7 @@ const Blog = () => {
     applySeo({
       title: "Health Blog — Doctor-Reviewed Articles | InstantClinic",
       description:
-        "Doctor-reviewed health articles on diabetes, PCOS, heart health, mental wellness, skin and child care — practical advice from verified doctors at InstantClinic.",
+        "Doctor-reviewed health articles on diabetes, PCOS, heart health, mental wellness, skin and child care — practical advice from doctors at InstantClinic.",
       canonical: `${SITE_URL}/blog`,
       keywords: [
         "health blog India",

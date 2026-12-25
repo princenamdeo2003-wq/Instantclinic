@@ -11,6 +11,7 @@ import Footer from "@/components/site/Footer";
 import { supabase } from "@/integrations/supabase/client";
 import { applySeo } from "@/lib/seo";
 import { waDigits, waLink } from "@/lib/whatsapp";
+import { fetchDoctorContact } from "@/lib/doctorContact";
 
 type Details = {
   id: string;
@@ -54,12 +55,14 @@ const BookingConfirmed = () => {
 
       const { data: d } = await supabase
         .from("doctors")
-        .select("id, specialty, user_id, whatsapp_phone, address, clinic_map_url, consultation_fee")
+        .select("id, specialty, user_id, address, clinic_map_url, consultation_fee")
         .eq("id", (a as any).doctor_id)
         .maybeSingle();
 
+      // WhatsApp only via RPC: returned solely for confirmed/completed bookings.
+      const contact = d ? await fetchDoctorContact((a as any).doctor_id) : null;
       let name: string | null = null;
-      let phone: string | null = null;
+      let phone: string | null = contact?.profile_phone ?? null;
       if (d?.user_id) {
         const { data: p } = await supabase
           .from("profiles")
@@ -67,7 +70,7 @@ const BookingConfirmed = () => {
           .eq("user_id", d.user_id)
           .maybeSingle();
         name = p?.full_name ?? null;
-        phone = (p as any)?.phone ?? null;
+        phone = phone ?? ((p as any)?.phone ?? null);
       }
 
       if (cancelled) return;
@@ -82,7 +85,7 @@ const BookingConfirmed = () => {
         address: (d as any)?.address ?? null,
         mapUrl: (d as any)?.clinic_map_url ?? null,
         fee: (d as any)?.consultation_fee ?? null,
-        waDigits: waDigits((d as any)?.whatsapp_phone, phone),
+        waDigits: waDigits(contact?.whatsapp_phone, phone),
       });
       setLoading(false);
     })();
@@ -98,7 +101,7 @@ const BookingConfirmed = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
-      <main className="flex-1 container mx-auto px-4 py-10 max-w-2xl">
+      <main className="flex-1 container mx-auto px-4 pt-32 pb-10 max-w-2xl">
         {loading ? (
           <div className="flex items-center justify-center py-20 text-muted-foreground">
             <Loader2 className="w-5 h-5 animate-spin mr-2" /> Loading your appointment…
