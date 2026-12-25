@@ -11,7 +11,18 @@ type BookBody = {
   reason?: string;
   mode?: "availability" | "book";
   visitType?: "online" | "clinic";
+  consent?: {
+    telemedicine?: boolean;
+    privacy?: boolean;
+    guardianDeclaration?: boolean;
+    marketingOptIn?: boolean;
+    version?: string;
+  };
 };
+
+// Must match CONSENT_VERSION in src/lib/consent.ts. Bump both together when
+// the consent wording changes.
+const CONSENT_VERSION = "2026-12-25-v1";
 
 // Helper: log the full error server-side, return a generic client-safe message.
 function fail(stage: string, err: unknown, clientMessage: string, status = 400) {
@@ -113,6 +124,24 @@ Deno.serve(async (req) => {
       return Response.json({ available: true }, { headers: corsHeaders });
     }
 
+    // Server-side consent enforcement: booking requires explicit
+    // teleconsultation + privacy/data consent and the 18+/guardian
+    // declaration, at the current consent version. (Marketing opt-in is
+    // optional and recorded client-side.)
+    const consent = body.consent;
+    if (
+      !consent ||
+      consent.telemedicine !== true ||
+      consent.privacy !== true ||
+      consent.guardianDeclaration !== true ||
+      consent.version !== CONSENT_VERSION
+    ) {
+      return Response.json(
+        { error: "Please review and tick the consent boxes to confirm your booking." },
+        { status: 400, headers: corsHeaders },
+      );
+    }
+
     let { data: patient, error: patientError } = await adminClient
       .from("patients")
       .select("id")
@@ -158,7 +187,38 @@ Deno.serve(async (req) => {
       return fail("insert appointment", createAppointmentError, "Could not create the appointment. Please try again.");
     }
 
-    return Response.json({ available: true, appointmentId: createdAppointment?.id ?? null }, { headers: corsHeaders });
+    // Record consent rows linked to the appointment. Graceful degradation:
+    // if the patient_consents migration is not applied on the live DB yet,
+    // log a warning and still return the booking with consentRecorded:false
+    // so the client keeps a local record. Never fail a booking over this.
+    let consentRecorded = false;
+    try {
+      const { error: consentError } = await adminClient.from("patient_consents").insert([
+        {
+          user_id: authData.user.id,
+          appointment_id: createdAppointment?.id ?? null,
+          consent_type: "telemedicine",
+          version: CONSENT_VERSION,
+          guardian_declaration: true,
+        },
+        {
+          user_id: authData.user.id,
+          appointment_id: createdAppointment?.id ?? null,
+          consent_type: "privacy_data",
+          version: CONSENT_VERSION,
+          guardian_declaration: true,
+        },
+      ]);
+      if (consentError) throw consentError;
+      consentRecorded = true;
+    } catch (consentErr) {
+      console.warn("[book-appointment] consent insert failed (migration may not be applied yet):", consentErr);
+    }
+
+    return Response.json(
+      { available: true, appointmentId: createdAppointment?.id ?? null, consentRecorded },
+      { headers: corsHeaders },
+    );
   } catch (error) {
     console.error("[book-appointment] unexpected:", error);
     return Response.json({ error: "Unexpected error. Please try again." }, { status: 500, headers: corsHeaders });
