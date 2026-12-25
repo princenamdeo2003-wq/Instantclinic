@@ -11,6 +11,8 @@ import { CalendarClock, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { buildSlots, nextDays, type ManualHour } from "@/lib/manualSlots";
 import { cn } from "@/lib/utils";
+import { ConsentGate, EmergencyReasonWarning, NotForEmergenciesNote } from "@/components/ConsentGate";
+import { EMPTY_CONSENT, isConsentComplete, recordConsent, type ConsentState } from "@/lib/consent";
 
 type Props = {
   submissionId: string;
@@ -30,6 +32,7 @@ const ManualDoctorBookDialog = ({ submissionId, hospitalId, doctorName, slotMinu
   const [dayIndex, setDayIndex] = useState(0);
   const [slotIso, setSlotIso] = useState<string | null>(null);
   const [reason, setReason] = useState("");
+  const [consent, setConsent] = useState<ConsentState>(EMPTY_CONSENT);
 
   const days = useMemo(() => nextDays(7), []);
 
@@ -60,6 +63,7 @@ const ManualDoctorBookDialog = ({ submissionId, hospitalId, doctorName, slotMinu
 
   const book = async () => {
     if (!slotIso) return toast.error("Pick a time slot");
+    if (!isConsentComplete(consent)) return toast.error("Please tick the consent boxes to confirm your booking");
     setSaving(true);
     const { error } = await supabase.from("hospital_appointments").insert({
       submission_id: submissionId,
@@ -74,10 +78,18 @@ const ManualDoctorBookDialog = ({ submissionId, hospitalId, doctorName, slotMinu
       load();
       return;
     }
+    // Record consent (hospital appointments have no appointments-row id, so
+    // appointment_id stays null). Graceful: local fallback, never blocks.
+    void recordConsent({ userId: user!.id, consentType: "telemedicine", guardianDeclaration: consent.guardian });
+    void recordConsent({ userId: user!.id, consentType: "privacy_data", guardianDeclaration: consent.guardian });
+    if (consent.marketing) {
+      void recordConsent({ userId: user!.id, consentType: "marketing", guardianDeclaration: consent.guardian });
+    }
     toast.success("Appointment requested — the facility will confirm shortly");
     setOpen(false);
     setSlotIso(null);
     setReason("");
+    setConsent(EMPTY_CONSENT);
   };
 
   if (!user) {
@@ -93,7 +105,7 @@ const ManualDoctorBookDialog = ({ submissionId, hospitalId, doctorName, slotMinu
       <DialogTrigger asChild>
         <Button size="sm" variant="hero"><CalendarClock className="w-4 h-4" /> Book</Button>
       </DialogTrigger>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-w-lg max-h-[92vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Book with {drName(doctorName)}</DialogTitle>
         </DialogHeader>
@@ -151,9 +163,13 @@ const ManualDoctorBookDialog = ({ submissionId, hospitalId, doctorName, slotMinu
             <div className="space-y-2">
               <Label htmlFor="mb-reason">Reason for visit (optional)</Label>
               <Textarea id="mb-reason" rows={3} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} />
+              <EmergencyReasonWarning reason={reason} />
             </div>
 
-            <Button variant="hero" className="w-full" onClick={book} disabled={saving || !slotIso}>
+            <NotForEmergenciesNote />
+            <ConsentGate value={consent} onChange={setConsent} idPrefix="manual-consent" />
+
+            <Button variant="hero" className="w-full" onClick={book} disabled={saving || !slotIso || !isConsentComplete(consent)}>
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <CalendarClock className="w-4 h-4" />} Request appointment
             </Button>
           </div>
