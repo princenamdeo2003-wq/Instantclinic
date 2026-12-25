@@ -50,6 +50,22 @@ const ALLOWED_MIME = ["application/pdf", "image/jpeg", "image/png", "image/webp"
 const ALLOWED_EXT = ["pdf", "jpg", "jpeg", "png", "webp", "heic", "heif"];
 const MAX_BYTES = 15 * 1024 * 1024;
 
+
+/** Best-effort audit log; silently no-ops until the migration is applied. */
+const logRecordAccess = async (
+  userId: string | undefined,
+  patientId: string | null,
+  documentId: string,
+  action: "view" | "download",
+) => {
+  if (!userId) return;
+  try {
+    await (supabase as any).from("record_access_log").insert({
+      user_id: userId, patient_id: patientId, document_id: documentId, action,
+    });
+  } catch { /* audit table may not exist yet */ }
+};
+
 const formatSize = (n: number | null) => {
   if (!n) return "";
   if (n < 1024) return `${n} B`;
@@ -91,6 +107,7 @@ export const PatientRecords = ({ patientId }: { patientId: string | null }) => {
       return;
     }
     setViewer({ doc: d, url: data.signedUrl });
+    void logRecordAccess(user?.id, patientId, d.id, "view");
   };
 
   const handleDownload = async (d: Doc) => {
@@ -98,6 +115,7 @@ export const PatientRecords = ({ patientId }: { patientId: string | null }) => {
       .from("patient-documents")
       .download(d.file_path);
     if (error || !data) { toast.error(error?.message ?? "Download failed"); return; }
+    void logRecordAccess(user?.id, patientId, d.id, "download");
     const ext = d.file_path.split(".").pop() || "bin";
     const fileName = `${(d.label || d.kind).replace(/[^a-z0-9-_]+/gi, "_")}.${ext}`;
     const url = URL.createObjectURL(data);
@@ -217,7 +235,7 @@ export const PatientRecords = ({ patientId }: { patientId: string | null }) => {
         <div>
           <h2 className="font-display text-xl font-semibold">My medical records</h2>
           <p className="text-sm text-muted-foreground">
-            Save old prescriptions, lab reports, and medicine photos in one secure place. Doctors you book see only your records.
+            Save old prescriptions, lab reports, and medicine photos in one secure place. Please note: once a doctor confirms your appointment, that doctor can view all your uploaded records and your health profile (such as allergies, chronic conditions and current medications) to treat you. Record views and downloads are logged.
           </p>
         </div>
         <Dialog open={uploadOpen} onOpenChange={setUploadOpen}>
@@ -427,6 +445,10 @@ const UploadDialog = ({
     <DialogContent className="max-w-lg">
       <DialogHeader>
         <DialogTitle>Upload medical record</DialogTitle>
+        <p className="text-sm text-muted-foreground">
+          Doctors with a confirmed appointment with you can view all your uploaded
+          records and health profile. Views and downloads are logged.
+        </p>
       </DialogHeader>
       <form onSubmit={submit} className="space-y-4">
         <div className="space-y-2">

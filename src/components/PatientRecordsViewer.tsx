@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -42,6 +43,22 @@ const KIND_META: Record<Kind, { label: string; icon: typeof FileText; tone: stri
   other:            { label: "Other",            icon: FileIcon, tone: "text-muted-foreground" },
 };
 
+
+/** Best-effort audit log; silently no-ops until the migration is applied. */
+const logRecordAccess = async (
+  userId: string | undefined,
+  patientId: string | null,
+  documentId: string,
+  action: "view" | "download",
+) => {
+  if (!userId) return;
+  try {
+    await (supabase as any).from("record_access_log").insert({
+      user_id: userId, patient_id: patientId, document_id: documentId, action,
+    });
+  } catch { /* audit table may not exist yet */ }
+};
+
 const formatSize = (n: number | null) => {
   if (!n) return "";
   if (n < 1024) return `${n} B`;
@@ -66,6 +83,7 @@ export const PatientRecordsViewer = ({
   patientUserId?: string | null;
   patientName?: string | null;
 }) => {
+  const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [docs, setDocs] = useState<Doc[]>([]);
   const [info, setInfo] = useState<PatientInfo | null>(null);
@@ -122,6 +140,7 @@ export const PatientRecordsViewer = ({
       return;
     }
     setViewer({ doc: d, url: data.signedUrl });
+    void logRecordAccess(user?.id, patientId, d.id, "view");
   };
 
   const handleDownload = async (d: Doc) => {
@@ -129,6 +148,7 @@ export const PatientRecordsViewer = ({
       .from("patient-documents")
       .download(d.file_path);
     if (error || !data) { toast.error(error?.message ?? "Download failed"); return; }
+    void logRecordAccess(user?.id, patientId, d.id, "download");
     const ext = d.file_path.split(".").pop() || "bin";
     const fileName = `${(d.label || d.kind).replace(/[^a-z0-9-_]+/gi, "_")}.${ext}`;
     const url = URL.createObjectURL(data);
