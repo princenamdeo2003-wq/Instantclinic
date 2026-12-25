@@ -5,6 +5,7 @@ import { drName } from "./doctorName";
 import { doctorPath } from "./doctorSlug";
 import { extractPracticeCity } from "./practiceCities";
 import { SITE, BRAND } from "./seoLanding";
+import { hasValidRegistrationNo, isVerifiedDoctor, scrubBioContacts } from "./doctorVerification";
 
 export const doctorSeo = (doc: any) => {
   const name = drName(doc.full_name);
@@ -13,7 +14,8 @@ export const doctorSeo = (doc: any) => {
   const baseTitle = `${name} — ${specForTitle} | ${BRAND}`;
   const titleWithCity = `${name} — ${specForTitle}${city ? ` in ${city}` : ""} | ${BRAND}`;
   const title = titleWithCity.length <= 65 ? titleWithCity : baseTitle;
-  const rawDesc = `${name}${doc.qualifications ? ` (${doc.qualifications})` : ""} is a verified ${doc.specialty ? `${doc.specialty} doctor` : "doctor"}${city ? ` in ${city}` : ""} on ${BRAND}. See the consultation fee and book an online or in-clinic appointment with ${name}.`;
+  const verifiedWord = isVerifiedDoctor(doc) ? "verified " : "";
+  const rawDesc = `${name}${doc.qualifications ? ` (${doc.qualifications})` : ""} is a ${verifiedWord}${doc.specialty ? `${doc.specialty} doctor` : "doctor"}${city ? ` in ${city}` : ""} on ${BRAND}. See the consultation fee and book an online or in-clinic appointment with ${name}.`;
   const description = rawDesc.length > 160 ? `${rawDesc.slice(0, 157).trimEnd()}…` : rawDesc;
   const canonical = `${SITE}${doctorPath(doc.id, doc.full_name)}`;
 
@@ -26,8 +28,8 @@ export const doctorSeo = (doc: any) => {
     url: canonical,
     image: doc.photo_url || undefined,
     medicalSpecialty: doc.specialty || undefined,
-    description: doc.bio || undefined,
-    identifier: doc.registration_no || undefined,
+    description: scrubBioContacts(doc.bio) || undefined,
+    identifier: hasValidRegistrationNo(doc.registration_no) ? doc.registration_no : undefined,
     sameAs: [doc.instagram_url, doc.facebook_url, doc.youtube_url].filter(Boolean),
     priceRange: doc.consultation_fee ? `₹${doc.consultation_fee}` : undefined,
     memberOf: { "@id": `${SITE}/#organization` },

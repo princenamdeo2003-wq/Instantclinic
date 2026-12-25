@@ -29,7 +29,7 @@ export const COMPETITORS: Competitor[] = [
       "online doctor consultation india",
     ],
     differences: [
-      { label: "Listing cost for doctors", them: "Paid plans and subscriptions for better visibility", us: "Free verified profile for doctors and clinics" },
+      { label: "Listing cost for doctors", them: "Paid plans and subscriptions for better visibility", us: "Free profile for doctors and clinics, registration details shown" },
       { label: "Small-city coverage", them: "Strongest in metro cities", us: "Built for tier-2 and tier-3 cities like Satna and Bhopal" },
       { label: "Offline queue", them: "Clinic appointment booking", us: "Live token number tracking for offline visits" },
       { label: "Consultation", them: "In-app video consultation", us: "Secure in-site video consultation — nothing new to install" },
@@ -38,8 +38,8 @@ export const COMPETITORS: Competitor[] = [
       { label: "Doctor fee", them: "Platform-set consultation pricing", us: "Doctor sets their own consultation fee" },
     ],
     faqs: [
-      { q: "Is InstantClinic a good Practo alternative in India?", a: "Yes. InstantClinic lets patients find verified doctors and book online or offline appointments for free, and lets doctors and clinics list themselves without a paid subscription." },
-      { q: "Do doctors pay to list on InstantClinic?", a: "No. Creating a verified doctor profile on InstantClinic is free. Doctors keep their own consultation fee." },
+      { q: "Is InstantClinic a good Practo alternative in India?", a: "Yes. InstantClinic lets patients find doctors with registration details on their profiles and book online or offline appointments for free, and lets doctors and clinics list themselves without a paid subscription." },
+      { q: "Do doctors pay to list on InstantClinic?", a: "No. Creating a doctor profile on InstantClinic is free. Doctors keep their own consultation fee." },
       { q: "Can I book an offline clinic visit?", a: "Yes. You can book an offline appointment and track your live token number so you know when it is your turn." },
     ],
   },
@@ -55,13 +55,13 @@ export const COMPETITORS: Competitor[] = [
       "apollo 247 vs instant clinic",
     ],
     differences: [
-      { label: "Doctor network", them: "Mostly Apollo-affiliated doctors", us: "Independent verified local doctors and clinics" },
+      { label: "Doctor network", them: "Mostly Apollo-affiliated doctors", us: "Independent local doctors and clinics, registration details shown" },
       { label: "Focus", them: "Pharmacy, labs and consultations", us: "Doctor discovery, appointments and offline queue" },
       { label: "Pricing", them: "Platform consultation fee", us: "Doctor's own fee — no platform markup" },
       { label: "Local clinics", them: "Limited independent clinic listings", us: "Hospitals and clinics can list and manage their own doctors" },
     ],
     faqs: [
-      { q: "What is a good Apollo 24|7 alternative for local doctors?", a: "InstantClinic focuses on verified independent doctors and clinics near you, including smaller cities, with free booking online or offline." },
+      { q: "What is a good Apollo 24|7 alternative for local doctors?", a: "InstantClinic focuses on independent doctors and clinics near you, with registration details on profiles, including smaller cities, with free booking online or offline." },
       { q: "Does InstantClinic deliver medicines?", a: "No. InstantClinic is focused on doctor discovery, consultations and appointments. Your doctor's prescription is shared with you as a PDF." },
     ],
   },
@@ -78,11 +78,11 @@ export const COMPETITORS: Competitor[] = [
     ],
     differences: [
       { label: "Primary use", them: "Medicines and diagnostics", us: "Doctor appointments — online and at the clinic" },
-      { label: "Doctor profiles", them: "Panel doctors", us: "Full verified profiles with registration number and experience" },
+      { label: "Doctor profiles", them: "Panel doctors", us: "Full profiles with registration number and experience; verified badge where registration is checked" },
       { label: "Clinic visits", them: "Not the main focus", us: "Offline booking with live token tracking" },
     ],
     faqs: [
-      { q: "Can I consult a doctor on InstantClinic instead of Tata 1mg?", a: "Yes. You can search verified doctors by specialty or city and start a secure in-site video consultation, or book an offline visit." },
+      { q: "Can I consult a doctor on InstantClinic instead of Tata 1mg?", a: "Yes. You can search doctors by specialty or city — registration details on every profile and start a secure in-site video consultation, or book an offline visit." },
     ],
   },
   {
