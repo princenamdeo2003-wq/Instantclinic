@@ -103,3 +103,51 @@ export function rolesPresent(state: Record<string, Array<{ role?: string }>>): C
 
 export const peerIsPresent = (state: Record<string, Array<{ role?: string }>>, myRole: ConsultRole) =>
   rolesPresent(state).includes(myRole === "doctor" ? "patient" : "doctor");
+
+// --- 2026-12-25 second stuck report: both joined, Connection: new ---
+// Presence/hello now work, but offer/answer never progressed. Suspects:
+// (1) RTCSessionDescription sent as a live object in the broadcast payload —
+//     its type/sdp are prototype getters; if any layer serializes own
+//     enumerable props only, the peer receives {} and setRemoteDescription
+//     throws (previously only console-logged). Always send plain strings.
+// (2) Role-gated handlers: offer accepted only by "patient" from "doctor".
+//     If both devices resolve the same role (shared/test account), every
+//     offer is silently ignored. Accept signals from the other USER id,
+//     whatever role each side resolved.
+// (3) Doctor-only offerer: if the doctor side never offers (or its offers
+//     are ignored), nobody offers. Patient falls back to offering after 6s.
+
+export interface PlainDescription { type: RTCSdpType; sdp: string }
+
+export function serializeDescription(desc: RTCSessionDescription | null): PlainDescription | null {
+  if (!desc || !desc.sdp) return null;
+  return { type: desc.type, sdp: desc.sdp };
+}
+
+export function isValidDescription(v: unknown): v is PlainDescription {
+  const d = v as PlainDescription | null;
+  return !!d && (d.type === "offer" || d.type === "answer") && typeof d.sdp === "string" && d.sdp.length > 0;
+}
+
+/** Deterministic polite side by user-id comparison (perfect negotiation). */
+export const isPolitePeer = (myUserId: string, peerUserId: string) => myUserId < peerUserId;
+
+export const FALLBACK_OFFER_MS = 6000;
+export const RECREATE_PC_MS = 18000;
+
+/** Non-primary side offers if peer present but no offer/remote desc seen. */
+export function shouldFallbackOffer(opts: {
+  peerPresent: boolean;
+  hasRemoteDescription: boolean;
+  offerSeen: boolean;
+  peerPresentForMs: number;
+  connectionState: string;
+}): boolean {
+  if (!opts.peerPresent || opts.hasRemoteDescription || opts.offerSeen) return false;
+  if (opts.connectionState === "connected" || opts.connectionState === "closed") return false;
+  return opts.peerPresentForMs >= FALLBACK_OFFER_MS;
+}
+
+/** Peer = any presence key that is not me (role labels may collide). */
+export const peerPresentByUser = (state: Record<string, unknown[]>, myUserId: string) =>
+  Object.keys(state).some((k) => k && k !== myUserId);

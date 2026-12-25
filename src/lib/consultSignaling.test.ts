@@ -121,3 +121,39 @@ describe("simulated signaling exchange", () => {
     expect(doctorHasAnswer).toBe(true);
   });
 });
+
+import {
+  isPolitePeer,
+  isValidDescription,
+  peerPresentByUser,
+  serializeDescription,
+  shouldFallbackOffer,
+} from "./consultSignaling";
+
+describe("plain SDP serialization (both joined, Connection: new)", () => {
+  it("sends plain {type,sdp} strings, not a live RTCSessionDescription", () => {
+    const live = { type: "offer", sdp: "v=0\r\n..." } as RTCSessionDescription;
+    const plain = serializeDescription(live);
+    expect(plain).toEqual({ type: "offer", sdp: "v=0\r\n..." });
+    expect(JSON.parse(JSON.stringify({ sdp: plain })).sdp.sdp).toContain("v=0");
+    expect(serializeDescription(null)).toBeNull();
+    expect(isValidDescription(plain)).toBe(true);
+    expect(isValidDescription({})).toBe(false);
+    expect(isValidDescription({ type: "offer", sdp: "" })).toBe(false);
+  });
+  it("polite side is deterministic by user id", () => {
+    expect(isPolitePeer("aaa", "bbb")).toBe(true);
+    expect(isPolitePeer("bbb", "aaa")).toBe(false);
+  });
+  it("peer presence is by user id, not role label", () => {
+    expect(peerPresentByUser({ me: [{}], other: [{}] }, "me")).toBe(true);
+    expect(peerPresentByUser({ me: [{}] }, "me")).toBe(false);
+  });
+  it("patient fallback-offers after 6s with no offer seen", () => {
+    const base = { peerPresent: true, hasRemoteDescription: false, offerSeen: false, connectionState: "new" };
+    expect(shouldFallbackOffer({ ...base, peerPresentForMs: 3000 })).toBe(false);
+    expect(shouldFallbackOffer({ ...base, peerPresentForMs: 6000 })).toBe(true);
+    expect(shouldFallbackOffer({ ...base, peerPresentForMs: 9000, offerSeen: true })).toBe(false);
+    expect(shouldFallbackOffer({ ...base, peerPresentForMs: 9000, hasRemoteDescription: true })).toBe(false);
+  });
+});
