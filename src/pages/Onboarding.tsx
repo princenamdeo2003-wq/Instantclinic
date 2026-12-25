@@ -19,7 +19,7 @@ const Onboarding = () => {
     applySeo({
       title: "Choose your role — InstantClinic onboarding",
       description:
-        "Tell us if you're joining InstantClinic as a patient seeking online consultations or a verified doctor offering appointments.",
+        "Tell us if you're joining InstantClinic as a patient seeking online consultations or a doctor offering appointments.",
       canonical: "https://www.instantclinic.online/onboarding",
       robots: "noindex, follow",
     });

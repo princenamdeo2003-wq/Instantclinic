@@ -6,6 +6,7 @@ import { DashboardShell } from "@/components/DashboardShell";
 import { PatientTokenTracker } from "@/components/TokenQueue";
 import { useAuth } from "@/hooks/useAuth";
 import { waDigits, waLink } from "@/lib/whatsapp";
+import { fetchDoctorContacts } from "@/lib/doctorContact";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,6 +29,8 @@ import { PatientRecords } from "@/components/PatientRecords";
 import { analytics } from "@/lib/analytics";
 import PatientHospitalAppointments from "@/components/patient/PatientHospitalAppointments";
 import SymptomAssistant from "@/components/patient/SymptomAssistant";
+import { ConsentGate, EmergencyReasonWarning, NotForEmergenciesNote } from "@/components/ConsentGate";
+import { EMPTY_CONSENT, consentPayload, isConsentComplete, recordConsent, type ConsentState } from "@/lib/consent";
 
 type PatientForm = {
   date_of_birth: string;
@@ -458,6 +461,7 @@ const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm, initialVisitType
   });
   const [selectedSlot, setSelectedSlot] = useState<string>(initialSlot ?? "");
   const [reason, setReason] = useState("");
+  const [consent, setConsent] = useState<ConsentState>(EMPTY_CONSENT);
   const [errorInfo, setErrorInfo] = useState<{ stage: string; message: string; code?: string; details?: string; hint?: string } | null>(null);
   const [slotsLoading, setSlotsLoading] = useState(false);
   const [slots, setSlots] = useState<{ time: string; available: boolean; past: boolean }[]>([]);
@@ -505,7 +509,7 @@ const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm, initialVisitType
 
   const callBookingFunction = async (whenIso: string) => {
     const { data, error } = await supabase.functions.invoke("book-appointment", {
-      body: { doctorId: doctor.id, scheduledAt: whenIso, reason, mode: "book", visitType },
+      body: { doctorId: doctor.id, scheduledAt: whenIso, reason, mode: "book", visitType, consent: consentPayload(consent) },
     });
     if (!error) return data as any;
     let payload: any = null;
@@ -526,6 +530,7 @@ const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm, initialVisitType
     setErrorInfo(null);
     if (!user) { toast.error("Please sign in to book"); return; }
     if (!slotIso) { toast.error("Pick a time slot"); return; }
+    if (!isConsentComplete(consent)) { toast.error("Please tick the consent boxes to confirm your booking"); return; }
     setBusy(true);
     let stage = "book appointment";
     analytics.bookingStarted({
@@ -537,6 +542,17 @@ const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm, initialVisitType
     });
     try {
       const result = await callBookingFunction(slotIso);
+      // Consent is normally recorded server-side by book-appointment. If the
+      // patient_consents table is not applied yet, keep a local record
+      // instead — never block a completed booking over consent storage.
+      const newApptId = (result as any)?.appointmentId ?? (result as any)?.appointment?.id ?? null;
+      if (!(result as any)?.consentRecorded) {
+        void recordConsent({ userId: user.id, appointmentId: newApptId, consentType: "telemedicine", guardianDeclaration: consent.guardian });
+        void recordConsent({ userId: user.id, appointmentId: newApptId, consentType: "privacy_data", guardianDeclaration: consent.guardian });
+      }
+      if (consent.marketing) {
+        void recordConsent({ userId: user.id, appointmentId: newApptId, consentType: "marketing", guardianDeclaration: consent.guardian });
+      }
       sessionStorage.removeItem("ic_quick_consult");
       analytics.bookingCompleted({
         doctor_id: doctor.id,
@@ -786,6 +802,7 @@ const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm, initialVisitType
               placeholder="Add a few details so the doctor can prepare…"
               value={reason} onChange={(e) => setReason(e.target.value)}
             />
+            <EmergencyReasonWarning reason={reason} />
           </div>
 
         </div>
@@ -880,6 +897,10 @@ const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm, initialVisitType
               </Button>
             </div>
 
+            <EmergencyReasonWarning reason={reason} />
+            <NotForEmergenciesNote />
+            <ConsentGate value={consent} onChange={setConsent} idPrefix="book-consent" />
+
             <p className="text-xs text-muted-foreground">
               No money is charged now. Your appointment is only requested — the doctor confirms it first.
             </p>
@@ -939,7 +960,7 @@ const BookDialog = ({ doctor, onDone, initialSlot, autoConfirm, initialVisitType
               </Button>
             )}
             {step === 3 && (
-              <Button type="submit" data-confirm-booking="true" variant="hero" size="lg" className="rounded-full" disabled={busy || !selectedSlot}>
+              <Button type="submit" data-confirm-booking="true" variant="hero" size="lg" className="rounded-full" disabled={busy || !selectedSlot || !isConsentComplete(consent)}>
                 {busy ? <><Loader2 className="w-4 h-4 animate-spin" /> Booking…</> : "Confirm booking"}
               </Button>
             )}
@@ -980,9 +1001,12 @@ const AppointmentsTab = () => {
     if (doctorIds.length) {
       const { data: docs } = await supabase
         .from("doctors")
-        .select("id, specialty, user_id, whatsapp_phone")
+        .select("id, specialty, user_id")
         .in("id", doctorIds);
-      (docs ?? []).forEach((d: any) => doctorMap.set(d.id, { specialty: d.specialty, user_id: d.user_id, whatsapp_phone: d.whatsapp_phone ?? null }));
+      // WhatsApp via RPC, only for doctors with a confirmed/completed visit.
+      const contactIds = Array.from(new Set(rows.filter((r: any) => ["confirmed", "completed"].includes(r.status)).map((r: any) => r.doctor_id).filter(Boolean)));
+      const contacts = await fetchDoctorContacts(contactIds);
+      (docs ?? []).forEach((d: any) => doctorMap.set(d.id, { specialty: d.specialty, user_id: d.user_id, whatsapp_phone: contacts.get(d.id)?.whatsapp_phone ?? null }));
       const userIds = Array.from(new Set((docs ?? []).map((d: any) => d.user_id).filter(Boolean)));
       if (userIds.length) {
         const { data: profs } = await supabase
@@ -1180,8 +1204,9 @@ const PrescriptionsTab = () => {
       const doctorMap = new Map<string, any>();
       const profileMap = new Map<string, any>();
       if (doctorIds.length) {
-        const { data: docs } = await supabase.from("doctors").select("id, specialty, user_id, whatsapp_phone").in("id", doctorIds);
-        (docs ?? []).forEach((d: any) => doctorMap.set(d.id, d));
+        const { data: docs } = await supabase.from("doctors").select("id, specialty, user_id").in("id", doctorIds);
+        const contacts = await fetchDoctorContacts(doctorIds);
+        (docs ?? []).forEach((d: any) => doctorMap.set(d.id, { ...d, whatsapp_phone: contacts.get(d.id)?.whatsapp_phone ?? null }));
         const userIds = Array.from(new Set((docs ?? []).map((d: any) => d.user_id).filter(Boolean)));
         if (userIds.length) {
           const { data: profs } = await supabase.from("profiles").select("user_id, full_name").in("user_id", userIds);
@@ -1331,7 +1356,7 @@ const Patient = () => {
       applySeo({
         title: "My health dashboard — InstantClinic",
         description:
-          "View upcoming consultations, prescriptions and medical records, and book verified doctors from your InstantClinic patient dashboard.",
+          "View upcoming consultations, prescriptions and medical records, and book doctors from your InstantClinic patient dashboard.",
         canonical: "https://www.instantclinic.online/patient",
         robots: "noindex, nofollow",
       })

@@ -33,7 +33,7 @@ const STEPS = [
   {
     icon: Stethoscope,
     title: "Pick your doctor",
-    body: "Browse verified doctors by specialty or city. Every profile shows the medical registration number, qualification and years of experience.",
+    body: "Browse doctors by specialty or city. Every profile shows the medical registration number, qualification and years of experience.",
   },
   {
     icon: Clock,
@@ -72,7 +72,7 @@ const faqs = [
   ...GEO_FAQS,
   {
     q: "How to consult a doctor online?",
-    a: "On InstantClinic: choose a verified doctor, pick an available date and time, pay the fee shown on the profile by UPI, and join the secure in-site video consultation from your browser. You receive a digital prescription as a PDF after the consultation.",
+    a: "On InstantClinic: choose a doctor, pick an available date and time, pay the fee shown on the profile by UPI, and join the secure in-site video consultation from your browser. You receive a digital prescription as a PDF after the consultation.",
   },
   {
     q: "How does an online doctor consultation work?",
@@ -96,7 +96,7 @@ const faqs = [
   },
   {
     q: "Can I consult a specialist like a dermatologist or gynecologist online?",
-    a: "Yes. You can consult a dermatologist, gynecologist, pediatrician, psychiatrist, cardiologist and other specialists online. Choose the specialty, see verified doctors and book a slot directly.",
+    a: "Yes. You can consult a dermatologist, gynecologist, pediatrician, psychiatrist, cardiologist and other specialists online. Choose the specialty, see doctors with registration details on their profiles and book a slot directly.",
   },
   {
     q: "Can I also book an offline clinic appointment?",
@@ -154,7 +154,7 @@ const OnlineConsultation = () => {
           name: "Online doctor consultation in India",
           url: PAGE_URL,
           description:
-            "How to consult a verified doctor online in India — video consultation, digital prescription and follow-up care through InstantClinic.",
+            "How to consult a doctor online in India — video consultation, digital prescription and follow-up care through InstantClinic.",
         }),
         {
           "@context": "https://schema.org",
@@ -205,7 +205,7 @@ const OnlineConsultation = () => {
   return (
     <>
       <Header />
-      <main className="min-h-screen bg-gradient-soft py-12 lg:py-20">
+      <main className="min-h-screen bg-gradient-soft pt-32 pb-12 lg:pb-20">
         <div className="container max-w-5xl">
           <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground mb-4">
             <Link to="/" className="hover:text-foreground">Home</Link>
@@ -217,7 +217,7 @@ const OnlineConsultation = () => {
             Online doctor consultation in India — browse doctors and available appointment slots
           </h1>
           <p className="text-muted-foreground mt-4 max-w-2xl text-lg">
-            Compare verified doctors, consultation fees and available appointment times in India.
+            Compare doctors, consultation fees and available appointment times in India.
             Prepare your symptoms and medical records, then consult by secure in-site video.
             Your doctor will advise whether online care is suitable and whether you need a prescription or an in-person visit.
           </p>
@@ -254,7 +254,7 @@ const OnlineConsultation = () => {
 
           {featured.length > 0 && (
             <section className="mt-14">
-              <h2 className="font-display text-2xl font-semibold tracking-tight">Explore verified doctors for online consultation</h2>
+              <h2 className="font-display text-2xl font-semibold tracking-tight">Explore doctors for online consultation</h2>
               <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {featured.map((d) => (
                   <Link key={d.id} to={doctorPath(d.id, d.full_name)} className="block">
@@ -283,7 +283,7 @@ const OnlineConsultation = () => {
                 ))}
               </div>
               <Link to="/doctors" className="inline-block mt-5">
-                <Button variant="outline">See all verified doctors <ArrowRight className="w-4 h-4 ml-2" /></Button>
+                <Button variant="outline">See all doctors <ArrowRight className="w-4 h-4 ml-2" /></Button>
               </Link>
             </section>
           )}

@@ -121,7 +121,7 @@ const LabPublic = () => {
   return (
     <main className="min-h-screen bg-background">
       <Header />
-      <section className="pt-28 pb-12">
+      <section className="pt-32 pb-12">
         <div className="container max-w-4xl">
           <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground mb-4">
             <Link to="/" className="hover:text-foreground">Home</Link>{" / "}
@@ -139,7 +139,7 @@ const LabPublic = () => {
           </div>
           {lab.description
             ? <p className="mt-6 text-muted-foreground leading-relaxed whitespace-pre-line">{lab.description}</p>
-            : <p className="mt-6 text-muted-foreground leading-relaxed">{lab.name} is a diagnostic laboratory listed on InstantClinic{lab.city ? ` in ${lab.city}` : ""}. Test aur report ke baad doctor ki salah ke liye verified doctors yahin book kar sakte hain.</p>}
+            : <p className="mt-6 text-muted-foreground leading-relaxed">{lab.name} is a diagnostic laboratory listed on InstantClinic{lab.city ? ` in ${lab.city}` : ""}. Test aur report ke baad doctor ki salah ke liye doctors yahin book kar sakte hain — registration details profile par.</p>}
           <nav className="mt-6 flex flex-wrap gap-3 text-sm" aria-label="Related">
             <Link to="/labs" className="text-primary hover:underline">All labs</Link>
             {lab.city && <Link to={`/doctors/in/${slugifyFilter(lab.city)}`} className="text-primary hover:underline">Doctors in {lab.city}</Link>}

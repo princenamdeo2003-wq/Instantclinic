@@ -53,7 +53,7 @@ const Labs = () => {
   return (
     <main className="min-h-screen bg-background">
       <Header />
-      <section className="pt-28 pb-16">
+      <section className="pt-32 pb-16">
         <div className="container max-w-5xl">
           <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground mb-4">
             <Link to="/" className="hover:text-foreground">Home</Link>{" / "}<span>Labs</span>
@@ -61,7 +61,7 @@ const Labs = () => {
           <h1 className="font-display text-3xl lg:text-5xl font-semibold tracking-tight">Diagnostic labs</h1>
           <p className="mt-3 text-muted-foreground max-w-2xl">
             InstantClinic par listed laboratories — apne city ki lab chuno, address aur details dekho.
-            Report ke baad doctor se salah ke liye <Link to="/doctors" className="text-primary hover:underline">verified doctors</Link> bhi yahin milenge.
+            Report ke baad doctor se salah ke liye <Link to="/doctors" className="text-primary hover:underline">doctors</Link> bhi yahin milenge.
           </p>
 
           {cities.length > 1 && (

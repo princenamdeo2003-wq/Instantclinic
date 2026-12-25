@@ -49,7 +49,7 @@ const sections = [
     bullets: [
       "Access, update, or delete your profile information through your account settings.",
       "Request a copy of your consultation records where permitted by law.",
-      "Withdraw consent for optional communications or delete your account by contacting support.",
+      "Withdraw consent for future consultations and optional communications, or delete your account, via the Grievance page (instantclinic.online/grievance, category: Withdraw my consent) or by emailing instantclinic@instantclinic.online. Withdrawal does not affect care already provided; records may be retained where required by law.",
       "Lodge a complaint with a data protection authority if you believe your rights have been violated.",
     ],
   },
@@ -72,6 +72,20 @@ const sections = [
     title: "11. Contact Us",
     content:
       "For questions about this Privacy Policy or to exercise your privacy rights, email us at instantclinic@instantclinic.online.",
+  },
+  {
+    title: "12. Consent, Recording & Marketing",
+    bullets: [
+      "We record your consent before booking and before a video consultation (teleconsultation consent, privacy/data consent, and a declaration that the patient is 18 or older or that a parent/legal guardian is consenting), together with the consent version and time. We do not collect your IP address for consent records.",
+      "Video consultations are not recorded by default.",
+      "Marketing messages (health tips, offers, updates) are sent only if you separately opt in; marketing opt-in is never required to book, and you can opt out at any time.",
+      "You may withdraw consent at any time via the Grievance page (instantclinic.online/grievance) or by emailing instantclinic@instantclinic.online.",
+    ],
+  },
+  {
+    title: "13. Grievances",
+    content:
+      "For privacy complaints or any other grievance (clinical safety, billing, doctor conduct, technical problems), use our Grievance page at instantclinic.online/grievance or email instantclinic@instantclinic.online. We acknowledge grievances within 48 hours and aim to resolve them within 30 days.",
   },
 ];
 
@@ -120,7 +134,7 @@ const Privacy = () => {
           <h1 id="privacy-heading" className="font-display text-4xl lg:text-5xl font-semibold tracking-tight mb-4">
             Privacy Policy
           </h1>
-          <p className="text-muted-foreground">Effective Date: June 30, 2026</p>
+          <p className="text-muted-foreground">Effective Date: December 25, 2026</p>
         </div>
       </section>
 

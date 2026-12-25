@@ -152,7 +152,7 @@ const Jobs = ({
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <main className="container pt-28 pb-16">
+      <main className="container pt-32 pb-16">
         <header className="max-w-2xl">
           <Badge variant="secondary" className="rounded-full mb-3">
             <BriefcaseMedical className="w-3.5 h-3.5 mr-1" /> Career board

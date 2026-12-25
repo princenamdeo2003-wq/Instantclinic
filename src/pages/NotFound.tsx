@@ -10,7 +10,7 @@ const NotFound = () => {
     applySeo({
       title: "Page not found (404) — InstantClinic",
       description:
-        "The page you're looking for doesn't exist. Return to InstantClinic to book verified doctors for online consultations.",
+        "The page you're looking for doesn't exist. Return to InstantClinic to book doctors for online consultations.",
       canonical: `https://www.instantclinic.online${location.pathname}`,
       robots: "noindex, follow",
     });

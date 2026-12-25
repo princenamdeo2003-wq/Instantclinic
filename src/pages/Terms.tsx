@@ -20,7 +20,7 @@ const sections = [
     title: "3. Medical Disclaimer",
     bullets: [
       "Online consultations are intended for non-emergency medical advice.",
-      "In case of a medical emergency, call your local emergency services or visit the nearest hospital immediately.",
+      "In case of a medical emergency, call 112 (India) immediately or visit the nearest hospital. InstantClinic is not an emergency service and must not be used for emergencies.",
       "Doctors are solely responsible for their medical opinions, diagnoses, prescriptions, and treatment recommendations.",
       "InstantClinic is not responsible for the medical decisions made by independent healthcare professionals.",
     ],
@@ -50,7 +50,9 @@ const sections = [
     bullets: [
       "Consultation fees are displayed before booking.",
       "Payment must be completed before the consultation unless otherwise specified.",
-      "Refunds and cancellations are subject to InstantClinic’s Refund Policy.",
+      "If a consultation does not take place because the doctor cancels, does not join, or a technical failure on our side prevents it, you may request a refund or a free reschedule through the Grievance page (instantclinic.online/grievance) or by emailing instantclinic@instantclinic.online.",
+      "Refund and cancellation requests are acknowledged within 48 hours and we aim to resolve them within 30 days. Approved refunds are returned through the original payment route where possible; timelines after approval depend on your bank/payment provider.",
+      "If you cancel after the consultation has started, or do not join a confirmed consultation, a refund may not be available.",
     ],
   },
   {
@@ -96,6 +98,23 @@ const sections = [
     title: "14. Contact Us",
     content:
       "For questions regarding these Terms & Conditions, email us at instantclinic@instantclinic.online.",
+  },
+  {
+    title: "15. Grievance Redressal",
+    bullets: [
+      "You can raise a grievance about clinical safety, billing or refunds, privacy, doctor conduct, or technical problems on our Grievance page: instantclinic.online/grievance.",
+      "We acknowledge every grievance within 48 hours and aim to resolve it within 30 days. Keep your ticket reference for follow-up.",
+      "If your grievance is not acknowledged or resolved within these timelines, escalate by emailing instantclinic@instantclinic.online with your ticket reference.",
+      "Raising a grievance does not affect your right to approach the appropriate medical council, consumer forum, or data protection authority.",
+    ],
+  },
+  {
+    title: "16. Teleconsultation Consent & Withdrawal",
+    bullets: [
+      "Before booking and before joining a video consultation, we ask for your explicit consent to teleconsultation, including its limits (the doctor cannot physically examine you online and may advise an in-person visit or tests), that calls are not recorded by default, and that prescriptions are issued only where safe and permitted for teleconsultation.",
+      "Patients below 18 years may consult only with the consent of a parent or legal guardian, who declares this at booking.",
+      "You may withdraw consent for future consultations and optional communications at any time via the Grievance page (category: Withdraw my consent) or by emailing instantclinic@instantclinic.online. Withdrawal does not affect care already provided, and medical records may be retained where required by law.",
+    ],
   },
 ];
 
@@ -144,7 +163,7 @@ const Terms = () => {
           <h1 id="terms-heading" className="font-display text-4xl lg:text-5xl font-semibold tracking-tight mb-4">
             Terms & Conditions
           </h1>
-          <p className="text-muted-foreground">Effective Date: June 30, 2026</p>
+          <p className="text-muted-foreground">Effective Date: December 25, 2026</p>
         </div>
       </section>
 

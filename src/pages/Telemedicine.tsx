@@ -31,8 +31,8 @@ const slugify = (s: string) =>
 const STEPS = [
   {
     icon: Stethoscope,
-    title: "Choose a verified doctor",
-    body: "Every doctor on the platform is checked manually — medical registration number, qualification and clinic details — before their profile goes live.",
+    title: "Choose a doctor",
+    body: "Every doctor profile shows the medical registration number, qualification and clinic details the doctor provided. Where we have checked the registration, a verified badge is shown on the profile.",
   },
   {
     icon: Clock,
@@ -65,7 +65,7 @@ const SPECIALTIES = [
 const faqs = [
   {
     q: "How do I consult an online doctor in India?",
-    a: "Open the list of verified doctors, choose a doctor and time slot, pay the fee shown by UPI, then join the secure in-site video consultation from your browser. You receive a PDF prescription afterwards.",
+    a: "Open the list of doctors, choose a doctor and time slot, pay the fee shown by UPI, then join the secure in-site video consultation from your browser. You receive a PDF prescription afterwards.",
   },
   {
     q: "When can I book an online consultation?",
@@ -89,7 +89,7 @@ const faqs = [
   },
   {
     q: "Which telemedicine platform should I use in India?",
-    a: "Look for verified doctor registration numbers, transparent fees, digital prescriptions and follow-up support. InstantClinic shows the registration number and experience of every doctor, publishes the fee before you pay, and includes follow-up chat.",
+    a: "Look for doctor registration numbers and a verified badge where registration is checked, transparent fees, digital prescriptions and follow-up support. InstantClinic shows the registration number and experience of every doctor, publishes the fee before you pay, and includes follow-up chat.",
   },
   {
     q: "What can a telemedicine doctor treat?",
@@ -122,7 +122,7 @@ const Telemedicine = () => {
     applySeo({
       title: "Online Doctor India: Online Consultation from ₹100 | InstantClinic",
       description:
-        "Find an online doctor in India for video or chat consultations. Compare verified profiles and fees, prepare your symptoms and learn what to ask your doctor.",
+        "Find an online doctor in India for video or chat consultations. Compare profiles, registration details and fees, prepare your symptoms and learn what to ask your doctor.",
       canonical: PAGE_URL,
       image: `${SITE}/og-image.jpg`,
       imageWidth: 1200,
@@ -161,7 +161,7 @@ const Telemedicine = () => {
           name: "Telemedicine in India — online doctor consultation",
           url: PAGE_URL,
           description:
-            "How telemedicine works in India and how to consult a verified doctor online through InstantClinic.",
+            "How telemedicine works in India and how to consult a doctor online through InstantClinic.",
         }),
         {
           "@context": "https://schema.org",
@@ -211,7 +211,7 @@ const Telemedicine = () => {
   return (
     <>
       <Header />
-      <main className="min-h-screen bg-gradient-soft py-12 lg:py-20">
+      <main className="min-h-screen bg-gradient-soft pt-32 pb-12 lg:pb-20">
         <div className="container max-w-5xl">
           <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground mb-4">
             <Link to="/" className="hover:text-foreground">Home</Link>
@@ -220,7 +220,7 @@ const Telemedicine = () => {
           </nav>
 
           <h1 className="font-display text-3xl lg:text-5xl font-semibold tracking-tight">
-            Online doctor India: telemedicine and online consultation with verified doctors
+            Online doctor India: telemedicine and online consultation with doctors — registration details on profiles
           </h1>
           <p className="text-muted-foreground mt-4 max-w-2xl text-lg">
             Need an online doctor in India? InstantClinic is a telemedicine platform built for Indian patients. Talk to a verified
@@ -260,7 +260,7 @@ const Telemedicine = () => {
 
           {featured.length > 0 && (
             <section className="mt-14">
-              <h2 className="font-display text-2xl font-semibold tracking-tight">Explore verified doctors for telemedicine</h2>
+              <h2 className="font-display text-2xl font-semibold tracking-tight">Explore doctors for telemedicine</h2>
               <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {featured.map((d) => (
                   <Link key={d.id} to={doctorPath(d.id, d.full_name)} className="block">
@@ -286,7 +286,7 @@ const Telemedicine = () => {
                 ))}
               </div>
               <Link to="/doctors" className="inline-block mt-5">
-                <Button variant="outline">See all verified doctors <ArrowRight className="w-4 h-4 ml-2" /></Button>
+                <Button variant="outline">See all doctors <ArrowRight className="w-4 h-4 ml-2" /></Button>
               </Link>
             </section>
           )}
