@@ -17,6 +17,11 @@ import {
   peerPresentByUser,
   serializeDescription,
   shouldFallbackOffer,
+  shouldResendOffer,
+  chooseVideoBitrate,
+  PC_CONFIG,
+  LOW_BW_MEDIA,
+  AUDIO_MAX_BITRATE,
   RECREATE_PC_MS,
   type ConsultRole,
 } from "@/lib/consultSignaling";
@@ -38,9 +43,14 @@ import {
 type Role = ConsultRole;
 type Phase = "checking" | "denied" | "waiting" | "connecting" | "live" | "ended" | "error";
 
-const ICE_SERVERS: RTCIceServer[] = [
-  { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] },
-];
+// TURN (relay for strict NAT / rural CGNAT) is env-configurable: set
+// VITE_TURN_URLS / VITE_TURN_USERNAME / VITE_TURN_CREDENTIAL (Metered free
+// tier or Cloudflare TURN). Without it, multiple public STUN servers are used.
+const TURN_ENV = {
+  urls: import.meta.env.VITE_TURN_URLS as string | undefined,
+  username: import.meta.env.VITE_TURN_USERNAME as string | undefined,
+  credential: import.meta.env.VITE_TURN_CREDENTIAL as string | undefined,
+};
 
 export default function ConsultRoom() {
   const { appointmentId } = useParams();
@@ -67,6 +77,8 @@ export default function ConsultRoom() {
   const [peerPresent, setPeerPresent] = useState(false);
   const [connState, setConnState] = useState("new");
   const [diag, setDiag] = useState("");
+  const [showDiag, setShowDiag] = useState(false);
+  const [lowNet, setLowNet] = useState(false);
   const roleRef = useRef<Role | null>(null);
   const cleanedRef = useRef(false);
   const diagRef = useRef({ offersSent: 0, offersRecv: 0, answersSent: 0, answersRecv: 0, iceSent: 0, iceRecv: 0, lastError: "" });
@@ -74,6 +86,10 @@ export default function ConsultRoom() {
   const offerSeenRef = useRef(false);
   const makingOfferRef = useRef(false);
   const lastRecreateRef = useRef(0);
+  const lastOfferAtRef = useRef(0);
+  const storedAnswerRef = useRef<{ type: RTCSdpType; sdp: string } | null>(null);
+  const answerResendsRef = useRef(0);
+  const seenRemoteIceRef = useRef(new Set<string>());
 
   const cleanup = (sendBye = true) => {
     if (cleanedRef.current) return;
@@ -164,7 +180,8 @@ export default function ConsultRoom() {
       // 2) Camera/mic (browser permission).
       let stream: MediaStream;
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        try { stream = await navigator.mediaDevices.getUserMedia(LOW_BW_MEDIA); }
+        catch { stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false }); setLowNet(true); }
       } catch {
         if (!cancelled) {
           setPhase("error");
@@ -178,7 +195,7 @@ export default function ConsultRoom() {
       setPhase("waiting");
       // Notify the other participant (in-app banner/bell + browser alert).
       // Fails silently until the notify_consult_join migration is applied.
-      void supabase.rpc("notify_consult_join", { p_appointment_id: appointmentId }).then(() => {}, () => {});
+      void (supabase.rpc as any)("notify_consult_join", { p_appointment_id: appointmentId }).then(() => {}, () => {});
       setMessage(myRole === "doctor" ? "Waiting for the patient to join…" : "Waiting for the doctor to join…");
 
       // 3) Peer connection + negotiation.
@@ -222,9 +239,29 @@ export default function ConsultRoom() {
       };
 
       const createPc = () => {
-        const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+        const pc = new RTCPeerConnection(PC_CONFIG(TURN_ENV));
         pcRef.current = pc;
-        stream.getTracks().forEach((t) => pc.addTrack(t, stream));
+        stream.getTracks().forEach((t) => {
+          const sender = pc.addTrack(t, stream);
+          try {
+            const params = sender.getParameters();
+            params.encodings = [{ ...(params.encodings?.[0] ?? {}),
+              maxBitrate: t.kind === "video" ? 250_000 : AUDIO_MAX_BITRATE,
+              maxFramerate: t.kind === "video" ? 15 : undefined,
+              networkPriority: t.kind === "audio" ? "high" : "low",
+              priority: t.kind === "audio" ? "high" : "low" } as RTCRtpEncodingParameters];
+            (params as any).degradationPreference = "maintain-framerate";
+            void sender.setParameters(params).catch(() => {});
+          } catch { /* older browser */ }
+        });
+        // Prefer VP8 (best low-bitrate behaviour) when codec prefs supported.
+        try {
+          const caps = (RTCRtpReceiver as any).getCapabilities?.("video");
+          const vp8 = caps?.codecs?.filter((c: any) => /vp8/i.test(c.mimeType)) ?? [];
+          const rest = caps?.codecs?.filter((c: any) => !/vp8/i.test(c.mimeType)) ?? [];
+          pc.getTransceivers().find((tr) => tr.sender.track?.kind === "video")
+            ?.setCodecPreferences([...vp8, ...rest]);
+        } catch { /* optional */ }
         pc.ontrack = (e) => {
           const el = remoteVideoRef.current; if (!el) return;
           if (e.streams[0]) el.srcObject = e.streams[0];
@@ -237,7 +274,7 @@ export default function ConsultRoom() {
         pc.onicecandidate = (e) => {
           if (!e.candidate) return;
           const candidate = e.candidate.toJSON();
-          localIceRef.current.add(candidate);
+          if (!localIceRef.current.add(candidate)) return; // dedupe + cap
           diagRef.current.iceSent += 1; updateDiag();
           void sendSignal("ice", { candidate });
         };
@@ -258,11 +295,21 @@ export default function ConsultRoom() {
         return pc;
       };
 
-      const sendOffer = async (reason: string) => {
+      const sendOffer = async (reason: string, force = false) => {
         const pc = pcRef.current;
         if (!pc || makingOfferRef.current || cancelled) return;
         if (pc.connectionState === "connected" || pc.connectionState === "closed") return;
         if (!peerPresentRef.current) return;
+        // Anti-spam gate (screenshot Offer up54): backoff, hard cap, and stop
+        // once ICE is checking or an answer arrived.
+        if (!force && !shouldResendOffer({
+          sends: offerResendsRef.current,
+          msSinceLastSend: Date.now() - lastOfferAtRef.current,
+          hasRemoteDescription: !!pc.remoteDescription,
+          iceState: pc.iceConnectionState,
+          connectionState: pc.connectionState,
+          peerPresent: peerPresentRef.current,
+        })) return;
         try {
           makingOfferRef.current = true;
           if (pc.signalingState === "stable") {
@@ -273,10 +320,11 @@ export default function ConsultRoom() {
           }
           const plain = serializeDescription(pc.localDescription);
           if (!plain) { noteError("offer", "localDescription missing sdp"); return; }
-          diagRef.current.offersSent += 1; offerResendsRef.current += 1;
+          diagRef.current.offersSent += 1; offerResendsRef.current += 1; lastOfferAtRef.current = Date.now();
           log("offer send", diagRef.current.offersSent, reason);
           await sendSignal("offer", { sdp: plain });
-          resendLocalIce(); updateDiag();
+          if (offerResendsRef.current <= 1) resendLocalIce(); // replay once, not every resend
+          updateDiag();
           setPhase((p) => (p === "live" ? p : "connecting"));
           setMessage("Connected to the room — establishing secure call…");
         } catch (err) { noteError("offer", err); }
@@ -290,12 +338,12 @@ export default function ConsultRoom() {
         log("recreate PC", reason);
         try { pcRef.current?.close(); } catch { /* noop */ }
         localIceRef.current.clear(); pendingIceRef.current = [];
-        offerSeenRef.current = false; offerResendsRef.current = 0;
+        offerSeenRef.current = false; offerResendsRef.current = 0; storedAnswerRef.current = null; answerResendsRef.current = 0; seenRemoteIceRef.current.clear();
         createPc(); updateDiag();
         if (peerPresentRef.current) {
           // Deterministic: polite side offers after recreate, other waits
           // for it (its 6s fallback covers a lost offer).
-          if (polite) await sendOffer(`recreate:${reason}`);
+          if (polite) await sendOffer(`recreate:${reason}`, true);
           else void sendSignal("hello", { wantOffer: true });
         }
       };
@@ -327,8 +375,11 @@ export default function ConsultRoom() {
         .on("broadcast", { event: "hello" }, ({ payload }: any) => {
           if (!fromPeer(payload)) return;
           markPeerPresent(true);
-          if (myRole === "doctor" || payload.wantOffer) void sendOffer("hello");
-          else resendLocalIce();
+          const pc = pcRef.current;
+          if (storedAnswerRef.current && pc && pc.connectionState !== "connected" && answerResendsRef.current < 5) {
+            answerResendsRef.current += 1;
+            void sendSignal("answer", { sdp: storedAnswerRef.current });
+          } else if (myRole === "doctor" || payload.wantOffer) void sendOffer("hello");
         })
         .on("broadcast", { event: "offer" }, async ({ payload }: any) => {
           if (!fromPeer(payload)) return;
@@ -336,6 +387,10 @@ export default function ConsultRoom() {
           if (!isValidDescription(payload.sdp)) { noteError("offer recv", "invalid sdp payload"); return; }
           diagRef.current.offersRecv += 1; offerSeenRef.current = true; updateDiag();
           const pc = pcRef.current; if (!pc) return;
+          if (pc.remoteDescription && storedAnswerRef.current) {
+            if (answerResendsRef.current < 5) { answerResendsRef.current += 1; await sendSignal("answer", { sdp: storedAnswerRef.current }); }
+            return;
+          }
           try {
             if (pc.signalingState === "have-local-offer") {
               if (!polite) { log("glare: impolite, ignoring peer offer"); return; }
@@ -348,10 +403,10 @@ export default function ConsultRoom() {
             await pc.setLocalDescription(answer);
             const plain = serializeDescription(pc.localDescription);
             if (!plain) { noteError("answer", "localDescription missing sdp"); return; }
-            diagRef.current.answersSent += 1;
+            diagRef.current.answersSent += 1; storedAnswerRef.current = plain;
             log("answer send");
             await sendSignal("answer", { sdp: plain });
-            resendLocalIce(); updateDiag();
+            updateDiag();
             setPhase((p) => (p === "live" ? p : "connecting"));
             setMessage("Connected to the room — establishing secure call…");
           } catch (err) { noteError("answer", err); }
@@ -372,9 +427,12 @@ export default function ConsultRoom() {
         })
         .on("broadcast", { event: "ice" }, async ({ payload }: any) => {
           if (!fromPeer(payload) || !payload?.candidate) return;
+          const iceKey = payload.candidate.candidate ?? "";
+          if (!iceKey || seenRemoteIceRef.current.has(iceKey) || seenRemoteIceRef.current.size >= 48) return;
+          seenRemoteIceRef.current.add(iceKey);
           diagRef.current.iceRecv += 1; updateDiag();
           const pc = pcRef.current; if (!pc) return;
-          if (!pc.remoteDescription) { pendingIceRef.current.push(payload.candidate); return; }
+          if (!pc.remoteDescription) { if (pendingIceRef.current.length < 24) pendingIceRef.current.push(payload.candidate); return; }
           try { await pc.addIceCandidate(payload.candidate); } catch (err) { log("ice rejected", err); }
         })
         .on("broadcast", { event: "bye" }, ({ payload }: any) => {
@@ -410,8 +468,7 @@ export default function ConsultRoom() {
       // to offering after 6s with no offer seen, stuck PC recreated at 18s.
       const heartbeat = window.setInterval(() => {
         if (cancelled || pcRef.current?.connectionState === "connected" || pcRef.current?.connectionState === "closed") return;
-        void ch.track({ role: myRole, user_id: user.id, joined_at: Date.now() });
-        void sendSignal("hello", {});
+        void sendSignal("hello", {}); // presence tracked once on subscribe
       }, HELLO_INTERVAL_MS);
       const watchdog = window.setInterval(() => {
         const pc = pcRef.current;
@@ -434,7 +491,32 @@ export default function ConsultRoom() {
         })) void sendOffer("patient fallback");
         else if (pc.signalingState === "have-local-offer" && !pc.remoteDescription) void sendOffer("fallback resend");
       }, OFFER_RETRY_MS);
-      timersRef.current.push(heartbeat, watchdog);
+      const adaptive = window.setInterval(async () => {
+        const pc = pcRef.current;
+        if (cancelled || !pc || pc.connectionState !== "connected") return;
+        try {
+          const stats = await pc.getStats();
+          let loss = 0, rtt = 0;
+          stats.forEach((r: any) => {
+            if (r.type === "remote-inbound-rtp" && typeof r.fractionLost === "number") loss = Math.max(loss, r.fractionLost);
+            if (r.type === "candidate-pair" && r.state === "succeeded" && r.currentRoundTripTime) rtt = r.currentRoundTripTime * 1000;
+          });
+          const target = chooseVideoBitrate(loss, rtt);
+          const vSender = pc.getSenders().find((sd) => sd.track?.kind === "video");
+          const vTrack = localStreamRef.current?.getVideoTracks()[0];
+          if (target === 0) {
+            if (vTrack?.enabled) { vTrack.enabled = false; setLowNet(true); setMessage("Low network — audio-only mode so the call does not drop. Tap camera to try video again."); }
+          } else if (vSender) {
+            const params = vSender.getParameters();
+            if (params.encodings?.[0] && params.encodings[0].maxBitrate !== target) {
+              params.encodings[0].maxBitrate = target;
+              void vSender.setParameters(params).catch(() => {});
+            }
+            if (target < 250_000) setLowNet(true);
+          }
+        } catch { /* stats optional */ }
+      }, 5000);
+      timersRef.current.push(heartbeat, watchdog, adaptive);
     })();
 
     return () => { cancelled = true; cleanup(false); };
@@ -447,7 +529,7 @@ export default function ConsultRoom() {
   };
   const toggleCam = () => {
     const track = localStreamRef.current?.getVideoTracks()[0];
-    if (track) { track.enabled = !track.enabled; setCamOff(!track.enabled); }
+    if (track) { track.enabled = !track.enabled; setCamOff(!track.enabled); if (track.enabled) setLowNet(false); }
   };
   const endCall = () => {
     cleanup(true);
@@ -484,9 +566,11 @@ export default function ConsultRoom() {
               <p className="text-sm text-emerald-300">{peerName} joined — connecting secure call…</p>
             )}
             {(phase === "waiting" || phase === "connecting") && (
-              <p className="text-[11px] text-white/50 break-words max-w-full">Room: {peerPresent ? "both joined" : "waiting for peer"} · Connection: {connState}</p>
+              <button type="button" onClick={() => setShowDiag((v) => !v)} className="text-[11px] text-white/50 underline">
+                {peerPresent ? "Both joined" : "Waiting"} · {connState === "connecting" ? "Connecting…" : connState} · Network details
+              </button>
             )}
-            {(phase === "waiting" || phase === "connecting") && diag && (
+            {showDiag && diag && (
               <p className="text-[10px] leading-snug text-white/40 break-words max-w-full font-mono">{diag}</p>
             )}
             {(phase === "denied" || phase === "error" || phase === "ended") && (
@@ -503,6 +587,9 @@ export default function ConsultRoom() {
         />
         {phase === "live" && (
           <div className="absolute top-4 left-4 bg-black/50 rounded-full px-3 py-1 text-xs">{peerName}</div>
+        )}
+        {lowNet && phase === "live" && (
+          <div className="absolute top-4 right-4 bg-amber-500/90 text-black rounded-full px-3 py-1 text-xs font-medium">Low network · audio priority</div>
         )}
       </div>
 
