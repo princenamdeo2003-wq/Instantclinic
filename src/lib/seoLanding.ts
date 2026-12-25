@@ -32,25 +32,25 @@ export const PAGE_META = {
     path: "/",
     title: "Online Doctor Consultation — Verified Doctors, Hindi Mein Baat Karo | InstantClinic",
     description:
-      "Verified doctors se online consultation book karo. Hindi mein baat, fee pehle clear, secure in-site video consult. Bhopal samet poore India ke doctors.",
+      "Doctors se online consultation book karo — registration details profile par, verified badge jahan registration checked hai. Hindi mein baat, fee pehle clear, secure in-site video consult. Bhopal samet poore India ke doctors.",
   },
   doctors: {
     path: "/doctors",
     title: "Verified Doctors Online — Fee Dekho, Slot Book Karo | InstantClinic",
     description:
-      "Specialty aur city ke hisaab se verified doctor chuno. Fee, language aur slot pehle dekho, phir online ya in-clinic appointment book karo.",
+      "Specialty aur city ke hisaab se doctor chuno — registration details profile par dikhti hain. Fee, language aur slot pehle dekho, phir online ya in-clinic appointment book karo.",
   },
   onlineConsultation: {
     path: "/online-consultation",
     title: "Online Doctor Consultation India — Secure Video, Fee Clear | InstantClinic",
     description:
-      "Ghar baithe verified doctor se secure in-site video par consultation. Report dikhao, digital prescription pao. Fee booking se pehle saaf dikhti hai.",
+      "Ghar baithe doctor se secure in-site video par consultation — registration details profile par. Report dikhao, digital prescription pao. Fee booking se pehle saaf dikhti hai.",
   },
   forDoctors: {
     path: "/for-doctors",
     title: "Doctors ke Liye Free Listing — Patients Paao, Fee Khud Set Karo | InstantClinic",
     description:
-      "Apni free doctor profile banao, apni fee khud set karo aur online patients paao. Koi listing charge nahi, verified profile ke saath shuru karo.",
+      "Apni free doctor profile banao, apni fee khud set karo aur online patients paao. Koi listing charge nahi, apni registration details ke saath profile shuru karo.",
   },
 } as const;
 
@@ -59,10 +59,10 @@ export const BHOPAL_LANDING: LandingPage = {
   crumb: "Bhopal",
   title: "Doctors in Bhopal — Book Online Consultation | InstantClinic",
   description:
-    "Bhopal mein verified doctors se online ya in-clinic consultation book karo. Endocrinology, diabetes, thyroid, general physician. Hindi mein baat, fee clear.",
+    "Bhopal mein doctors se online ya in-clinic consultation book karo — registration details profile par. Endocrinology, diabetes, thyroid, general physician. Hindi mein baat, fee clear.",
   h1: "Bhopal ke Verified Doctors — Online Consultation Book Karo",
   intro:
-    "Bhopal mein doctor dhoondhna ab asaan hai. InstantClinic par aap verified doctors se ghar baithe online consultation le sakte hain, ya in-clinic appointment book kar sakte hain. Diabetes, thyroid aur hormone ki problems ke liye endocrinology specialist, aur roz ki beemariyon ke liye general physician — sab ek jagah. Baat Hindi ya English, jaise aapko comfortable ho. Consultation fee booking se pehle saaf dikhti hai, koi hidden charge nahi.",
+    "Bhopal mein doctor dhoondhna ab asaan hai. InstantClinic par aap doctors se ghar baithe online consultation le sakte hain, ya in-clinic appointment book kar sakte hain. Diabetes, thyroid aur hormone ki problems ke liye endocrinology specialist, aur roz ki beemariyon ke liye general physician — sab ek jagah. Baat Hindi ya English, jaise aapko comfortable ho. Consultation fee booking se pehle saaf dikhti hai, koi hidden charge nahi.",
   sections: [
     {
       heading: "Bhopal mein kaun se doctors milenge?",

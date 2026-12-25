@@ -3,7 +3,7 @@ export type HealthLanguage = "en" | "hi";
 export type HealthIntake = { consent: true; language: HealthLanguage; symptoms: string; age?: number; severity?: number; pregnancy?: boolean; duration?: string; history?: string; medications?: string; allergies?: string };
 export const healthResultSchema = z.object({
   blocked: z.boolean(),
-  triage: z.object({ level: z.enum(["emergency", "prompt_review", "routine_screen"]), message: z.string(), action: z.string() }),
+  triage: z.object({ level: z.enum(["emergency", "prompt_review", "routine_screen"]), category: z.enum(["suicidal", "pregnancy", "infant_child", "stroke", "cardiac", "breathing", "allergic", "unconscious_seizure", "bleeding"]).nullable().optional(), message: z.string(), action: z.string() }),
   assessment: z.object({ summary: z.string(), possibleCauses: z.array(z.object({ name: z.string(), whyConsidered: z.string(), whatDoesNotFitOrIsUnknown: z.string() })), questionsToClarify: z.array(z.string()), suggestedNextSteps: z.array(z.string()), evidenceGaps: z.array(z.string()), suggestedSpecialty: z.string(), urgent: z.boolean(), urgentReason: z.string(), disclaimer: z.string() }).nullable(),
 });
 export type HealthResult = z.infer<typeof healthResultSchema>;

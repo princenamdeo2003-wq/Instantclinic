@@ -27,7 +27,7 @@ const DICT: Record<string, SpecialtyMeta> = {
     synonyms: ["family doctor", "GP", "internal medicine doctor", "MBBS doctor"],
     conditions: ["fever", "cold and cough", "flu", "diabetes", "hypertension", "thyroid", "infections", "weakness", "general checkup"],
     procedures: ["online consultation", "in-clinic visit", "digital prescription", "lab test recommendation", "follow-up care"],
-    tagline: "Consult verified general physicians online for fever, infections, diabetes, BP and everyday health issues.",
+    tagline: "Consult general physicians online for fever, infections, diabetes, BP and everyday health issues.",
   }),
   "pediatrician": S({
     label: "Pediatrician",
@@ -35,7 +35,7 @@ const DICT: Record<string, SpecialtyMeta> = {
     synonyms: ["child specialist", "kids doctor", "baby doctor", "child health doctor"],
     conditions: ["newborn care", "child fever", "vaccination", "diarrhea", "cough and cold", "growth issues", "allergies"],
     procedures: ["online pediatric consultation", "vaccination advice", "growth monitoring", "newborn care", "nutrition guidance"],
-    tagline: "Talk to verified pediatricians online for newborn care, fever, vaccination and child growth concerns.",
+    tagline: "Talk to pediatricians online for newborn care, fever, vaccination and child growth concerns.",
   }),
   "dermatologist": S({
     label: "Dermatologist",
@@ -43,7 +43,7 @@ const DICT: Record<string, SpecialtyMeta> = {
     synonyms: ["skin doctor", "skin specialist", "cosmetologist", "hair doctor"],
     conditions: ["acne", "pimples", "hair fall", "dandruff", "eczema", "psoriasis", "fungal infection", "pigmentation", "rash"],
     procedures: ["online skin consultation", "acne treatment plan", "hair loss consult", "pigmentation care", "cosmetic advice"],
-    tagline: "Consult verified dermatologists online for acne, hair fall, pigmentation, eczema and cosmetic skin care.",
+    tagline: "Consult dermatologists online for acne, hair fall, pigmentation, eczema and cosmetic skin care.",
   }),
   "gynecologist": S({
     label: "Gynecologist",
@@ -51,7 +51,7 @@ const DICT: Record<string, SpecialtyMeta> = {
     synonyms: ["obstetrician", "women's doctor", "OB-GYN", "gynaecologist"],
     conditions: ["irregular periods", "PCOS", "PCOD", "pregnancy", "fertility", "menopause", "white discharge", "UTI"],
     procedures: ["online gynecology consultation", "pregnancy care", "PCOS treatment plan", "fertility guidance", "period tracking"],
-    tagline: "Consult verified gynecologists online for periods, PCOS, pregnancy, fertility and women's health issues.",
+    tagline: "Consult gynecologists online for periods, PCOS, pregnancy, fertility and women's health issues.",
   }),
   "cardiologist": S({
     label: "Cardiologist",
@@ -59,7 +59,7 @@ const DICT: Record<string, SpecialtyMeta> = {
     synonyms: ["heart doctor", "heart specialist"],
     conditions: ["chest pain", "high blood pressure", "cholesterol", "palpitations", "heart failure", "arrhythmia"],
     procedures: ["online cardiology consultation", "ECG interpretation", "BP management", "cholesterol plan", "post-cardiac care"],
-    tagline: "Consult verified cardiologists online for chest pain, high BP, cholesterol and heart-health follow-ups.",
+    tagline: "Consult cardiologists online for chest pain, high BP, cholesterol and heart-health follow-ups.",
   }),
   "neurologist": S({
     label: "Neurologist",
@@ -67,7 +67,7 @@ const DICT: Record<string, SpecialtyMeta> = {
     synonyms: ["brain doctor", "nerve specialist"],
     conditions: ["migraine", "headache", "epilepsy", "stroke", "seizures", "vertigo", "numbness", "parkinson"],
     procedures: ["online neurology consultation", "migraine treatment", "epilepsy follow-up", "second opinion"],
-    tagline: "Consult verified neurologists online for migraines, headaches, epilepsy, vertigo and nerve-related issues.",
+    tagline: "Consult neurologists online for migraines, headaches, epilepsy, vertigo and nerve-related issues.",
   }),
   "orthopedic": S({
     label: "Orthopedic",
@@ -75,7 +75,7 @@ const DICT: Record<string, SpecialtyMeta> = {
     synonyms: ["orthopaedic surgeon", "bone doctor", "joint specialist"],
     conditions: ["back pain", "knee pain", "joint pain", "fracture", "arthritis", "sports injury", "slip disc"],
     procedures: ["online orthopedic consultation", "post-surgery follow-up", "physiotherapy advice", "second opinion on X-ray/MRI"],
-    tagline: "Consult verified orthopedic doctors online for back, knee, joint pain, fractures and post-surgery follow-up.",
+    tagline: "Consult orthopedic doctors online for back, knee, joint pain, fractures and post-surgery follow-up.",
   }),
   "psychiatrist": S({
     label: "Psychiatrist",
@@ -83,7 +83,7 @@ const DICT: Record<string, SpecialtyMeta> = {
     synonyms: ["mental health doctor", "depression doctor", "anxiety specialist"],
     conditions: ["depression", "anxiety", "insomnia", "OCD", "bipolar", "stress", "panic attack", "ADHD"],
     procedures: ["online psychiatric consultation", "therapy referral", "medication management", "sleep disorder care"],
-    tagline: "Speak with verified psychiatrists online for depression, anxiety, sleep and mental-health support.",
+    tagline: "Speak with psychiatrists online for depression, anxiety, sleep and mental-health support.",
   }),
   "ent": S({
     label: "ENT",
@@ -99,7 +99,7 @@ const DICT: Record<string, SpecialtyMeta> = {
     synonyms: ["stomach doctor", "GI specialist", "liver doctor"],
     conditions: ["acidity", "gas", "IBS", "constipation", "diarrhea", "fatty liver", "ulcer", "piles"],
     procedures: ["online gastro consultation", "diet plan", "endoscopy report review", "chronic care follow-up"],
-    tagline: "Consult verified gastroenterologists online for acidity, IBS, constipation, fatty liver and gut health.",
+    tagline: "Consult gastroenterologists online for acidity, IBS, constipation, fatty liver and gut health.",
   }),
   "endocrinologist": S({
     label: "Endocrinologist",
@@ -107,7 +107,7 @@ const DICT: Record<string, SpecialtyMeta> = {
     synonyms: ["diabetes doctor", "hormone specialist", "thyroid doctor"],
     conditions: ["diabetes", "thyroid", "obesity", "PCOS", "vitamin D deficiency", "hormonal imbalance"],
     procedures: ["online endocrinology consultation", "diabetes management", "thyroid follow-up", "hormone report review"],
-    tagline: "Consult verified endocrinologists online for diabetes, thyroid, PCOS, obesity and hormonal disorders.",
+    tagline: "Consult endocrinologists online for diabetes, thyroid, PCOS, obesity and hormonal disorders.",
   }),
   "urologist": S({
     label: "Urologist",
@@ -115,7 +115,7 @@ const DICT: Record<string, SpecialtyMeta> = {
     synonyms: ["kidney doctor", "urinary specialist"],
     conditions: ["kidney stones", "UTI", "prostate issues", "erectile dysfunction", "male infertility"],
     procedures: ["online urology consultation", "kidney stone care", "prostate follow-up"],
-    tagline: "Consult verified urologists online for kidney stones, UTI, prostate care and male sexual health.",
+    tagline: "Consult urologists online for kidney stones, UTI, prostate care and male sexual health.",
   }),
   "dentist": S({
     label: "Dentist",
@@ -123,7 +123,7 @@ const DICT: Record<string, SpecialtyMeta> = {
     synonyms: ["dental surgeon", "tooth doctor"],
     conditions: ["tooth pain", "cavity", "gum problems", "bad breath", "sensitivity", "braces query"],
     procedures: ["online dental consultation", "treatment plan review", "post-procedure care", "orthodontics guidance"],
-    tagline: "Consult verified dentists online for tooth pain, cavities, gum issues and treatment-plan second opinions.",
+    tagline: "Consult dentists online for tooth pain, cavities, gum issues and treatment-plan second opinions.",
   }),
   "ophthalmologist": S({
     label: "Ophthalmologist",
@@ -131,7 +131,7 @@ const DICT: Record<string, SpecialtyMeta> = {
     synonyms: ["eye doctor", "eye specialist"],
     conditions: ["eye pain", "red eye", "dry eyes", "cataract", "glaucoma", "vision problems"],
     procedures: ["online eye consultation", "post-op eye care", "prescription review"],
-    tagline: "Consult verified eye specialists online for redness, dryness, vision issues and post-op eye care.",
+    tagline: "Consult eye specialists online for redness, dryness, vision issues and post-op eye care.",
   }),
   "pulmonologist": S({
     label: "Pulmonologist",
@@ -139,7 +139,7 @@ const DICT: Record<string, SpecialtyMeta> = {
     synonyms: ["lung doctor", "chest specialist", "respiratory doctor"],
     conditions: ["asthma", "COPD", "chronic cough", "breathlessness", "sleep apnea", "tuberculosis follow-up"],
     procedures: ["online pulmonology consultation", "asthma care plan", "inhaler guidance"],
-    tagline: "Consult verified pulmonologists online for asthma, chronic cough, breathlessness and lung disorders.",
+    tagline: "Consult pulmonologists online for asthma, chronic cough, breathlessness and lung disorders.",
   }),
   "oncologist": S({
     label: "Oncologist",
@@ -147,7 +147,7 @@ const DICT: Record<string, SpecialtyMeta> = {
     synonyms: ["cancer doctor", "cancer specialist"],
     conditions: ["cancer screening", "second opinion", "chemotherapy follow-up", "supportive care"],
     procedures: ["online oncology consultation", "second-opinion report review", "care coordination"],
-    tagline: "Consult verified oncologists online for second opinions, cancer follow-ups and supportive care.",
+    tagline: "Consult oncologists online for second opinions, cancer follow-ups and supportive care.",
   }),
   "nephrologist": S({
     label: "Nephrologist",
@@ -155,7 +155,7 @@ const DICT: Record<string, SpecialtyMeta> = {
     synonyms: ["kidney specialist"],
     conditions: ["chronic kidney disease", "high creatinine", "dialysis follow-up", "kidney stones"],
     procedures: ["online nephrology consultation", "CKD follow-up", "dialysis care coordination"],
-    tagline: "Consult verified nephrologists online for kidney disease, high creatinine and CKD follow-ups.",
+    tagline: "Consult nephrologists online for kidney disease, high creatinine and CKD follow-ups.",
   }),
   "rheumatologist": S({
     label: "Rheumatologist",
@@ -163,7 +163,7 @@ const DICT: Record<string, SpecialtyMeta> = {
     synonyms: ["arthritis doctor", "joint pain specialist"],
     conditions: ["rheumatoid arthritis", "lupus", "gout", "back pain", "autoimmune conditions"],
     procedures: ["online rheumatology consultation", "biologic therapy follow-up", "joint pain assessment"],
-    tagline: "Consult verified rheumatologists online for arthritis, lupus, gout and autoimmune joint conditions.",
+    tagline: "Consult rheumatologists online for arthritis, lupus, gout and autoimmune joint conditions.",
   }),
   "diabetologist": S({
     label: "Diabetologist",
@@ -171,7 +171,7 @@ const DICT: Record<string, SpecialtyMeta> = {
     synonyms: ["diabetes specialist", "sugar doctor"],
     conditions: ["type 1 diabetes", "type 2 diabetes", "pre-diabetes", "gestational diabetes", "insulin adjustment"],
     procedures: ["online diabetes consultation", "insulin titration", "diet and lifestyle plan"],
-    tagline: "Consult verified diabetologists online for sugar management, insulin plans and diabetes complications.",
+    tagline: "Consult diabetologists online for sugar management, insulin plans and diabetes complications.",
   }),
 };
 

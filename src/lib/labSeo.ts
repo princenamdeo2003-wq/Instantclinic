@@ -10,7 +10,7 @@ export const labPath = (id: string, name?: string) => `/lab/${id}/${labSlug(name
 export const labSeo = (h: any) => {
   const baseTitle = `${h.name}${h.city ? ` in ${h.city}` : ""} — Diagnostic Lab & Tests | ${BRAND}`;
   const title = baseTitle.length <= 70 ? baseTitle : `${h.name}${h.city ? `, ${h.city}` : ""} | ${BRAND}`;
-  const fallback = `${h.name} is a diagnostic laboratory${h.city ? ` in ${h.city}` : ""} listed on ${BRAND}. See its address and contact details, and find verified doctors for your reports.`;
+  const fallback = `${h.name} is a diagnostic laboratory${h.city ? ` in ${h.city}` : ""} listed on ${BRAND}. See its address and contact details, and find doctors with registration details on their profiles for your reports.`;
   const rawDesc = (h.description && String(h.description).trim().length >= 60)
     ? String(h.description).trim().replace(/\s+/g, " ")
     : fallback;
