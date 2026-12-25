@@ -9,3 +9,5 @@
 - Search titles, landing copy and doctor-profile head values live in `src/lib/seoLanding.ts` and `src/lib/doctorSeo.ts` (no React or `@/` imports) so the pages and the build-time static HTML in `prerender.plugin.ts` cannot drift apart.
 - Doctor names render through `drName` in `src/lib/doctorName.ts`, because saved names may already carry a "Dr" prefix.
 - `public/sitemap.xml` is the only sitemap named in robots.txt and lists only indexable pages with real content; JSON-LD written into HTML carries `data-seo-jsonld="1"` so `applySeo` replaces it instead of duplicating it.
+
+- Keep Index eagerly imported and other route pages lazy inside one Suspense around Routes to avoid downloading unrelated screens before homepage paint.

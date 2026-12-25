@@ -125,13 +125,13 @@ const HomeApp = () => {
       if (!pat) return;
       const { data: appts } = await supabase
         .from("appointments")
-        .select("id, scheduled_at, mode, doctor_id")
+        .select("id, scheduled_at, visit_type, doctor_id")
         .eq("patient_id", pat.id)
         .eq("status", "confirmed")
         .gte("scheduled_at", new Date(Date.now() - 60 * 60 * 1000).toISOString())
         .order("scheduled_at", { ascending: true })
         .limit(1);
-      const a = appts?.[0] as { id: string; scheduled_at: string; mode: string | null; doctor_id: string } | undefined;
+      const a = appts?.[0];
       if (!a) return;
       const { data: doc } = await supabase.from("doctors").select("specialty, photo_url, user_id").eq("id", a.doctor_id).maybeSingle();
       let name = "Your doctor";
@@ -139,7 +139,7 @@ const HomeApp = () => {
         const { data: prof } = await supabase.from("profiles").select("full_name").eq("user_id", doc.user_id).maybeSingle();
         if (prof?.full_name) name = drName(prof.full_name);
       }
-      setNextAppt({ id: a.id, scheduled_at: a.scheduled_at, mode: a.mode, doctorName: name, specialty: doc?.specialty ?? null, photo: doc?.photo_url ?? null });
+      setNextAppt({ id: a.id, scheduled_at: a.scheduled_at, mode: a.visit_type, doctorName: name, specialty: doc?.specialty ?? null, photo: doc?.photo_url ?? null });
     })();
   }, [user]);
 
@@ -264,7 +264,11 @@ const HomeApp = () => {
                       <img
                         src={d.photo_url}
                         alt={`Profile photo of ${drName(d.full_name ?? "doctor")}${d.specialty ? `, ${d.specialty}` : ""} on InstantClinic`}
-                        loading="lazy"
+                        loading={i < 2 ? "eager" : "lazy"}
+                        fetchPriority={i === 0 ? "high" : "auto"}
+                        decoding="async"
+                        width={160}
+                        height={120}
                         className="aspect-[4/3] w-full object-cover object-top"
                       />
                     ) : (
