@@ -11,6 +11,7 @@ import {
 } from "@/lib/seoHelpers";
 import { doctorPath } from "@/lib/doctorSlug";
 import { PAGE_META } from "@/lib/seoLanding";
+import { GEO_FAQS } from "@/lib/geoContent";
 
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
@@ -68,6 +69,7 @@ const SPECIALTIES = [
 ];
 
 const faqs = [
+  ...GEO_FAQS,
   {
     q: "How to consult a doctor online?",
     a: "On InstantClinic: choose a verified doctor, pick an available date and time, pay the fee shown on the profile by UPI, and join the video or WhatsApp consultation from your browser. You receive a digital prescription as a PDF after the consultation.",

@@ -8,7 +8,7 @@ import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { applySeo } from "@/lib/seo";
-import { siteNavigationSchema } from "@/lib/seoHelpers";
+import { siteNavigationSchema, organizationSchema } from "@/lib/seoHelpers";
 import { PAGE_META } from "@/lib/seoLanding";
 
 const Index = () => {
@@ -44,34 +44,7 @@ const Index = () => {
       ],
       jsonLd: [
         siteNavigationSchema,
-        {
-          "@context": "https://schema.org",
-          "@type": "Organization",
-          name: "InstantClinic",
-          url: origin,
-          logo: `${origin}/logo.jpeg`,
-          image: `${origin}/logo.jpeg`,
-          sameAs: ["https://www.instantclinic.online"],
-          description:
-            "InstantClinic connects patients with verified doctors for online video consultations, chat and in-clinic visits across India.",
-          identifier: {
-            "@type": "PropertyValue",
-            name: "MSME Udyam Registration Number",
-            value: "UDYAM-MP-40-0034929",
-          },
-          email: "instantclinic@instantclinic.online",
-          founder: { "@type": "Person", name: "Dr Prince Namdeo" },
-          areaServed: "IN",
-          knowsLanguage: ["hi", "en"],
-          contactPoint: {
-            "@type": "ContactPoint",
-            contactType: "customer support",
-            telephone: CLINIC_NAP.phone,
-            email: CLINIC_NAP.email,
-            availableLanguage: ["English", "Hindi"],
-            areaServed: "IN",
-          },
-        },
+        organizationSchema,
         {
           "@context": "https://schema.org",
           "@type": "WebSite",

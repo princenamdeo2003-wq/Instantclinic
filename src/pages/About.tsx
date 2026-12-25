@@ -3,6 +3,8 @@ import Footer from "@/components/site/Footer";
 import { useEffect } from "react";
 import { applySeo } from "@/lib/seo";
 import { SITE_URL, breadcrumbSchema, organizationSchema, medicalWebPageSchema } from "@/lib/seoHelpers";
+import { ENTITY_FACTS, GEO_FAQS, founderSchema } from "@/lib/geoContent";
+import { faqSchema } from "@/lib/seoLanding";
 import { Heart, Shield, Clock, Users, Stethoscope, Award, CheckCircle2, Sparkles } from "lucide-react";
 
 const offerings = [
@@ -63,15 +65,12 @@ const About = () => {
             "@type": "Organization",
             name: "InstantClinic",
             url: SITE_URL,
-            founder: {
-              "@type": "Person",
-              name: "Dr. Prince Namdeo",
-              jobTitle: "Founder",
-            },
+            founder: founderSchema,
             description:
               "InstantClinic connects patients with verified doctors for online consultations, prescriptions and follow-ups across India.",
           },
         },
+        faqSchema(GEO_FAQS),
       ],
     });
   }, []);
@@ -173,6 +172,26 @@ const About = () => {
                 <CheckCircle2 className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                 <p className="text-foreground/90 leading-relaxed">{item}</p>
               </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="facts-heading" className="py-16 lg:py-24 bg-background">
+        <div className="container max-w-3xl">
+          <h2 id="facts-heading" className="font-display text-3xl lg:text-4xl font-semibold tracking-tight mb-6">InstantClinic at a glance</h2>
+          <p className="text-muted-foreground leading-relaxed">{ENTITY_FACTS.summary}</p>
+          <ul className="mt-6 space-y-3 text-muted-foreground">
+            <li><strong className="text-foreground">Founder:</strong> {ENTITY_FACTS.founder.name} ({ENTITY_FACTS.founder.credentials}) — {ENTITY_FACTS.founder.role}. <a className="text-primary hover:underline" href={ENTITY_FACTS.founder.profileUrl}>Doctor profile</a></li>
+            <li><strong className="text-foreground">MSME Udyam:</strong> {ENTITY_FACTS.udyam}</li>
+            <li><strong className="text-foreground">Contact:</strong> {ENTITY_FACTS.email}</li>
+            <li><strong className="text-foreground">For patients:</strong> verified doctors, hospitals and diagnostic labs; fee shown before booking; secure in-site video consultation or in-clinic visit; Hindi and English.</li>
+            <li><strong className="text-foreground">For doctors:</strong> free verified listing; doctors set their own fee.</li>
+          </ul>
+          <h2 className="font-display text-2xl lg:text-3xl font-semibold tracking-tight mt-12 mb-5">Common questions</h2>
+          <div className="space-y-5">
+            {GEO_FAQS.map((f) => (
+              <div key={f.q}><h3 className="font-semibold">{f.q}</h3><p className="text-muted-foreground mt-1 leading-relaxed">{f.a}</p></div>
             ))}
           </div>
         </div>
