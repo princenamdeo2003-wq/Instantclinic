@@ -7,6 +7,28 @@ const corsHeaders = {
 
 type Body = { limit?: number; doctorId?: string };
 
+// Public-safe columns only: never whatsapp_phone, profile email/phone,
+// payment (UPI/QR) or verification_source (internal evidence note).
+const BASE_COLUMNS =
+  "id, user_id, specialty, address, photo_url, consultation_fee, qualifications, bio, registration_no, slot_minutes, status, created_at, clinic_map_url, clinic_visit_hours, experience_years, mci_verified, instagram_url, facebook_url, youtube_url";
+// Added by migration 20261225224500; queried with a fallback so this function
+// keeps working if deployed before the migration is applied.
+const VERIFICATION_COLUMNS = "registration_council, verification_status, verified_at";
+
+/** Strip phone/email/WhatsApp contacts from bios before they go public. */
+const scrubBioContacts = (bio: unknown): string | null => {
+  if (!bio) return null;
+  const cleaned = String(bio)
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "")
+    .replace(/(?:https?:\/\/)?(?:wa\.me|api\.whatsapp\.com|whatsapp\.com)\/\S+/gi, "")
+    .replace(/(?:\+?91[\s-]?|0)?[6-9]\d{4}[\s-]?\d{5}\b/g, "")
+    .replace(/(?:\+?\d[\s()-]?){10,}\d/g, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/\s+([.,;:])/g, "$1")
+    .trim();
+  return cleaned || null;
+};
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -23,14 +45,19 @@ Deno.serve(async (req) => {
     const limit = Math.min(Math.max(Number(body.limit) || 60, 1), 100);
     const doctorId = body.doctorId?.trim();
 
-    let query = admin
-      .from("doctors")
-      .select("id, user_id, specialty, address, photo_url, consultation_fee, qualifications, bio, registration_no, slot_minutes, status, created_at, clinic_map_url, clinic_visit_hours, experience_years, mci_verified, instagram_url, facebook_url, youtube_url)
-      .eq("status", "approved")
-      .order("created_at", { ascending: false });
+    const buildQuery = (withVerification: boolean) =>
+      admin
+        .from("doctors")
+        .select(withVerification ? `${BASE_COLUMNS}, ${VERIFICATION_COLUMNS}` : BASE_COLUMNS)
+        .eq("status", "approved")
+        .order("created_at", { ascending: false });
 
     if (doctorId) {
-      const { data: doctor, error } = await query.eq("id", doctorId).maybeSingle();
+      let { data: doctor, error } = await buildQuery(true).eq("id", doctorId).maybeSingle();
+      if (error) {
+        // Verification columns may not exist yet (migration not applied).
+        ({ data: doctor, error } = await buildQuery(false).eq("id", doctorId).maybeSingle());
+      }
       if (error) {
         return Response.json({ error: error.message }, { status: 400, headers: corsHeaders });
       }
@@ -40,7 +67,7 @@ Deno.serve(async (req) => {
 
       // Only public-safe fields are returned here. The doctor's WhatsApp/
       // profile phone and payment (UPI/QR) details are never exposed to
-      // unauthenticated visitors — RLS keeps them for the doctor/admin only.
+      // unauthenticated visitors.
       const { data: profile } = await admin
         .from("profiles")
         .select("full_name")
@@ -52,13 +79,16 @@ Deno.serve(async (req) => {
       return Response.json({
         doctor: {
           ...publicDoctor,
+          bio: scrubBioContacts((publicDoctor as { bio?: unknown }).bio),
           full_name: profile?.full_name ?? null,
         },
       }, { headers: corsHeaders });
-
     }
 
-    const { data: doctors, error } = await query.limit(limit);
+    let { data: doctors, error } = await buildQuery(true).limit(limit);
+    if (error) {
+      ({ data: doctors, error } = await buildQuery(false).limit(limit));
+    }
     if (error) {
       return Response.json({ error: error.message }, { status: 400, headers: corsHeaders });
     }
@@ -83,6 +113,7 @@ Deno.serve(async (req) => {
 
     const safeDoctors = (doctors ?? []).map(({ user_id, status, created_at, ...doctor }) => ({
       ...doctor,
+      bio: scrubBioContacts((doctor as { bio?: unknown }).bio),
       full_name: profilesByUserId.get(user_id)?.full_name ?? null,
     }));
 
