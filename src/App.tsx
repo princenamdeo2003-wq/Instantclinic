@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { analytics } from "@/lib/analytics";
@@ -12,46 +12,47 @@ import MobileBottomNav from "@/components/site/MobileBottomNav";
 import DoctorApprovalWatcher from "@/components/DoctorApprovalWatcher";
 import ConsultJoinWatcher from "@/components/ConsultJoinWatcher";
 import Index from "./pages/Index.tsx";
-const Auth = lazy(() => import("./pages/Auth.tsx"));
-const ResetPassword = lazy(() => import("./pages/ResetPassword.tsx"));
-const Onboarding = lazy(() => import("./pages/Onboarding.tsx"));
-const Doctor = lazy(() => import("./pages/Doctor.tsx"));
-const Patient = lazy(() => import("./pages/Patient.tsx"));
-const Admin = lazy(() => import("./pages/Admin.tsx"));
-const DoctorPublic = lazy(() => import("./pages/DoctorPublic.tsx"));
-const LegacyDoctorRedirect = lazy(() => import("./pages/LegacyDoctorRedirect.tsx"));
-const BrowseDoctors = lazy(() => import("./pages/BrowseDoctors.tsx"));
-const DoctorsNearMe = lazy(() => import("./pages/DoctorsNearMe.tsx"));
-const NotFound = lazy(() => import("./pages/NotFound.tsx"));
-const Blog = lazy(() => import("./pages/Blog.tsx"));
-const BlogPost = lazy(() => import("./pages/BlogPost.tsx"));
-const About = lazy(() => import("./pages/About.tsx"));
-const ForDoctors = lazy(() => import("./pages/ForDoctors.tsx"));
-const Terms = lazy(() => import("./pages/Terms.tsx"));
-const Privacy = lazy(() => import("./pages/Privacy.tsx"));
-const Unsubscribe = lazy(() => import("./pages/Unsubscribe.tsx"));
-const Connect = lazy(() => import("./pages/Connect.tsx"));
-const Alternatives = lazy(() => import("./pages/Alternatives.tsx"));
-const CompetitorAlternative = lazy(() => import("./pages/CompetitorAlternative.tsx"));
-const Hospital = lazy(() => import("./pages/Hospital.tsx"));
-const HospitalPublic = lazy(() => import("./pages/HospitalPublic.tsx"));
-const Labs = lazy(() => import("./pages/Labs.tsx"));
-const LabPublic = lazy(() => import("./pages/LabPublic.tsx"));
-const BookOffline = lazy(() => import("./pages/BookOffline.tsx"));
-const OAuthConsent = lazy(() => import("./pages/OAuthConsent.tsx"));
-const BookingConfirmed = lazy(() => import("./pages/BookingConfirmed.tsx"));
-const ConsultRoom = lazy(() => import("./pages/ConsultRoom.tsx"));
-const Jobs = lazy(() => import("./pages/Jobs.tsx"));
-const MedicalVacancy = lazy(() => import("./pages/MedicalVacancy.tsx"));
-const CollegeJobs = lazy(() => import("./pages/CollegeJobs.tsx"));
-const MBBSJobs = lazy(() => import("./pages/MBBSJobs.tsx"));
-const JuniorResidentJobs = lazy(() => import("./pages/JuniorResidentJobs.tsx"));
-const SeniorResidentJobs = lazy(() => import("./pages/SeniorResidentJobs.tsx"));
-const MedicalOfficerJobs = lazy(() => import("./pages/MedicalOfficerJobs.tsx"));
-const Telemedicine = lazy(() => import("./pages/Telemedicine.tsx"));
-const OnlineConsultation = lazy(() => import("./pages/OnlineConsultation.tsx"));
-const DoctorDirectory = lazy(() => import("./pages/DoctorDirectory.tsx"));
-const HealthAssistant = lazy(() => import("./pages/HealthAssistant.tsx"));
+import Auth from "./pages/Auth.tsx";
+import ResetPassword from "./pages/ResetPassword.tsx";
+import Onboarding from "./pages/Onboarding.tsx";
+import Doctor from "./pages/Doctor.tsx";
+import Patient from "./pages/Patient.tsx";
+import Admin from "./pages/Admin.tsx";
+import DoctorPublic from "./pages/DoctorPublic.tsx";
+import LegacyDoctorRedirect from "./pages/LegacyDoctorRedirect.tsx";
+import BrowseDoctors from "./pages/BrowseDoctors.tsx";
+import DoctorsNearMe from "./pages/DoctorsNearMe.tsx";
+import NotFound from "./pages/NotFound.tsx";
+import Blog from "./pages/Blog.tsx";
+import BlogPost from "./pages/BlogPost.tsx";
+import About from "./pages/About.tsx";
+import ForDoctors from "./pages/ForDoctors.tsx";
+import Terms from "./pages/Terms.tsx";
+import Privacy from "./pages/Privacy.tsx";
+import Grievance from "./pages/Grievance.tsx";
+import Unsubscribe from "./pages/Unsubscribe.tsx";
+import Connect from "./pages/Connect.tsx";
+import Alternatives from "./pages/Alternatives.tsx";
+import CompetitorAlternative from "./pages/CompetitorAlternative.tsx";
+import Hospital from "./pages/Hospital.tsx";
+import HospitalPublic from "./pages/HospitalPublic.tsx";
+import Labs from "./pages/Labs.tsx";
+import LabPublic from "./pages/LabPublic.tsx";
+import BookOffline from "./pages/BookOffline.tsx";
+import OAuthConsent from "./pages/OAuthConsent.tsx";
+import BookingConfirmed from "./pages/BookingConfirmed.tsx";
+import ConsultRoom from "./pages/ConsultRoom.tsx";
+import Jobs from "./pages/Jobs.tsx";
+import MedicalVacancy from "./pages/MedicalVacancy.tsx";
+import CollegeJobs from "./pages/CollegeJobs.tsx";
+import MBBSJobs from "./pages/MBBSJobs.tsx";
+import JuniorResidentJobs from "./pages/JuniorResidentJobs.tsx";
+import SeniorResidentJobs from "./pages/SeniorResidentJobs.tsx";
+import MedicalOfficerJobs from "./pages/MedicalOfficerJobs.tsx";
+import Telemedicine from "./pages/Telemedicine.tsx";
+import OnlineConsultation from "./pages/OnlineConsultation.tsx";
+import DoctorDirectory from "./pages/DoctorDirectory.tsx";
+import HealthAssistant from "./pages/HealthAssistant.tsx";
 
 
 
@@ -77,7 +78,6 @@ const App = () => (
           <div className="pb-[calc(4.75rem+env(safe-area-inset-bottom))] md:pb-0">
           <DoctorApprovalWatcher />
           <ConsultJoinWatcher />
-          <Suspense fallback={<div role="status" className="container min-h-[60vh] pt-28">Loading page…</div>}>
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
@@ -130,6 +130,7 @@ const App = () => (
             <Route path="/about" element={<About />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/privacy" element={<Privacy />} />
+            <Route path="/grievance" element={<Grievance />} />
             <Route path="/unsubscribe" element={<Unsubscribe />} />
             <Route path="/alternatives" element={<Alternatives />} />
             <Route path="/alternatives/:slug" element={<CompetitorAlternative />} />
@@ -137,7 +138,6 @@ const App = () => (
             <Route path="/connect" element={<Connect />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
-          </Suspense>
           </div>
           <FloatingConsultButton />
           <MobileBottomNav />
