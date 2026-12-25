@@ -197,7 +197,7 @@ const DoctorsNearMe = () => {
   return (
     <>
       <Header />
-      <main className="min-h-screen bg-gradient-soft py-12 lg:py-20">
+      <main className="min-h-screen bg-gradient-soft pt-32 pb-12 lg:pb-20">
         <div className="container max-w-5xl">
           <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground mb-4">
             <Link to="/" className="hover:text-foreground">Home</Link>
@@ -208,7 +208,7 @@ const DoctorsNearMe = () => {
           </nav>
 
           <h1 className="font-display text-3xl lg:text-5xl font-semibold tracking-tight">
-            Doctors near me — find the best verified doctor near you
+            Doctors near me — find a doctor near you, registration details on profiles
           </h1>
           <p className="text-muted-foreground mt-3 max-w-2xl">
             Find the best doctor near you. Every profile is verified, shows fees, reviews and availability, and lets you book a video or in-clinic appointment instantly.

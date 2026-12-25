@@ -15,6 +15,7 @@ import { applySeo } from "@/lib/seo";
 import { analytics } from "@/lib/analytics";
 import { doctorPath } from "@/lib/doctorSlug";
 import { doctorSeo } from "@/lib/doctorSeo";
+import { hasValidRegistrationNo, isVerifiedDoctor, scrubBioContacts } from "@/lib/doctorVerification";
 import { slugifyFilter } from "@/lib/seoLanding";
 import { SITE_URL, medicalClinicSchema, organizationSchema } from "@/lib/seoHelpers";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -39,7 +40,7 @@ const buildFaqs = (doc: any) => {
     },
     {
       q: `What is ${name}'s specialty and qualifications?`,
-      a: `${name} specializes in ${specialty}${doc.qualifications ? ` and holds the following qualifications: ${doc.qualifications}` : ""}. ${doc.experience_years ? `With ${doc.experience_years}+ years of experience, ` : ""}${name} is a verified doctor on InstantClinic${doc.registration_no ? ` (Reg. No. ${doc.registration_no})` : ""}${doc.mci_verified ? " and MCI verified" : ""}.`,
+      a: `${name} specializes in ${specialty}${doc.qualifications ? ` and holds the following qualifications: ${doc.qualifications}` : ""}. ${doc.experience_years ? `With ${doc.experience_years}+ years of experience, ` : ""}${isVerifiedDoctor(doc) ? `${name} is a verified doctor on InstantClinic` : `${name} is listed on InstantClinic`}${hasValidRegistrationNo(doc.registration_no) ? ` (Reg. No. ${doc.registration_no}${doc.registration_council ? `, ${doc.registration_council}` : ""})` : " (registration details pending verification)"}.`,
     },
     {
       q: `Where is ${name}'s clinic located?`,
@@ -178,6 +179,18 @@ const DoctorPublic = () => {
         .eq("patient_id", pat.id).eq("doctor_id", id).eq("status", "confirmed")
         .limit(1).maybeSingle();
       if (!appt || cancelled) return;
+      // RPC enforces confirmed-appointment access server-side once the
+      // records-security migration is applied (whatsapp_phone is then not
+      // directly selectable). Fall back to the direct read pre-migration.
+      const { data: contact, error: rpcError } = await (supabase as any)
+        .rpc("get_confirmed_doctor_contact", { _doctor_id: id });
+      if (cancelled) return;
+      const row = Array.isArray(contact) ? contact[0] : contact;
+      if (!rpcError && row) {
+        setConfirmedWa(waDigits(row.whatsapp_phone, row.profile_phone));
+        return;
+      }
+      if (!rpcError) return; // RPC exists but no access / no contact row
       const { data: d } = await supabase.from("doctors").select("user_id, whatsapp_phone").eq("id", id).maybeSingle();
       if (!d || cancelled) return;
       let phone: string | null = null;
@@ -263,7 +276,7 @@ const DoctorPublic = () => {
                 ? <img src={doctor.photo_url} alt={name} className="h-full w-full object-cover" />
                 : <div className="grid h-full place-items-center bg-gradient-hero text-primary-foreground"><Stethoscope className="h-12 w-12 sm:h-20 sm:w-20" /></div>}
             </div>
-            {(doctor.mci_verified || doctor.registration_no) && (
+            {isVerifiedDoctor(doctor) && (
               <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-emerald-800 px-2 py-1 text-[10px] sm:text-xs font-semibold text-white shadow"><ShieldCheck className="h-4 w-4" /> Verified Doctor</span>
             )}
           </div>
@@ -275,14 +288,14 @@ const DoctorPublic = () => {
               {doctor.experience_years ? (
                 <div className="flex items-center gap-2 text-left"><User className="h-6 w-6 text-emerald-800" /><div><div className="font-bold leading-none">{doctor.experience_years}+</div><div className="text-xs text-muted-foreground mt-1">Years Experience</div></div></div>
               ) : null}
-              {doctor.mci_verified ? (
-                <div className="flex items-center gap-2 text-left"><BadgeCheck className="h-6 w-6 text-emerald-800" /><div><div className="font-bold leading-none">MCI</div><div className="text-xs text-muted-foreground mt-1">Verified</div></div></div>
+              {isVerifiedDoctor(doctor) ? (
+                <div className="flex items-center gap-2 text-left"><BadgeCheck className="h-6 w-6 text-emerald-800" /><div><div className="font-bold leading-none">Registration</div><div className="text-xs text-muted-foreground mt-1">Verified</div></div></div>
               ) : null}
               {city ? (
                 <div className="flex items-center gap-2 text-left"><MapPin className="h-6 w-6 text-emerald-800" /><div><div className="font-bold leading-none">{city}</div><div className="text-xs text-muted-foreground mt-1">Practice City</div></div></div>
               ) : null}
             </div>
-            <p className="sr-only">Book an online video or in-clinic consultation with {name}{doctor.specialty ? `, ${doctor.specialty}` : ""}{doctor.address ? ` in ${doctor.address}` : ""}. Verified doctor on InstantClinic.</p>
+            <p className="sr-only">Book an online video or in-clinic consultation with {name}{doctor.specialty ? `, ${doctor.specialty}` : ""}{doctor.address ? ` in ${doctor.address}` : ""}. {isVerifiedDoctor(doctor) ? "Verified doctor on InstantClinic." : "Doctor on InstantClinic."}</p>
           </div>
         </div>
 
@@ -306,10 +319,10 @@ const DoctorPublic = () => {
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
           <section id="overview" className={`${section} lg:col-span-2`}>
             <h2 className="flex items-center gap-2 font-display text-xl font-bold"><User className="h-5 w-5 text-emerald-800" /> About Doctor</h2>
-            {doctor.bio ? (
+            {scrubBioContacts(doctor.bio) ? (
               <>
-                <p className={`mt-3 leading-relaxed text-foreground/85 ${bioOpen ? "" : "line-clamp-4"}`}>{doctor.bio}</p>
-                {doctor.bio.length > 280 && <button onClick={() => setBioOpen(!bioOpen)} className="mt-2 font-semibold text-emerald-800">{bioOpen ? "Read less" : "Read more"}</button>}
+                <p className={`mt-3 leading-relaxed text-foreground/85 ${bioOpen ? "" : "line-clamp-4"}`}>{scrubBioContacts(doctor.bio)}</p>
+                {scrubBioContacts(doctor.bio).length > 280 && <button onClick={() => setBioOpen(!bioOpen)} className="mt-2 font-semibold text-emerald-800">{bioOpen ? "Read less" : "Read more"}</button>}
               </>
             ) : <p className="mt-3 text-muted-foreground">{name}{doctor.specialty ? ` is a ${doctor.specialty} doctor` : " is a doctor"} on InstantClinic. Book an online consultation to discuss your health concern.</p>}
           </section>
@@ -331,13 +344,19 @@ const DoctorPublic = () => {
             </section>
           )}
 
-          {(doctor.registration_no || doctor.mci_verified) && (
-            <section className={section}>
-              <h2 className="flex items-center gap-2 font-display text-xl font-bold"><BadgeCheck className="h-6 w-6 text-emerald-800" /> Registration</h2>
-              {doctor.mci_verified && <p className="mt-3 text-[15px]">MCI Verified</p>}
-              {doctor.registration_no && <span className="mt-3 inline-flex items-center gap-2 rounded-full bg-emerald-100 px-4 py-2 font-bold text-emerald-900"><ShieldCheck className="h-5 w-5" /> {doctor.registration_no}</span>}
-            </section>
-          )}
+          <section className={section}>
+            <h2 className="flex items-center gap-2 font-display text-xl font-bold"><BadgeCheck className="h-6 w-6 text-emerald-800" /> Registration</h2>
+            {hasValidRegistrationNo(doctor.registration_no) ? (
+              <>
+                <span className="mt-3 inline-flex items-center gap-2 rounded-full bg-emerald-100 px-4 py-2 font-bold text-emerald-900"><ShieldCheck className="h-5 w-5" /> Reg. No. {doctor.registration_no}{doctor.registration_council ? ` — ${doctor.registration_council}` : ""}</span>
+                {isVerifiedDoctor(doctor)
+                  ? <p className="mt-3 text-[15px]">Registration verified{doctor.verified_at ? ` on ${new Date(doctor.verified_at).toLocaleDateString("en-IN")}` : ""}.</p>
+                  : <p className="mt-3 text-[15px] text-muted-foreground">Registration details pending verification.</p>}
+              </>
+            ) : (
+              <p className="mt-3 text-[15px] text-muted-foreground">Registration details pending verification.</p>
+            )}
+          </section>
 
           <section className={`${section} lg:col-span-2`}>
             <h2 className="flex items-center gap-2 font-display text-xl font-bold"><IndianRupee className="h-6 w-6 text-emerald-800" /> Consultation</h2>
@@ -390,7 +409,7 @@ const DoctorPublic = () => {
         <nav className="mt-6 flex flex-wrap gap-3 text-sm" aria-label="Related doctors">
           {doctor.specialty && <Link to={`/doctors/specialty/${slugifyFilter(doctor.specialty)}`} className="text-primary hover:underline">More {doctor.specialty} doctors</Link>}
           {city && <Link to={`/doctors/in/${slugifyFilter(city)}`} className="text-primary hover:underline">Doctors in {city}</Link>}
-          <Link to="/doctors" className="text-primary hover:underline">All verified doctors</Link>
+          <Link to="/doctors" className="text-primary hover:underline">All doctors</Link>
           <Link to="/online-consultation" className="text-primary hover:underline">Online consultation</Link>
         </nav>
         <DoctorRecruitCta className="mt-8" />

@@ -26,7 +26,7 @@ const benefits = [
   {
     icon: IndianRupee,
     title: "Free listing, no monthly subscription",
-    body: "Create a verified profile and start receiving appointments without paying platform subscription fees.",
+    body: "Create a profile with your registration details and start receiving appointments without paying platform subscription fees.",
   },
   {
     icon: Video,
@@ -157,7 +157,7 @@ const ForDoctors = () => {
             Grow your practice online — free doctor listing in India
           </h1>
           <p className="text-lg text-muted-foreground leading-relaxed max-w-3xl mx-auto">
-            InstantClinic gives verified doctors a free, SEO-optimised profile, online and in-clinic appointment
+            InstantClinic gives doctors a free, SEO-optimised profile, online and in-clinic appointment
             booking, secure in-site video consultations, PDF prescriptions and a real-time token queue — with no monthly
             subscription.
           </p>

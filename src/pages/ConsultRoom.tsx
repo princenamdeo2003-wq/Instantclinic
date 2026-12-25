@@ -4,7 +4,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Loader2, Mic, MicOff, Video, VideoOff, PhoneOff, ShieldCheck, ArrowLeft } from "lucide-react";
+import { Loader2, Mic, MicOff, Video, VideoOff, PhoneOff, ShieldCheck, ArrowLeft, PhoneCall } from "lucide-react";
+import { ConsentGate, NotForEmergenciesNote } from "@/components/ConsentGate";
+import { EMPTY_CONSENT, isConsentComplete, recordConsent, type ConsentState } from "@/lib/consent";
 import { format } from "date-fns";
 import {
   HELLO_INTERVAL_MS,
@@ -41,7 +43,7 @@ import {
 //   strict corporate/NAT networks may fail — the UI says so honestly.
 
 type Role = ConsultRole;
-type Phase = "checking" | "denied" | "waiting" | "connecting" | "live" | "ended" | "error";
+type Phase = "checking" | "lobby" | "denied" | "waiting" | "connecting" | "live" | "ended" | "error";
 
 // TURN (relay for strict NAT / rural CGNAT) is env-configurable: set
 // VITE_TURN_URLS / VITE_TURN_USERNAME / VITE_TURN_CREDENTIAL (Metered free
@@ -63,6 +65,10 @@ export default function ConsultRoom() {
   const [muted, setMuted] = useState(false);
   const [camOff, setCamOff] = useState(false);
   const [scheduledAt, setScheduledAt] = useState<string | null>(null);
+  // Pre-join lobby: camera/mic are only requested after the participant
+  // ticks consent and explicitly taps "Join call" (no auto-join on mount).
+  const [joined, setJoined] = useState(false);
+  const [consent, setConsent] = useState<ConsentState>(EMPTY_CONSENT);
 
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const remoteVideoRef = useRef<HTMLVideoElement>(null);
@@ -177,7 +183,17 @@ export default function ConsultRoom() {
         if (!cancelled && prof?.full_name) setPeerName(myRole === "doctor" ? prof.full_name : `Dr. ${prof.full_name.replace(/^Dr\.?\s+/i, "")}`);
       }
 
-      // 2) Camera/mic (browser permission).
+      // 2) Pre-join lobby: explicit Join + consent before any camera/mic
+      // access or signaling. The effect re-runs once `joined` flips.
+      if (!joined) {
+        if (!cancelled) {
+          setPhase("lobby");
+          setMessage("Ready to join your consultation?");
+        }
+        return;
+      }
+
+      // 3) Camera/mic (browser permission).
       let stream: MediaStream;
       try {
         try { stream = await navigator.mediaDevices.getUserMedia(LOW_BW_MEDIA); }
@@ -198,7 +214,7 @@ export default function ConsultRoom() {
       void (supabase.rpc as any)("notify_consult_join", { p_appointment_id: appointmentId }).then(() => {}, () => {});
       setMessage(myRole === "doctor" ? "Waiting for the patient to join…" : "Waiting for the doctor to join…");
 
-      // 3) Peer connection + negotiation.
+      // 4) Peer connection + negotiation.
       // Robustness (2026-12-25, second stuck report "both joined,
       // Connection: new"): SDP is sent as PLAIN {type,sdp} strings (never a
       // live RTCSessionDescription object), signals are accepted from the
@@ -521,7 +537,26 @@ export default function ConsultRoom() {
 
     return () => { cancelled = true; cleanup(false); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [appointmentId, user?.id, authLoading]);
+  }, [appointmentId, user?.id, authLoading, joined]);
+
+  const canJoin =
+    role === "doctor"
+      ? consent.telemedicine && consent.privacy
+      : isConsentComplete(consent);
+
+  const joinCall = () => {
+    if (!canJoin || !user) return;
+    // Record video-call consent; graceful local fallback, never blocks join.
+    void recordConsent({
+      userId: user.id,
+      appointmentId: appointmentId ?? null,
+      consentType: "video_call",
+      guardianDeclaration: consent.guardian,
+    });
+    setPhase("checking");
+    setMessage("Joining secure call…");
+    setJoined(true);
+  };
 
   const toggleMute = () => {
     const track = localStreamRef.current?.getAudioTracks()[0];
@@ -551,6 +586,13 @@ export default function ConsultRoom() {
             {scheduledAt && <> · {format(new Date(scheduledAt), "MMM d, h:mm a")}</>}
           </div>
         </div>
+        <a
+          href="tel:112"
+          className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-500"
+          aria-label="Emergency? Call 112"
+        >
+          <PhoneCall className="w-3.5 h-3.5" /> Emergency 112
+        </a>
       </div>
 
       <div className="relative flex-1 mx-3 mb-3 rounded-3xl overflow-hidden bg-neutral-900">
@@ -561,6 +603,36 @@ export default function ConsultRoom() {
               <Loader2 className="w-8 h-8 animate-spin text-emerald-400" />
             )}
             <p className="text-base font-medium">{message}</p>
+            {phase === "lobby" && (
+              <div className="w-full max-w-md space-y-3 overflow-y-auto max-h-[70dvh] pr-1">
+                <p className="text-sm text-white/70">
+                  {role === "doctor"
+                    ? `You are joining as the doctor. ${peerName} will join this secure in-site call. It is not recorded by default.`
+                    : `You are joining a secure in-site video consultation with ${peerName}. It is not recorded by default. Your camera and microphone turn on only after you tap Join.`}
+                </p>
+                <NotForEmergenciesNote dark />
+                <ConsentGate
+                  value={consent}
+                  onChange={setConsent}
+                  idPrefix="consult-consent"
+                  showMarketing={false}
+                  showGuardian={role !== "doctor"}
+                  dark
+                />
+                <Button
+                  variant="hero"
+                  size="lg"
+                  className="w-full rounded-full"
+                  disabled={!canJoin}
+                  onClick={joinCall}
+                >
+                  Join call
+                </Button>
+                {!canJoin && (
+                  <p className="text-xs text-white/50">Tick the consent boxes above to join.</p>
+                )}
+              </div>
+            )}
             {phase === "waiting" && !peerPresent && <p className="text-sm text-white/60">Keep this page open. {peerName} will appear here automatically.</p>}
             {(phase === "waiting" || phase === "connecting") && peerPresent && (
               <p className="text-sm text-emerald-300">{peerName} joined — connecting secure call…</p>

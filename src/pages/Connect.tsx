@@ -74,7 +74,7 @@ const Connect = () => {
     <div className="min-h-screen flex flex-col">
       <Header />
       <main className="flex-1">
-        <section className="container mx-auto px-4 py-12 md:py-16 max-w-3xl">
+        <section className="container mx-auto px-4 pt-32 pb-12 md:pb-16 max-w-3xl">
           <div className="flex items-center gap-2 text-primary mb-3">
             <Bot className="w-5 h-5" />
             <span className="text-sm font-medium">Agent integrations</span>

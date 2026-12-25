@@ -397,7 +397,7 @@ const Hospital = () => {
                     </Button>
                   </div>
                 ))}
-                {!results.length && <p className="text-sm text-muted-foreground">Search to list verified doctors on InstantClinic.</p>}
+                {!results.length && <p className="text-sm text-muted-foreground">Search to list doctors on InstantClinic.</p>}
               </div>
             </Card>
 

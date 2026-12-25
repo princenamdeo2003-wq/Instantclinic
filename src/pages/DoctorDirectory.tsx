@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { applySeo } from "@/lib/seo";
 import { organizationSchema, websiteSchema, breadcrumbSchema } from "@/lib/seoHelpers";
 import { doctorPath } from "@/lib/doctorSlug";
+import { isVerifiedDoctor } from "@/lib/doctorVerification";
 
 import Header from "@/components/site/Header";
 import LocalCities, { localSeoKeywords } from "@/components/site/LocalCities";
@@ -29,6 +30,8 @@ type DirectoryDoctor = {
   qualifications: string | null;
   experience_years: number | null;
   mci_verified: boolean | null;
+  registration_no?: string | null;
+  verification_status?: string | null;
 };
 
 const DoctorDirectory = () => {
@@ -56,9 +59,9 @@ const DoctorDirectory = () => {
 
   useEffect(() => {
     applySeo({
-      title: "Doctor Directory — All Verified Doctors | InstantClinic",
+      title: "Doctor Directory — Doctors on InstantClinic | InstantClinic",
       description:
-        "Consult a doctor near you or an online doctor in your city. Browse verified doctors across India with photos, specialties and fees. Book online or in-clinic.",
+        "Consult a doctor near you or an online doctor in your city. Browse doctors across India with photos, specialties and fees. Book online or in-clinic.",
       canonical: PAGE_URL,
       image: `${SITE}/og-image.jpg`,
       imageWidth: 1200,
@@ -87,7 +90,7 @@ const DoctorDirectory = () => {
           name: "Doctor Directory — InstantClinic",
           url: PAGE_URL,
           description:
-            "Complete directory of verified doctors on InstantClinic with photos, specialties, fees and direct booking links.",
+            "Directory of doctors on InstantClinic with photos, specialties, fees and direct booking links. Verified badges mark profiles whose registration we have verified.",
           isPartOf: { "@type": "WebSite", name: "InstantClinic", url: SITE },
         },
       ],
@@ -97,7 +100,7 @@ const DoctorDirectory = () => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <main className="container mx-auto max-w-6xl px-4 py-8">
+      <main className="container mx-auto max-w-6xl px-4 pt-32 pb-8">
         <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
           <ol className="flex items-center gap-1.5">
             <li>
@@ -113,9 +116,10 @@ const DoctorDirectory = () => {
             Doctor Directory
           </h1>
           <p className="mt-2 max-w-2xl text-muted-foreground">
-            Every verified doctor on InstantClinic — with photo, specialty,
-            consultation fee and a direct booking link. All doctors are
-            manually verified before their profile goes live.
+            Doctors on InstantClinic — with photo, specialty, consultation
+            fee and a direct booking link. A Verified badge means we have
+            verified that doctor's registration; profiles without it are
+            still pending verification.
           </p>
           <div className="relative mt-5 max-w-md">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -163,7 +167,7 @@ const DoctorDirectory = () => {
                           </p>
                         )}
                         <div className="mt-1.5 flex flex-wrap gap-1.5">
-                          {d.mci_verified && (
+                          {isVerifiedDoctor(d) && (
                             <Badge variant="secondary" className="gap-1 text-xs">
                               <BadgeCheck className="h-3 w-3" /> Verified
                             </Badge>

@@ -155,7 +155,7 @@ const HospitalPublic = () => {
   return (
     <main className="min-h-screen bg-background">
       <Header />
-      <section className="pt-28 pb-12">
+      <section className="pt-32 pb-12">
         <div className="container max-w-4xl">
           <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground mb-4">
             <Link to="/" className="hover:text-foreground">Home</Link>{" / "}

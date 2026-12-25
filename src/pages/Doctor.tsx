@@ -27,6 +27,7 @@ import { DoctorPhotoUpload } from "@/components/DoctorPhotoUpload";
 import { PaymentQRUpload } from "@/components/PaymentQRUpload";
 import { DoctorAvailability } from "@/components/DoctorAvailability";
 import { PatientRecordsViewer } from "@/components/PatientRecordsViewer";
+import { fetchMyDoctorWhatsapp } from "@/lib/doctorContact";
 
 type DoctorRow = {
   id: string; user_id: string; registration_no: string; qualifications: string;
@@ -82,8 +83,9 @@ const ProfileTab = () => {
   useEffect(() => {
     if (!user) return;
     (async () => {
-      const [{ data: d }, { data: p }] = await Promise.all([
-        supabase.from("doctors").select("*").eq("user_id", user.id).maybeSingle(),
+      const [{ data: d }, whatsappPhone, { data: p }] = await Promise.all([
+        supabase.from("doctors").select("id, user_id, registration_no, qualifications, specialty, address, bio, consultation_fee, status, photo_url, slot_minutes, clinic_map_url, clinic_visit_hours, experience_years, mci_verified, instagram_url, facebook_url, youtube_url").eq("user_id", user.id).maybeSingle(),
+        fetchMyDoctorWhatsapp(user.id),
         supabase.from("profiles").select("full_name, phone").eq("user_id", user.id).maybeSingle(),
       ]);
       if (d) {
@@ -94,6 +96,7 @@ const ProfileTab = () => {
           .maybeSingle();
         setDoctor({
           ...(d as any),
+          whatsapp_phone: whatsappPhone,
           upi_id: pay?.upi_id ?? null,
           payment_qr_url: pay?.payment_qr_url ?? null,
         } as DoctorRow);
@@ -151,10 +154,10 @@ const ProfileTab = () => {
       if (error) toast.error(error.message);
       else toast.success("Profile updated");
     } else {
-      const { data, error } = await supabase.from("doctors").insert({ user_id: user.id, ...payload }).select().maybeSingle();
+      const { data, error } = await supabase.from("doctors").insert({ user_id: user.id, ...payload }).select("id, user_id, registration_no, qualifications, specialty, address, bio, consultation_fee, status, photo_url, slot_minutes, clinic_map_url, clinic_visit_hours, experience_years, mci_verified, instagram_url, facebook_url, youtube_url").maybeSingle();
       if (error) toast.error(error.message);
       else if (data) {
-        setDoctor({ ...(data as any), upi_id: null, payment_qr_url: null } as DoctorRow);
+        setDoctor({ ...(data as any), whatsapp_phone: payload.whatsapp_phone, upi_id: null, payment_qr_url: null } as DoctorRow);
         toast.success("Profile created — pending admin approval");
       }
     }
