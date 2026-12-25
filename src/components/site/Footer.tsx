@@ -1,5 +1,6 @@
 import logo from "@/assets/logo.jpeg";
 import { Link } from "react-router-dom";
+import { CLINIC_NAP } from "@/components/site/LocalBusinessCard";
 
 // Only specialties and practice cities that have approved doctors, so no link leads to an empty page.
 const SPECIALTIES = ["Endocrinology", "General Physician", "Internal Medicine", "ENT", "Homeopathy"];
@@ -20,6 +21,15 @@ const Footer = () => (
           <p className="mt-5 text-background/80 max-w-sm leading-relaxed">
             Browse doctors for online consultations and in-clinic appointments across India. Availability depends on each doctor’s listed schedule.
           </p>
+          <address className="mt-4 not-italic text-sm text-background/80 leading-relaxed">
+            {CLINIC_NAP.street}, {CLINIC_NAP.city}, {CLINIC_NAP.region}, {CLINIC_NAP.country}
+            <br />
+            <a href={`tel:${CLINIC_NAP.phone}`} className="underline hover:text-background transition-smooth">{CLINIC_NAP.phoneDisplay}</a>
+            {" · "}
+            <a href={CLINIC_NAP.mapUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-background transition-smooth">View on Google Maps</a>
+            <br />
+            {CLINIC_NAP.hours}
+          </address>
           <p className="mt-4 text-sm text-background/80">
             Contact:{" "}
             <a href="mailto:instantclinic@instantclinic.online" className="underline hover:text-background transition-smooth">
@@ -69,15 +79,18 @@ const Footer = () => (
             <li><Link to="/doctors/near-me" className="text-background/80 hover:text-background transition-smooth text-sm">Best doctor near me</Link></li>
             <li><Link to="/telemedicine" className="text-background/80 hover:text-background transition-smooth text-sm">Telemedicine in India</Link></li>
             <li><Link to="/online-consultation" className="text-background/80 hover:text-background transition-smooth text-sm">Online doctor consultation</Link></li>
-            <li><Link to="/#how" className="text-background/80 hover:text-background transition-smooth text-sm">How it works</Link></li>
+            <li><Link to="/online-consultation" className="text-background/80 hover:text-background transition-smooth text-sm">How it works</Link></li>
             <li><Link to="/alternatives" className="text-background/80 hover:text-background transition-smooth text-sm">Compare with other apps</Link></li>
             <li><Link to="/blog" className="text-background/80 hover:text-background transition-smooth text-sm">Health blog</Link></li>
-            <li><Link to="/#awareness" className="text-background/80 hover:text-background transition-smooth text-sm">Health awareness</Link></li>
+            <li><Link to="/blog" className="text-background/80 hover:text-background transition-smooth text-sm">Health awareness</Link></li>
             <li><Link to="/jobs" className="text-background/80 hover:text-background transition-smooth text-sm">Medical vacancy</Link></li>
             <li><Link to="/privacy" className="text-background/80 hover:text-background transition-smooth text-sm">Privacy</Link></li>
-            <li><Link to="/#faq" className="text-background/80 hover:text-background transition-smooth text-sm">FAQ</Link></li>
+            <li><Link to="/online-consultation" className="text-background/80 hover:text-background transition-smooth text-sm">FAQ</Link></li>
             <li><Link to="/health-assistant" className="text-background/80 hover:text-background transition-smooth text-sm">AI Health Assistant</Link></li>
             <li><Link to="/connect" className="text-background/80 hover:text-background transition-smooth text-sm">Connect AI assistant</Link></li>
+            <li><Link to="/doctors/in/bhopal" className="text-background/80 hover:text-background transition-smooth text-sm">Online doctor in Bhopal</Link></li>
+            <li><Link to="/doctors/specialty/endocrinology" className="text-background/80 hover:text-background transition-smooth text-sm">Diabetes & thyroid specialist</Link></li>
+            <li><Link to="/practo-alternative" className="text-background/80 hover:text-background transition-smooth text-sm">Practo alternative</Link></li>
             <li><Link to="/auth" className="text-background/80 hover:text-background transition-smooth text-sm">Sign in</Link></li>
           </ul>
 

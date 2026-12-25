@@ -274,9 +274,6 @@ const HomeApp = () => {
             <h2 className="font-display text-lg font-bold tracking-tight sm:text-2xl">
               Our Registered Hospitals on <span className="text-emerald-700">InstantClinic</span>
             </h2>
-            <a href="#hospitals" className="flex shrink-0 items-center gap-1 text-sm font-semibold text-emerald-700 hover:underline">
-              See More <ArrowRight className="h-4 w-4" />
-            </a>
           </div>
           {hospitals.length === 0 && hospitalsLoaded ? (
             <p className="py-6 text-center text-sm text-muted-foreground">
