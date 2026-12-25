@@ -17,6 +17,7 @@ import { extractPracticeCity } from "./src/lib/practiceCities";
 import { hospitalSeo, hospitalPath } from "./src/lib/hospitalSeo";
 import { labSeo, labPath, isLabDoctor, doctorToLab } from "./src/lib/labSeo";
 import { COMPETITORS, type Competitor } from "./src/lib/competitors";
+import { ENTITY_FACTS, GEO_FAQS, buildLlmsTxt, founderSchema } from "./src/lib/geoContent";
 
 /** Publishing rejects builds over 50,000 files; stay far below it. */
 const MAX_PRERENDER_PAGES = Number(process.env.MAX_PRERENDER_PAGES ?? 300);
@@ -318,12 +319,21 @@ export const buildPages = (docs: Doc[] | null, hospitals: { hospital: Doc; docto
   const pages: Page[] = [
     simplePage(PAGE_META.doctors, "Doctors", "Find a doctor near you — verified doctors across India",
       "Browse doctor profiles across India, compare fees and check appointment availability.", doctorList(docs ?? [])),
-    simplePage(PAGE_META.onlineConsultation, "Online Consultation",
+    { ...simplePage(PAGE_META.onlineConsultation, "Online Consultation",
       "Online doctor consultation in India — browse doctors and available appointment slots",
       "Compare verified doctors, consultation fees and available appointment times in India. Prepare your symptoms and medical records, then consult by video or WhatsApp. Your doctor will advise whether online care is suitable and whether you need a prescription or an in-person visit.",
-      `<p class="mt-4"><a href="/doctors">Verified doctors dekhiye</a></p>`),
+      `<p class="mt-4"><a href="/doctors">Verified doctors dekhiye</a> · <a href="/practo-alternative">Practo alternative</a> · <a href="/doctors/in/bhopal">Doctors in Bhopal</a></p>${faqHtml(GEO_FAQS)}`), jsonLd: [breadcrumbListSchema([{ name: "Home", path: "/" }, { name: "Online Consultation", path: "/online-consultation" }]), faqSchema(GEO_FAQS)] },
     simplePage(PAGE_META.forDoctors, "For doctors", "Grow your practice online — free doctor listing in India",
       "InstantClinic gives verified doctors a free, SEO-optimised profile, online and in-clinic appointment booking, WhatsApp video consultations, PDF prescriptions and a real-time token queue — with no monthly subscription."),
+    { path: "/about", title: "About InstantClinic | Verified Online Doctors in India",
+      description: "Founded by Dr Prince Namdeo (MBBS, GMC Bhopal), InstantClinic helps patients in India find verified doctors, hospitals and labs and book online or in-clinic appointments with the fee shown upfront.",
+      jsonLd: [breadcrumbListSchema([{ name: "Home", path: "/" }, { name: "About", path: "/about" }]),
+        { "@context": "https://schema.org", "@type": "AboutPage", name: "About InstantClinic", url: `${SITE}/about`,
+          mainEntity: { "@type": "Organization", "@id": `${SITE}/#organization`, name: "InstantClinic", alternateName: ENTITY_FACTS.alternateName, url: SITE,
+            email: ENTITY_FACTS.email, sameAs: [ENTITY_FACTS.instagram], founder: founderSchema, description: ENTITY_FACTS.summary,
+            identifier: { "@type": "PropertyValue", name: "MSME Udyam Registration Number", value: ENTITY_FACTS.udyam } } },
+        faqSchema(GEO_FAQS)],
+      body: wrap(`${crumbs([{ name: "Home", path: "/" }, { name: "About" }])}<h1 class="font-display text-3xl font-semibold">About InstantClinic</h1><p class="mt-3 text-muted-foreground">${esc(ENTITY_FACTS.summary)}</p><ul class="mt-6 space-y-2"><li>Founder: ${esc(ENTITY_FACTS.founder.name)} (${esc(ENTITY_FACTS.founder.credentials)}) — ${esc(ENTITY_FACTS.founder.role)}. <a href="${ENTITY_FACTS.founder.profileUrl}">Doctor profile</a></li><li>MSME Udyam registration: ${ENTITY_FACTS.udyam}</li><li>Contact: ${ENTITY_FACTS.email}</li><li>Patients: verified doctors, hospitals and diagnostic labs; fee shown before booking; secure in-site video consultation or in-clinic visit; Hindi and English.</li><li>Doctors: free verified listing; doctors set their own fee.</li></ul><p class="mt-6"><a href="/doctors">Verified doctors</a> · <a href="/online-consultation">Online consultation</a> · <a href="/practo-alternative">Practo alternative</a> · <a href="/labs">Diagnostic labs</a></p>${faqHtml(GEO_FAQS)}`) },
     landingPage(BHOPAL_LANDING, bhopal),
     landingPage(ENDOCRINOLOGY_LANDING, endo),
     ...(docs ?? []).filter((d) => d.id && d.full_name).map(profilePage),
@@ -391,6 +401,14 @@ export const prerenderPlugin = (): Plugin => {
       } catch (e) {
         config.logger.warn(`[prerender] sitemap regeneration failed: ${e}`);
       }
+      // llms.txt for AI assistants (ChatGPT/Gemini/Perplexity/Claude):
+      // entity facts + every real listed doctor/hospital/lab, regenerated
+      // each build so new listings are citable without a manual edit.
+      try {
+        const llmsLabs = [...labs]; for (const d of (docs ?? []).filter(isLabDoctor)) { const m = doctorToLab(d); if (!llmsLabs.some((l) => l.id === m.id)) llmsLabs.push(m); }
+        fs.writeFileSync(path.join(outDir, "llms.txt"), buildLlmsTxt(docs ?? [], hospitals, llmsLabs));
+        config.logger.info("[prerender] llms.txt written");
+      } catch (e) { config.logger.warn(`[prerender] llms.txt failed: ${e}`); }
       config.logger.info(`[prerender] wrote ${pages.length} static pages`);
     },
   };
