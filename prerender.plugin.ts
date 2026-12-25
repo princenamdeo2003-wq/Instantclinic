@@ -65,7 +65,7 @@ const landingPage = (lp: LandingPage, docs: Doc[] | null): Page => {
     })
     .join("");
   const empty = docs && docs.length === 0
-    ? `<p class="mt-8">Is page ke liye abhi koi verified doctor listed nahi hai. <a href="/doctors">Baaki doctors dekhiye</a>.</p>`
+    ? `<p class="mt-8">Is page ke liye abhi koi doctor listed nahi hai. <a href="/doctors">Baaki doctors dekhiye</a>.</p>`
     : "";
   return {
     path: lp.path,
@@ -108,7 +108,7 @@ const profilePage = (d: Doc): Page => {
         d.qualifications && `Qualifications: ${d.qualifications}`,
         d.address && `Practice address: ${d.address}`,
         fee && `Consultation fee: ${fee}`,
-      ].filter(Boolean).map((t) => `<li>${esc(t)}</li>`).join("")}</ul>${d.bio ? `<p class="mt-4">${esc(d.bio)}</p>` : `<p class="mt-4">${esc(seo.name)}${d.qualifications ? ` (${esc(d.qualifications)})` : ""} is a verified ${d.specialty ? `${esc(d.specialty)} doctor` : "doctor"}${seo.city ? ` in ${esc(seo.city)}` : ""} on InstantClinic. Book an online video consultation or an in-clinic visit from this profile.</p>`}<nav class="mt-8 flex flex-wrap gap-3" aria-label="Related doctors">${d.specialty ? `<a href="/doctors/specialty/${specSlug}">More ${esc(d.specialty)} doctors</a>` : ""}${seo.city ? `<a href="/doctors/in/${slugifyFilter(seo.city)}">Doctors in ${esc(seo.city)}</a>` : ""}<a href="/doctors">All verified doctors</a><a href="/online-consultation">Online consultation</a></nav>`,
+      ].filter(Boolean).map((t) => `<li>${esc(t)}</li>`).join("")}</ul>${d.bio ? `<p class="mt-4">${esc(d.bio)}</p>` : `<p class="mt-4">${esc(seo.name)}${d.qualifications ? ` (${esc(d.qualifications)})` : ""} is a ${d.specialty ? `${esc(d.specialty)} doctor` : "doctor"}${seo.city ? ` in ${esc(seo.city)}` : ""} on InstantClinic. Registration details are shown on this profile; a verified badge appears where registration is checked. Book an online video consultation or an in-clinic visit from this profile.</p>`}<nav class="mt-8 flex flex-wrap gap-3" aria-label="Related doctors">${d.specialty ? `<a href="/doctors/specialty/${specSlug}">More ${esc(d.specialty)} doctors</a>` : ""}${seo.city ? `<a href="/doctors/in/${slugifyFilter(seo.city)}">Doctors in ${esc(seo.city)}</a>` : ""}<a href="/doctors">All doctors</a><a href="/online-consultation">Online consultation</a></nav>`,
     ),
   };
 };
@@ -134,7 +134,7 @@ const hospitalPage = (h: Doc, docs: Doc[]): Page => {
     // prerendered hospital page with "Facility not found" / noindex.
     headExtra: `<script type="application/json" id="hospital-prerender-data">${JSON.stringify({ hospital: h, doctors: docs }).replace(/</g, "\\u003c")}</script>`,
     body: wrap(
-      `${crumbs(trail.map((t, i) => (i === trail.length - 1 ? { name: t.name } : t)))}<h1 class="font-display text-3xl font-semibold">${esc(h.name)}${h.city ? ` — ${esc(seo.kindLabel)} in ${esc(h.city)}` : ""}</h1><p class="mt-3 text-muted-foreground">${esc(seo.description)}</p>${h.address ? `<p class="mt-4">${esc([h.address, h.city].filter(Boolean).join(", "))}</p>` : ""}${h.description && h.description !== seo.description ? `<p class="mt-4">${esc(h.description)}</p>` : ""}${docs.length ? `<h2 class="font-display text-2xl font-semibold mt-10 mb-3">Doctors at ${esc(h.name)}</h2>${doctorList(docs)}` : ""}${specLinks ? `<h2 class="font-display text-2xl font-semibold mt-10 mb-3">Specialties</h2><ul class="flex flex-wrap gap-3">${specLinks}</ul>` : ""}<nav class="mt-8 flex flex-wrap gap-3" aria-label="Related">${h.city ? `<a href="/doctors/in/${slugifyFilter(h.city)}">Doctors in ${esc(h.city)}</a>` : ""}<a href="/doctors">All verified doctors</a><a href="/online-consultation">Online consultation</a></nav>`,
+      `${crumbs(trail.map((t, i) => (i === trail.length - 1 ? { name: t.name } : t)))}<h1 class="font-display text-3xl font-semibold">${esc(h.name)}${h.city ? ` — ${esc(seo.kindLabel)} in ${esc(h.city)}` : ""}</h1><p class="mt-3 text-muted-foreground">${esc(seo.description)}</p>${h.address ? `<p class="mt-4">${esc([h.address, h.city].filter(Boolean).join(", "))}</p>` : ""}${h.description && h.description !== seo.description ? `<p class="mt-4">${esc(h.description)}</p>` : ""}${docs.length ? `<h2 class="font-display text-2xl font-semibold mt-10 mb-3">Doctors at ${esc(h.name)}</h2>${doctorList(docs)}` : ""}${specLinks ? `<h2 class="font-display text-2xl font-semibold mt-10 mb-3">Specialties</h2><ul class="flex flex-wrap gap-3">${specLinks}</ul>` : ""}<nav class="mt-8 flex flex-wrap gap-3" aria-label="Related">${h.city ? `<a href="/doctors/in/${slugifyFilter(h.city)}">Doctors in ${esc(h.city)}</a>` : ""}<a href="/doctors">All doctors</a><a href="/online-consultation">Online consultation</a></nav>`,
     ),
   };
 };
@@ -222,12 +222,12 @@ const competitorPage = (c: Competitor): Page => {
   const rows = c.differences.map((d) => `<tr><td>${esc(d.label)}</td><td>${esc(d.them)}</td><td>${esc(d.us)}</td></tr>`).join("");
   return {
     path, title,
-    description: `Looking for a ${c.name} alternative in India? InstantClinic: verified doctors, Hindi-friendly online consultation, doctor sets own fee, hospitals and labs listed. Honest comparison inside.`,
+    description: `Looking for a ${c.name} alternative in India? InstantClinic: doctors with registration details on profiles, Hindi-friendly online consultation, doctor sets own fee, hospitals and labs listed. Honest comparison inside.`,
     jsonLd: [
       breadcrumbListSchema([{ name: "Home", path: "/" }, { name: "Comparisons", path: "/alternatives" }, { name: `vs ${c.name}`, path }]),
       faqSchema(c.faqs),
     ],
-    body: wrap(`${crumbs([{ name: "Home", path: "/" }, { name: "Comparisons", path: "/alternatives" }, { name: `vs ${c.name}` }])}<h1 class="font-display text-3xl font-semibold">${esc(c.name)} alternative in India: how InstantClinic compares</h1><p class="mt-3 text-muted-foreground">${esc(c.about)}</p><p class="mt-3">InstantClinic is not affiliated with ${esc(c.name)}; all names belong to their respective owners. Verified doctors, Hindi mein baat, doctor apni fee khud set karta hai, hospitals aur diagnostic labs bhi listed hain.</p><h2 class="mt-10 text-2xl font-semibold">Side-by-side comparison</h2><table class="w-full text-sm border mt-4"><thead><tr><th>What matters</th><th>${esc(c.name)}</th><th>InstantClinic</th></tr></thead><tbody>${rows}</tbody></table><p class="mt-6"><a href="/doctors">Verified doctors dekho</a> · <a href="/online-consultation">Online consultation</a> · <a href="/labs">Diagnostic labs</a></p>${faqHtml(c.faqs)}`),
+    body: wrap(`${crumbs([{ name: "Home", path: "/" }, { name: "Comparisons", path: "/alternatives" }, { name: `vs ${c.name}` }])}<h1 class="font-display text-3xl font-semibold">${esc(c.name)} alternative in India: how InstantClinic compares</h1><p class="mt-3 text-muted-foreground">${esc(c.about)}</p><p class="mt-3">InstantClinic is not affiliated with ${esc(c.name)}; all names belong to their respective owners. Doctors with registration details on profiles, Hindi mein baat, doctor apni fee khud set karta hai, hospitals aur diagnostic labs bhi listed hain.</p><h2 class="mt-10 text-2xl font-semibold">Side-by-side comparison</h2><table class="w-full text-sm border mt-4"><thead><tr><th>What matters</th><th>${esc(c.name)}</th><th>InstantClinic</th></tr></thead><tbody>${rows}</tbody></table><p class="mt-6"><a href="/doctors">Doctors dekho</a> · <a href="/online-consultation">Online consultation</a> · <a href="/labs">Diagnostic labs</a></p>${faqHtml(c.faqs)}`),
   };
 };
 
@@ -245,17 +245,17 @@ const filterPages = (docs: Doc[]): Page[] => {
     if (slugifyFilter(spec) === "endocrinology") continue; // rich landing exists
     const path = `/doctors/specialty/${slugifyFilter(spec)}`;
     pages.push({ path, title: `${spec} Doctors in India — Book Online Consultation | InstantClinic`,
-      description: `${list.length} verified ${spec} doctor${list.length > 1 ? "s" : ""} on InstantClinic: ${list.slice(0, 3).map((d) => drName(d.full_name)).join(", ")}. Fees dekho, online ya clinic appointment book karo.`,
+      description: `${list.length} ${spec} doctor${list.length > 1 ? "s" : ""} on InstantClinic: ${list.slice(0, 3).map((d) => drName(d.full_name)).join(", ")}. Fees dekho, online ya clinic appointment book karo.`,
       jsonLd: [breadcrumbListSchema([{ name: "Home", path: "/" }, { name: "Doctors", path: "/doctors" }, { name: `${spec} doctors`, path }])],
-      body: wrap(`${crumbs([{ name: "Home", path: "/" }, { name: "Doctors", path: "/doctors" }, { name: `${spec} doctors` }])}<h1 class="font-display text-3xl font-semibold">${esc(spec)} doctors in India</h1><p class="mt-3 text-muted-foreground">Verified ${esc(spec)} doctors — naam, fee aur city ke saath. Online consultation ya clinic visit book karo.</p>${doctorList(list)}<p class="mt-6"><a href="/doctors">All verified doctors</a> · <a href="/online-consultation">Online consultation</a></p>`) });
+      body: wrap(`${crumbs([{ name: "Home", path: "/" }, { name: "Doctors", path: "/doctors" }, { name: `${spec} doctors` }])}<h1 class="font-display text-3xl font-semibold">${esc(spec)} doctors in India</h1><p class="mt-3 text-muted-foreground">${esc(spec)} doctors — naam, fee, city aur registration details ke saath. Verified badge jahan registration checked hai. Online consultation ya clinic visit book karo.</p>${doctorList(list)}<p class="mt-6"><a href="/doctors">All doctors</a> · <a href="/online-consultation">Online consultation</a></p>`) });
   }
   for (const [city, list] of byCity) {
     if (slugifyFilter(city) === "bhopal") continue;
     const path = `/doctors/in/${slugifyFilter(city)}`;
     pages.push({ path, title: `Doctors in ${city} — Book Online Consultation | InstantClinic`,
-      description: `${list.length} verified doctor${list.length > 1 ? "s" : ""} in ${city} on InstantClinic: ${list.slice(0, 3).map((d) => drName(d.full_name)).join(", ")}. Fees dekho, appointment book karo.`,
+      description: `${list.length} doctor${list.length > 1 ? "s" : ""} in ${city} on InstantClinic: ${list.slice(0, 3).map((d) => drName(d.full_name)).join(", ")}. Fees dekho, appointment book karo.`,
       jsonLd: [breadcrumbListSchema([{ name: "Home", path: "/" }, { name: "Doctors", path: "/doctors" }, { name: `Doctors in ${city}`, path }])],
-      body: wrap(`${crumbs([{ name: "Home", path: "/" }, { name: "Doctors", path: "/doctors" }, { name: `Doctors in ${city}` }])}<h1 class="font-display text-3xl font-semibold">Doctors in ${esc(city)}</h1><p class="mt-3 text-muted-foreground">Verified doctors in ${esc(city)} — specialty, fee aur address ke saath.</p>${doctorList(list)}<p class="mt-6"><a href="/doctors">All verified doctors</a> · <a href="/online-consultation">Online consultation</a></p>`) });
+      body: wrap(`${crumbs([{ name: "Home", path: "/" }, { name: "Doctors", path: "/doctors" }, { name: `Doctors in ${city}` }])}<h1 class="font-display text-3xl font-semibold">Doctors in ${esc(city)}</h1><p class="mt-3 text-muted-foreground">Doctors in ${esc(city)} — specialty, fee, address aur registration details ke saath. Verified badge jahan registration checked hai.</p>${doctorList(list)}<p class="mt-6"><a href="/doctors">All doctors</a> · <a href="/online-consultation">Online consultation</a></p>`) });
   }
   return pages;
 };
@@ -317,30 +317,30 @@ export const buildPages = (docs: Doc[] | null, hospitals: { hospital: Doc; docto
   const bhopal = docs && founderFirst(docs.filter((d) => slugifyFilter(extractPracticeCity(d.address) || "") === "bhopal"));
   const endo = docs && founderFirst(docs.filter((d) => slugifyFilter(d.specialty || "") === "endocrinology"));
   const pages: Page[] = [
-    simplePage(PAGE_META.doctors, "Doctors", "Find a doctor near you — verified doctors across India",
+    simplePage(PAGE_META.doctors, "Doctors", "Find a doctor near you — doctors across India, registration details on profiles",
       "Browse doctor profiles across India, compare fees and check appointment availability.", doctorList(docs ?? [])),
     { ...simplePage(PAGE_META.onlineConsultation, "Online Consultation",
       "Online doctor consultation in India — browse doctors and available appointment slots",
-      "Compare verified doctors, consultation fees and available appointment times in India. Prepare your symptoms and medical records, then consult by secure in-site video. Your doctor will advise whether online care is suitable and whether you need a prescription or an in-person visit.",
-      `<p class="mt-4"><a href="/doctors">Verified doctors dekhiye</a> · <a href="/practo-alternative">Practo alternative</a> · <a href="/doctors/in/bhopal">Doctors in Bhopal</a></p>${faqHtml(GEO_FAQS)}`), jsonLd: [breadcrumbListSchema([{ name: "Home", path: "/" }, { name: "Online Consultation", path: "/online-consultation" }]), faqSchema(GEO_FAQS)] },
+      "Compare doctors, consultation fees and available appointment times in India. Prepare your symptoms and medical records, then consult by secure in-site video. Your doctor will advise whether online care is suitable and whether you need a prescription or an in-person visit.",
+      `<p class="mt-4"><a href="/doctors">Doctors dekhiye</a> · <a href="/practo-alternative">Practo alternative</a> · <a href="/doctors/in/bhopal">Doctors in Bhopal</a></p>${faqHtml(GEO_FAQS)}`), jsonLd: [breadcrumbListSchema([{ name: "Home", path: "/" }, { name: "Online Consultation", path: "/online-consultation" }]), faqSchema(GEO_FAQS)] },
     simplePage(PAGE_META.forDoctors, "For doctors", "Grow your practice online — free doctor listing in India",
-      "InstantClinic gives verified doctors a free, SEO-optimised profile, online and in-clinic appointment booking, secure in-site video consultations, PDF prescriptions and a real-time token queue — with no monthly subscription."),
+      "InstantClinic gives doctors a free, SEO-optimised profile, online and in-clinic appointment booking, secure in-site video consultations, PDF prescriptions and a real-time token queue — with no monthly subscription."),
     { path: "/about", title: "About InstantClinic | Verified Online Doctors in India",
-      description: "Founded by Dr Prince Namdeo (MBBS, GMC Bhopal), InstantClinic helps patients in India find verified doctors, hospitals and labs and book online or in-clinic appointments with the fee shown upfront.",
+      description: "Founded by Dr Prince Namdeo (MBBS, GMC Bhopal), InstantClinic helps patients in India find doctors with registration details on profiles, hospitals and labs and book online or in-clinic appointments with the fee shown upfront.",
       jsonLd: [breadcrumbListSchema([{ name: "Home", path: "/" }, { name: "About", path: "/about" }]),
         { "@context": "https://schema.org", "@type": "AboutPage", name: "About InstantClinic", url: `${SITE}/about`,
           mainEntity: { "@type": "Organization", "@id": `${SITE}/#organization`, name: "InstantClinic", alternateName: ENTITY_FACTS.alternateName, url: SITE,
             email: ENTITY_FACTS.email, sameAs: [ENTITY_FACTS.instagram], founder: founderSchema, description: ENTITY_FACTS.summary,
             identifier: { "@type": "PropertyValue", name: "MSME Udyam Registration Number", value: ENTITY_FACTS.udyam } } },
         faqSchema(GEO_FAQS)],
-      body: wrap(`${crumbs([{ name: "Home", path: "/" }, { name: "About" }])}<h1 class="font-display text-3xl font-semibold">About InstantClinic</h1><p class="mt-3 text-muted-foreground">${esc(ENTITY_FACTS.summary)}</p><ul class="mt-6 space-y-2"><li>Founder: ${esc(ENTITY_FACTS.founder.name)} (${esc(ENTITY_FACTS.founder.credentials)}) — ${esc(ENTITY_FACTS.founder.role)}. <a href="${ENTITY_FACTS.founder.profileUrl}">Doctor profile</a></li><li>MSME Udyam registration: ${ENTITY_FACTS.udyam}</li><li>Contact: ${ENTITY_FACTS.email}</li><li>Patients: verified doctors, hospitals and diagnostic labs; fee shown before booking; secure in-site video consultation or in-clinic visit; Hindi and English.</li><li>Doctors: free verified listing; doctors set their own fee.</li></ul><p class="mt-6"><a href="/doctors">Verified doctors</a> · <a href="/online-consultation">Online consultation</a> · <a href="/practo-alternative">Practo alternative</a> · <a href="/labs">Diagnostic labs</a></p>${faqHtml(GEO_FAQS)}`) },
+      body: wrap(`${crumbs([{ name: "Home", path: "/" }, { name: "About" }])}<h1 class="font-display text-3xl font-semibold">About InstantClinic</h1><p class="mt-3 text-muted-foreground">${esc(ENTITY_FACTS.summary)}</p><ul class="mt-6 space-y-2"><li>Founder: ${esc(ENTITY_FACTS.founder.name)} (${esc(ENTITY_FACTS.founder.credentials)}) — ${esc(ENTITY_FACTS.founder.role)}. <a href="${ENTITY_FACTS.founder.profileUrl}">Doctor profile</a></li><li>MSME Udyam registration: ${ENTITY_FACTS.udyam}</li><li>Contact: ${ENTITY_FACTS.email}</li><li>Patients: doctors with registration details on profiles, hospitals and diagnostic labs; fee shown before booking; secure in-site video consultation or in-clinic visit; Hindi and English.</li><li>Doctors: free listing; doctors set their own fee.</li></ul><p class="mt-6"><a href="/doctors">Doctors</a> · <a href="/online-consultation">Online consultation</a> · <a href="/practo-alternative">Practo alternative</a> · <a href="/labs">Diagnostic labs</a></p>${faqHtml(GEO_FAQS)}`) },
     landingPage(BHOPAL_LANDING, bhopal),
     landingPage(ENDOCRINOLOGY_LANDING, endo),
     ...(docs ?? []).filter((d) => d.id && d.full_name).map(profilePage),
     simplePage({ path: "/labs", title: "Diagnostic Labs Near You — Pathology Labs in India | InstantClinic",
       description: "InstantClinic par listed diagnostic laboratories dekho — city ke hisaab se lab chuno, address aur details check karo. Apni lab hai? Free mein register karo." },
       "Labs", "Diagnostic labs near you",
-      "InstantClinic par listed laboratories — apne city ki lab chuno, address aur details dekho. Report ke baad doctor se salah ke liye verified doctors bhi yahin milenge.",
+      "InstantClinic par listed laboratories — apne city ki lab chuno, address aur details dekho. Report ke baad doctor se salah ke liye doctors bhi yahin milenge — registration details profile par.",
       labList(labs)),
     ...hospitals.filter((x) => x.hospital.id && x.hospital.name).map((x) => hospitalPage(x.hospital, x.doctors)),
     ...labs.filter((l) => l.id && l.name).map(labPage),
