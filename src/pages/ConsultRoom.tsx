@@ -12,9 +12,12 @@ import {
   OFFER_RETRY_MS,
   consultChannelConfig,
   consultChannelName,
-  peerIsPresent,
-  shouldIceRestart,
-  shouldSendOffer,
+  isPolitePeer,
+  isValidDescription,
+  peerPresentByUser,
+  serializeDescription,
+  shouldFallbackOffer,
+  RECREATE_PC_MS,
   type ConsultRole,
 } from "@/lib/consultSignaling";
 
@@ -63,8 +66,14 @@ export default function ConsultRoom() {
   const timersRef = useRef<number[]>([]);
   const [peerPresent, setPeerPresent] = useState(false);
   const [connState, setConnState] = useState("new");
+  const [diag, setDiag] = useState("");
   const roleRef = useRef<Role | null>(null);
   const cleanedRef = useRef(false);
+  const diagRef = useRef({ offersSent: 0, offersRecv: 0, answersSent: 0, answersRecv: 0, iceSent: 0, iceRecv: 0, lastError: "" });
+  const peerSinceRef = useRef<number | null>(null);
+  const offerSeenRef = useRef(false);
+  const makingOfferRef = useRef(false);
+  const lastRecreateRef = useRef(0);
 
   const cleanup = (sendBye = true) => {
     if (cleanedRef.current) return;
@@ -90,6 +99,9 @@ export default function ConsultRoom() {
     peerPresentRef.current = false;
     localIceRef.current.clear();
     pendingIceRef.current = [];
+    offerSeenRef.current = false;
+    peerSinceRef.current = null;
+    diagRef.current = { offersSent: 0, offersRecv: 0, answersSent: 0, answersRecv: 0, iceSent: 0, iceRecv: 0, lastError: "" };
     let cancelled = false;
 
     (async () => {
@@ -169,170 +181,204 @@ export default function ConsultRoom() {
       void supabase.rpc("notify_consult_join", { p_appointment_id: appointmentId }).then(() => {}, () => {});
       setMessage(myRole === "doctor" ? "Waiting for the patient to join…" : "Waiting for the doctor to join…");
 
-      // 3) Peer connection.
-      const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
-      pcRef.current = pc;
-      stream.getTracks().forEach((t) => pc.addTrack(t, stream));
-      pc.ontrack = (e) => {
-        const el = remoteVideoRef.current;
-        if (!el) return;
-        if (e.streams[0]) el.srcObject = e.streams[0];
-        else {
-          const ms = (el.srcObject as MediaStream) ?? new MediaStream();
-          ms.addTrack(e.track);
-          el.srcObject = ms;
-        }
-        void el.play().catch(() => { /* user gesture may be needed; controls stay visible */ });
-      };
-      pc.onconnectionstatechange = () => {
-        if (cancelled) return;
-        setConnState(pc.connectionState);
-        console.info("[consult] connectionState", pc.connectionState, "ice", pc.iceConnectionState);
-        if (pc.connectionState === "connected") { setPhase("live"); setMessage("Connected — secure call in progress."); }
-        if (pc.connectionState === "connecting") setPhase((p) => (p === "live" ? p : "connecting"));
-        if (pc.connectionState === "failed") {
-          // Doctor escalates with an ICE-restart offer instead of dead-ending.
-          if (roleRef.current === "doctor") void restartIce();
-          else setMessage("Connection failed on this network — asking the doctor side to reconnect… If it does not recover, try mobile data or a different Wi-Fi and rejoin.");
-        }
-        if (pc.connectionState === "disconnected") setMessage("Connection interrupted — trying to reconnect…");
-      };
+      // 3) Peer connection + negotiation.
+      // Robustness (2026-12-25, second stuck report "both joined,
+      // Connection: new"): SDP is sent as PLAIN {type,sdp} strings (never a
+      // live RTCSessionDescription object), signals are accepted from the
+      // other user id whatever role each side resolved, the patient offers
+      // as fallback if no doctor offer is seen in 6s, and a stuck PC is
+      // recreated. Diagnostics are shown on screen, errors are not swallowed.
+      const polite = peerUserId ? isPolitePeer(user.id, peerUserId) : myRole === "patient";
       const log = (...args: unknown[]) => console.info("[consult]", myRole, ...args);
+      const updateDiag = () => {
+        const pc = pcRef.current; const d = diagRef.current;
+        if (!cancelled) setDiag(
+          `You: ${myRole} · Peer: ${peerPresentRef.current ? "joined" : "waiting"} · Signal: ${pc?.signalingState ?? "-"} · ICE: ${pc?.iceConnectionState ?? "-"} · Offer ↑${d.offersSent} ↓${d.offersRecv} · Answer ↑${d.answersSent} ↓${d.answersRecv} · ICE ↑${d.iceSent} ↓${d.iceRecv}${d.lastError ? ` · Err: ${d.lastError}` : ""}`,
+        );
+      };
+      const noteError = (where: string, err: unknown) => {
+        diagRef.current.lastError = `${where}: ${err instanceof Error ? err.message : String(err)}`.slice(0, 120);
+        log(where, err); updateDiag();
+      };
+
       const sendSignal = async (event: string, payload: Record<string, unknown>) => {
         const ch = channelRef.current;
         if (!ch) return "error";
         try {
-          const res = await ch.send({ type: "broadcast", event, payload: { ...payload, from: myRole } });
-          if (res !== "ok") log("send", event, "->", res);
+          const res = await ch.send({ type: "broadcast", event, payload: { ...payload, from: myRole, fromUserId: user.id } });
+          if (res !== "ok") { log("send", event, "->", res); diagRef.current.lastError = `send ${event}: ${res}`; updateDiag(); }
           return res as string;
-        } catch (err) {
-          log("send failed", event, err);
-          return "error";
-        }
-      };
-
-      pc.onicecandidate = (e) => {
-        if (!e.candidate) return;
-        const candidate = e.candidate.toJSON();
-        localIceRef.current.add(candidate);
-        void sendSignal("ice", { candidate });
+        } catch (err) { noteError(`send ${event}`, err); return "error"; }
       };
 
       const resendLocalIce = () => {
         for (const candidate of localIceRef.current.list()) void sendSignal("ice", { candidate });
       };
-
       const flushIce = async () => {
-        const queued = pendingIceRef.current.splice(0);
-        for (const c of queued) { try { await pc.addIceCandidate(c); } catch { /* stale */ } }
-      };
-
-      // Doctor-only offerer (impolite); patient answers (polite). The offer is
-      // RESENT every retry tick until an answer is applied — a single dropped
-      // broadcast must never deadlock both sides on "waiting" again.
-      const sendOffer = async (iceRestart = false) => {
-        if (!shouldSendOffer({
-          role: myRole,
-          peerPresent: peerPresentRef.current,
-          hasRemoteDescription: !!pc.remoteDescription && !iceRestart,
-          connectionState: pc.connectionState,
-        })) return;
-        try {
-          if (iceRestart || !pc.localDescription || pc.signalingState === "stable") {
-            if (pc.signalingState === "have-local-offer" && !iceRestart) {
-              // Resend the existing offer as-is.
-            } else {
-              const offer = await pc.createOffer(iceRestart ? { iceRestart: true } : undefined);
-              await pc.setLocalDescription(offer);
-              if (iceRestart) localIceRef.current.clear();
-            }
-          }
-          offerResendsRef.current += 1;
-          log("offer send #", offerResendsRef.current, iceRestart ? "(ice restart)" : "");
-          await sendSignal("offer", { sdp: pc.localDescription });
-          resendLocalIce();
-          setPhase((p) => (p === "live" ? p : "connecting"));
-          setMessage("Connected to the room — establishing secure call…");
-        } catch (err) {
-          log("offer failed", err);
+        const pc = pcRef.current; if (!pc?.remoteDescription) return;
+        for (const c of pendingIceRef.current.splice(0)) {
+          try { await pc.addIceCandidate(c); } catch (err) { log("queued ice rejected", err); }
         }
       };
 
-      const restartIce = async () => {
-        offerResendsRef.current = 0;
-        // Allow a fresh offer even though a remote description exists.
-        try { await pc.setLocalDescription(await pc.createOffer({ iceRestart: true })); } catch { /* handled below */ }
-        localIceRef.current.clear();
-        await sendSignal("offer", { sdp: pc.localDescription, iceRestart: true });
-        setPhase((p) => (p === "live" ? p : "connecting"));
-        setMessage("Reconnecting secure call…");
+      const createPc = () => {
+        const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+        pcRef.current = pc;
+        stream.getTracks().forEach((t) => pc.addTrack(t, stream));
+        pc.ontrack = (e) => {
+          const el = remoteVideoRef.current; if (!el) return;
+          if (e.streams[0]) el.srcObject = e.streams[0];
+          else {
+            const ms = (el.srcObject as MediaStream) ?? new MediaStream();
+            ms.addTrack(e.track); el.srcObject = ms;
+          }
+          void el.play().catch(() => {});
+        };
+        pc.onicecandidate = (e) => {
+          if (!e.candidate) return;
+          const candidate = e.candidate.toJSON();
+          localIceRef.current.add(candidate);
+          diagRef.current.iceSent += 1; updateDiag();
+          void sendSignal("ice", { candidate });
+        };
+        pc.onconnectionstatechange = () => {
+          if (cancelled || pcRef.current !== pc) return;
+          setConnState(pc.connectionState); updateDiag();
+          log("connectionState", pc.connectionState, "ice", pc.iceConnectionState, "signaling", pc.signalingState);
+          if (pc.connectionState === "connected") { setPhase("live"); setMessage("Connected — secure call in progress."); }
+          if (pc.connectionState === "connecting") setPhase((p) => (p === "live" ? p : "connecting"));
+          if (pc.connectionState === "failed") {
+            setMessage("Connection failed on this network — reconnecting… If it does not recover, try mobile data or a different Wi-Fi and rejoin.");
+            void recreatePc("ice failed");
+          }
+          if (pc.connectionState === "disconnected") setMessage("Connection interrupted — trying to reconnect…");
+        };
+        pc.oniceconnectionstatechange = () => { updateDiag(); };
+        pc.onsignalingstatechange = () => { updateDiag(); };
+        return pc;
+      };
+
+      const sendOffer = async (reason: string) => {
+        const pc = pcRef.current;
+        if (!pc || makingOfferRef.current || cancelled) return;
+        if (pc.connectionState === "connected" || pc.connectionState === "closed") return;
+        if (!peerPresentRef.current) return;
+        try {
+          makingOfferRef.current = true;
+          if (pc.signalingState === "stable") {
+            const offer = await pc.createOffer();
+            await pc.setLocalDescription(offer);
+          } else if (pc.signalingState !== "have-local-offer") {
+            return; // mid-answer; the other side's offer is being handled
+          }
+          const plain = serializeDescription(pc.localDescription);
+          if (!plain) { noteError("offer", "localDescription missing sdp"); return; }
+          diagRef.current.offersSent += 1; offerResendsRef.current += 1;
+          log("offer send", diagRef.current.offersSent, reason);
+          await sendSignal("offer", { sdp: plain });
+          resendLocalIce(); updateDiag();
+          setPhase((p) => (p === "live" ? p : "connecting"));
+          setMessage("Connected to the room — establishing secure call…");
+        } catch (err) { noteError("offer", err); }
+        finally { makingOfferRef.current = false; }
+      };
+
+      const recreatePc = async (reason: string) => {
+        const now = Date.now();
+        if (now - lastRecreateRef.current < 10000) return;
+        lastRecreateRef.current = now;
+        log("recreate PC", reason);
+        try { pcRef.current?.close(); } catch { /* noop */ }
+        localIceRef.current.clear(); pendingIceRef.current = [];
+        offerSeenRef.current = false; offerResendsRef.current = 0;
+        createPc(); updateDiag();
+        if (peerPresentRef.current) {
+          // Deterministic: polite side offers after recreate, other waits
+          // for it (its 6s fallback covers a lost offer).
+          if (polite) await sendOffer(`recreate:${reason}`);
+          else void sendSignal("hello", { wantOffer: true });
+        }
       };
 
       const markPeerPresent = (present: boolean) => {
-        if (present && !peerPresentRef.current) log("peer present");
+        if (present && !peerPresentRef.current) {
+          log("peer present"); peerSinceRef.current = Date.now();
+        }
+        if (!present) peerSinceRef.current = null;
         peerPresentRef.current = present;
         if (!cancelled) setPeerPresent(present);
-        if (present) void sendOffer();
+        updateDiag();
+        if (present && myRole === "doctor") void sendOffer("peer present");
       };
 
-      // ONE deterministic public channel for both sides. No private-first
-      // attempt: private subscribe succeeded but broadcast/presence sends
-      // were dropped by missing realtime.messages INSERT policy, which is
-      // exactly why both sides stayed on "waiting" (see consultSignaling.ts).
+      createPc();
+
+      // Handlers registered BEFORE subscribe; messages from the other user
+      // id are accepted regardless of resolved role labels.
+      const fromPeer = (payload: any) =>
+        !!payload && payload.fromUserId !== user.id && (!peerUserId || !payload.fromUserId || payload.fromUserId === peerUserId);
+
       const ch = supabase.channel(consultChannelName(appointmentId), consultChannelConfig(user.id));
       channelRef.current = ch;
 
       ch.on("presence", { event: "sync" }, () => {
-        markPeerPresent(peerIsPresent(ch.presenceState(), myRole));
+        markPeerPresent(peerPresentByUser(ch.presenceState(), user.id));
       })
         .on("broadcast", { event: "hello" }, ({ payload }: any) => {
-          if (!payload?.from || payload.from === myRole) return;
+          if (!fromPeer(payload)) return;
           markPeerPresent(true);
-          // Patient re-announces so a doctor who joined first (and whose
-          // early ICE/offer were lost) resends; doctor answers hello with offer.
-          if (myRole === "doctor") void sendOffer();
+          if (myRole === "doctor" || payload.wantOffer) void sendOffer("hello");
           else resendLocalIce();
         })
         .on("broadcast", { event: "offer" }, async ({ payload }: any) => {
-          if (myRole !== "patient" || payload?.from !== "doctor" || !payload?.sdp) return;
+          if (!fromPeer(payload)) return;
           markPeerPresent(true);
+          if (!isValidDescription(payload.sdp)) { noteError("offer recv", "invalid sdp payload"); return; }
+          diagRef.current.offersRecv += 1; offerSeenRef.current = true; updateDiag();
+          const pc = pcRef.current; if (!pc) return;
           try {
             if (pc.signalingState === "have-local-offer") {
+              if (!polite) { log("glare: impolite, ignoring peer offer"); return; }
               await pc.setLocalDescription({ type: "rollback" } as RTCSessionDescriptionInit);
             }
+            if (pc.signalingState !== "stable" && pc.signalingState !== "have-remote-offer") return;
             await pc.setRemoteDescription(payload.sdp);
             await flushIce();
             const answer = await pc.createAnswer();
             await pc.setLocalDescription(answer);
+            const plain = serializeDescription(pc.localDescription);
+            if (!plain) { noteError("answer", "localDescription missing sdp"); return; }
+            diagRef.current.answersSent += 1;
             log("answer send");
-            await sendSignal("answer", { sdp: pc.localDescription });
-            resendLocalIce();
+            await sendSignal("answer", { sdp: plain });
+            resendLocalIce(); updateDiag();
             setPhase((p) => (p === "live" ? p : "connecting"));
             setMessage("Connected to the room — establishing secure call…");
-          } catch (err) {
-            log("answer failed", err);
-          }
+          } catch (err) { noteError("answer", err); }
         })
         .on("broadcast", { event: "answer" }, async ({ payload }: any) => {
-          if (myRole !== "doctor" || payload?.from !== "patient" || !payload?.sdp) return;
+          if (!fromPeer(payload)) return;
           markPeerPresent(true);
-          if (pc.signalingState === "stable" && pc.remoteDescription) return; // duplicate
+          if (!isValidDescription(payload.sdp)) { noteError("answer recv", "invalid sdp payload"); return; }
+          diagRef.current.answersRecv += 1; updateDiag();
+          const pc = pcRef.current; if (!pc) return;
+          if (pc.signalingState !== "have-local-offer") { log("answer ignored, signaling", pc.signalingState); return; }
           try {
             await pc.setRemoteDescription(payload.sdp);
             offerResendsRef.current = 0;
-            await flushIce();
+            await flushIce(); updateDiag();
             log("answer applied");
-          } catch (err) {
-            log("answer apply failed", err);
-          }
+          } catch (err) { noteError("answer apply", err); }
         })
         .on("broadcast", { event: "ice" }, async ({ payload }: any) => {
-          if (!payload?.candidate || payload.from === myRole) return;
+          if (!fromPeer(payload) || !payload?.candidate) return;
+          diagRef.current.iceRecv += 1; updateDiag();
+          const pc = pcRef.current; if (!pc) return;
           if (!pc.remoteDescription) { pendingIceRef.current.push(payload.candidate); return; }
-          try { await pc.addIceCandidate(payload.candidate); } catch { /* stale */ }
+          try { await pc.addIceCandidate(payload.candidate); } catch (err) { log("ice rejected", err); }
         })
         .on("broadcast", { event: "bye" }, ({ payload }: any) => {
-          if (payload?.from === myRole) return;
+          if (!fromPeer(payload)) return;
           if (!cancelled) { setPhase("ended"); setMessage(`${peerName} left the call.`); }
         });
 
@@ -347,6 +393,7 @@ export default function ConsultRoom() {
             resolve(true);
           } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
             clearTimeout(timer);
+            diagRef.current.lastError = `channel ${status}`; updateDiag();
             resolve(false);
           }
         });
@@ -357,23 +404,37 @@ export default function ConsultRoom() {
         setMessage("Could not reach the consultation room. Please check your internet and reopen this page.");
         return;
       }
+      updateDiag();
 
-      // Heartbeat hello + offer retry until live. This is the anti-deadlock:
-      // whichever side joins second is discovered within one tick, and lost
-      // offers/ICE are replayed instead of waiting forever.
+      // Heartbeat + negotiation watchdog: doctor offers, patient falls back
+      // to offering after 6s with no offer seen, stuck PC recreated at 18s.
       const heartbeat = window.setInterval(() => {
-        if (cancelled || pc.connectionState === "connected" || pc.connectionState === "closed") return;
+        if (cancelled || pcRef.current?.connectionState === "connected" || pcRef.current?.connectionState === "closed") return;
         void ch.track({ role: myRole, user_id: user.id, joined_at: Date.now() });
         void sendSignal("hello", {});
       }, HELLO_INTERVAL_MS);
-      const offerRetry = window.setInterval(() => {
-        if (cancelled || pc.connectionState === "connected" || pc.connectionState === "closed") return;
-        if (myRole !== "doctor" || !peerPresentRef.current) return;
-        if (pc.remoteDescription && pc.connectionState !== "failed") return;
-        if (shouldIceRestart(offerResendsRef.current) && pc.remoteDescription) void restartIce();
-        else void sendOffer();
+      const watchdog = window.setInterval(() => {
+        const pc = pcRef.current;
+        if (cancelled || !pc || pc.connectionState === "connected" || pc.connectionState === "closed") return;
+        updateDiag();
+        if (!peerPresentRef.current) return;
+        const peerForMs = peerSinceRef.current ? Date.now() - peerSinceRef.current : 0;
+        if (pc.connectionState === "new" && !pc.remoteDescription && peerForMs >= RECREATE_PC_MS) {
+          void recreatePc("stuck new");
+          peerSinceRef.current = Date.now();
+          return;
+        }
+        if (myRole === "doctor") { void sendOffer("retry"); return; }
+        if (shouldFallbackOffer({
+          peerPresent: true,
+          hasRemoteDescription: !!pc.remoteDescription,
+          offerSeen: offerSeenRef.current,
+          peerPresentForMs: peerForMs,
+          connectionState: pc.connectionState,
+        })) void sendOffer("patient fallback");
+        else if (pc.signalingState === "have-local-offer" && !pc.remoteDescription) void sendOffer("fallback resend");
       }, OFFER_RETRY_MS);
-      timersRef.current.push(heartbeat, offerRetry);
+      timersRef.current.push(heartbeat, watchdog);
     })();
 
     return () => { cancelled = true; cleanup(false); };
@@ -423,7 +484,10 @@ export default function ConsultRoom() {
               <p className="text-sm text-emerald-300">{peerName} joined — connecting secure call…</p>
             )}
             {(phase === "waiting" || phase === "connecting") && (
-              <p className="text-[11px] text-white/40">Room: {peerPresent ? "both joined" : "waiting for peer"} · Connection: {connState}</p>
+              <p className="text-[11px] text-white/50 break-words max-w-full">Room: {peerPresent ? "both joined" : "waiting for peer"} · Connection: {connState}</p>
+            )}
+            {(phase === "waiting" || phase === "connecting") && diag && (
+              <p className="text-[10px] leading-snug text-white/40 break-words max-w-full font-mono">{diag}</p>
             )}
             {(phase === "denied" || phase === "error" || phase === "ended") && (
               <Button variant="hero" className="rounded-full" onClick={back}>Back to dashboard</Button>
